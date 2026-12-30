@@ -1,0 +1,35 @@
+{
+  "harness": "1",
+  "dataset": {
+    "name": "dev-fixtures",
+    "version": "1",
+    "file": "/tmp/awc-final2/clean-clone/benchmark/datasets/dev-fixtures.json",
+    "description": "Development benchmark over the 8 local fixture sites under fixtures/sites. Each entry is served by fixtures/server.ts on 127.0.0.1 for the duration of its scan and uses the tasks declared in its fixture.json (\"tasks\": \"fixture\"). The fixture.json \"expect\" map (check id -> status) and per-task \"expect\" verdicts are compared against observed results in summary.md. Fully offline and deterministic by design; this is the regression dataset for the checks and the baseline agent, not a claim about real websites."
+  },
+  "tool": {
+    "name": "agentic-web-check",
+    "version": "0.1.1",
+    "methodology": "1",
+    "schema": "1"
+  },
+  "agent": "baseline",
+  "model": null,
+  "runs": 3,
+  "pages": 3,
+  "only": null,
+  "node": "v26.15.1",
+  "platform": "linux-x64",
+  "browser": {
+    "name": "chromium",
+    "version": "159.0.8154.112",
+    "playwright": "1.63.0"
+  },
+  "git": {
+    "commit": "a8c5472eaa91de957107d8dd25333b56cd622cea",
+    "dirty": false
+  },
+  "startedAt": "2026-12-30T22:00:15.238Z",
+  "finishedAt": "2026-12-30T22:05:38.715Z",
+  "durationMs": 323477,
+  "outDir": "/tmp/awc-final2/clean-clone/benchmark/results/dev-fixtures-2026-12-30-tool0.1.1"
+}
