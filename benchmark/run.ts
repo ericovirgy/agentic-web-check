@@ -332,7 +332,7 @@ export interface Manifest {
   only: string[] | null;
   node: string;
   platform: string;
-  browser: { name: string; version: string } | null;
+  browser: { name: string; version: string; playwright?: string } | null;
   git: { commit: string | null; dirty: boolean | null };
   startedAt: string;
   finishedAt: string;
@@ -402,7 +402,7 @@ export function renderSummary(manifest: Manifest, aggregate: Aggregate): string 
     `Tool agentic-web-check ${manifest.tool.version}, methodology v${manifest.tool.methodology}, harness v${manifest.harness}, agent \`${manifest.agent}\`${manifest.model ? ` (${manifest.model})` : ''}, ${manifest.runs} run(s) per entry, ${manifest.pages} page(s) per scan.`,
   );
   lines.push(
-    `Started ${manifest.startedAt}, finished ${manifest.finishedAt}. Node ${manifest.node}, ${manifest.browser ? `${manifest.browser.name} ${manifest.browser.version}` : 'browser n/a'}, git ${manifest.git.commit ? manifest.git.commit.slice(0, 12) + (manifest.git.dirty ? ' (dirty)' : '') : 'n/a'}.`,
+    `Started ${manifest.startedAt}, finished ${manifest.finishedAt}. Node ${manifest.node}, ${manifest.browser ? `${manifest.browser.name} ${manifest.browser.version} (playwright ${manifest.browser.playwright ?? 'n/a'})` : 'browser n/a'}, git ${manifest.git.commit ? manifest.git.commit.slice(0, 12) + (manifest.git.dirty ? ' (dirty)' : '') : 'n/a'}.`,
   );
   lines.push('');
   lines.push(
@@ -590,7 +590,11 @@ export async function runBenchmark(
           outputDir: join(entryDir, `run-${n}`),
           log,
         });
-        browser ??= { name: result.meta.browser.name, version: result.meta.browser.version };
+        browser ??= {
+          name: result.meta.browser.name,
+          version: result.meta.browser.version,
+          playwright: result.meta.browser.playwright,
+        };
         model ??= (result.meta.options.model as string | null) ?? null;
         writeFileSync(runFile, `${JSON.stringify(result, null, 2)}\n`);
         runFiles.push(runFile);

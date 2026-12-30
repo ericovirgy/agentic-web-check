@@ -10,6 +10,37 @@ out under **Changed**.
 
 ## [Unreleased]
 
+## [0.1.1] - unreleased
+
+Methodology v1 and result schema v1 are unchanged. Per `benchmark/README.md`, a tool release
+still invalidates comparisons with earlier runs: re-run a dataset instead of mixing versions.
+
+### Fixed
+
+- `navigation-links-usable` gave different results depending on the Playwright version npm
+  resolved. Playwright 1.66 changed the `url` of links in its AI snapshot (a link to the current
+  page became `""`, `rel/x` became `/rel/x`), so a "Home" link on `/index.html` was flagged as having
+  no real URL and the score dropped by 2 on 5 of the 8 fixture sites. Link URLs are now resolved
+  against the page URL, which gives the same value on Playwright 1.63.0, 1.64.1, 1.65.2 and 1.66.1.
+- A same-origin link whose normalised path would start with `//` is kept absolute, so it is never
+  read as a protocol-relative URL (found in the security review of this change).
+
+### Added
+
+- `meta.browser.playwright`: the Playwright version that produced a result, also shown in the HTML
+  report and recorded in the benchmark `manifest.json`. Optional in the schema, so results written
+  by 0.1.0 remain valid.
+- Unit tests for the link URL normalisation (`tests/unit/link-url.test.ts`).
+
+### Changed
+
+- Link URLs in the snapshot are root-relative when same-origin (`/rel/x`) and absolute otherwise.
+  The baseline agent's keyword matching sees these forms. No check status, score or task verdict
+  changed on the 8 `dev-fixtures` sites.
+- A link with `href=""` is a link to the current page and is no longer flagged by
+  `navigation-links-usable`; a bare `#` and `javascript:` still are. This is the one
+  behaviour change of the check; it was kept inside methodology v1 on purpose.
+
 ## [0.1.0] - 2026-10-04
 
 First release. Methodology v1, result schema v1.
@@ -93,5 +124,6 @@ First release. Methodology v1, result schema v1.
 - The GitHub Action posts comments only on `pull_request` events; `pull_request_target` is not
   supported.
 
-[Unreleased]: https://github.com/ericovirgy/agentic-web-check/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/ericovirgy/agentic-web-check/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/ericovirgy/agentic-web-check/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/ericovirgy/agentic-web-check/releases/tag/v0.1.0

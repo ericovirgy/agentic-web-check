@@ -453,7 +453,12 @@ export function minimalScanResult(overrides: Partial<ScanResult> = {}): ScanResu
       finishedAt: '2026-10-04T10:00:12.345Z',
       durationMs: 12345,
       url: 'http://127.0.0.1:1/?q=<script>alert(1)</script>&x="y"',
-      browser: { name: 'chromium', version: '141.0', userAgent: 'UA AgenticWebCheck/0.1.0-test' },
+      browser: {
+        name: 'chromium',
+        version: '141.0',
+        playwright: '1.63.0',
+        userAgent: 'UA AgenticWebCheck/0.1.0-test',
+      },
       options: { pages: 3, agent: 'baseline', model: null, tasks: 1 },
       node: 'v22',
     },

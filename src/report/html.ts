@@ -99,7 +99,7 @@ function renderHeader(r: ScanResult): string {
 <p class="tool">Agentic Web Check</p>
 <h1><a href="${safeHref(m.url)}">${escapeHtml(m.url)}</a></h1>
 <dl class="meta">
-${dt('Mode', mode)}${dt('Scanned', `${fmtDate(m.startedAt)} (${fmtMs(m.durationMs)})`)}${dt('Tool version', m.version)}${dt('Methodology', `v${m.methodology}`)}${dt('Browser', `${m.browser.name} ${m.browser.version}`)}${dt('Node', m.node)}
+${dt('Mode', mode)}${dt('Scanned', `${fmtDate(m.startedAt)} (${fmtMs(m.durationMs)})`)}${dt('Tool version', m.version)}${dt('Methodology', `v${m.methodology}`)}${dt('Browser', `${m.browser.name} ${m.browser.version}`)}${m.browser.playwright ? dt('Playwright', m.browser.playwright) : ''}${dt('Node', m.node)}
 </dl>
 </header>`;
 }

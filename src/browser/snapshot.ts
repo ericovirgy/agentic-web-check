@@ -101,7 +101,33 @@ interface RawNode {
   children?: RawNode[];
 }
 
-export function buildSnapshot(raw: unknown, text: string): Snapshot {
+/**
+ * Playwright's snapshot `url` is not stable across versions: 1.63 to 1.65 report the raw `href`
+ * attribute (`index.html`), 1.66 reports a document-relative form (`""` for a link to the current
+ * page, `/rel/x` for `rel/x`). Resolving against the page URL gives the same value for both.
+ * A bare `#` (also when the page URL itself has a fragment: 1.66 then reports `<page>#`) and
+ * non-http(s) references (`javascript:`, `mailto:`) are returned as `#` or untouched because the
+ * checks look at them literally. An empty value means a link to the current page in both forms.
+ * A same-origin path starting with `//` is kept absolute so it is never read as protocol-relative.
+ */
+export function canonicalLinkUrl(
+  url: string | undefined,
+  base: string | undefined,
+): string | undefined {
+  if (url === undefined || !base || url === '#') return url;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(url) && !/^https?:/i.test(url)) return url;
+  try {
+    const abs = new URL(url, base);
+    const withoutHash = (u: string) => u.split('#')[0];
+    if (abs.href.endsWith('#') && withoutHash(abs.href) === withoutHash(base)) return '#';
+    const rel = abs.pathname + abs.search + abs.hash;
+    return abs.origin === new URL(base).origin && !rel.startsWith('//') ? rel : abs.href;
+  } catch {
+    return url;
+  }
+}
+
+export function buildSnapshot(raw: unknown, text: string, baseUrl?: string): Snapshot {
   const nodes: SnapshotNode[] = [];
   const roots = Array.isArray(raw) ? (raw as RawNode[]) : [];
   const convert = (r: RawNode, parent: SnapshotNode | undefined, depth: number): SnapshotNode => {
@@ -110,7 +136,7 @@ export function buildSnapshot(raw: unknown, text: string): Snapshot {
       name: (r.name ?? '').trim(),
       ref: r.ref,
       level: r.level,
-      url: r.url,
+      url: canonicalLinkUrl(r.url, baseUrl),
       text: r.text,
       cursor: r.cursor,
       disabled: r.disabled,

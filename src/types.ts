@@ -196,7 +196,7 @@ export interface ScanMeta {
   finishedAt: string;
   durationMs: number;
   url: string;
-  browser: { name: string; version: string; userAgent: string };
+  browser: { name: string; version: string; playwright?: string; userAgent: string };
   options: Record<string, unknown>;
   node: string;
 }

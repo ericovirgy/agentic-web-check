@@ -19,7 +19,7 @@ import {
   type ScanResult,
   type TaskResult,
 } from './types.js';
-import { toolVersion } from './util/version.js';
+import { playwrightVersion, toolVersion } from './util/version.js';
 
 export const DEFAULT_TIMEOUT_MS = 30_000;
 
@@ -154,6 +154,7 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
         browser: {
           name: 'chromium',
           version: session.browserVersion,
+          playwright: playwrightVersion(),
           userAgent: session.userAgent,
         },
         options: {

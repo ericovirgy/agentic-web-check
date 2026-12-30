@@ -157,7 +157,7 @@ export async function snapshotPage(page: Page): Promise<Snapshot> {
     page.ariaSnapshotJSON({ mode: 'ai', timeout: 10_000 }).catch(() => []),
     page.ariaSnapshot({ mode: 'ai', timeout: 10_000 }).catch(() => ''),
   ]);
-  return buildSnapshot(json, text);
+  return buildSnapshot(json, text, page.url());
 }
 
 export async function collectPageData(page: Page): Promise<PageData> {
