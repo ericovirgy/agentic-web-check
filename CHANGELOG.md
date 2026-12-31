@@ -26,10 +26,11 @@ its changes are included here.
 - A check that only saw part of its evidence reports `warn`, not `pass` or `na`
   (`challenge-or-bot-wall`, `hidden-instructions`, `exposed-secrets`, link, form, heading and
   control checks).
-- A linked page that fails to load, or a start page whose snapshot failed, also counts as missing
+- A linked page that fails to load or answers HTTP 400 or above, or a start page whose snapshot failed, also counts as missing
   evidence for the site-wide checks. Pages left out on purpose (off-origin or disallowed redirect)
   do not.
-- A page whose scripts never yield counts as not loaded; a task on such a page is `INCONCLUSIVE`.
+- A page whose scripts never yield, or whose renderer crashes, counts as not loaded; a task that
+  exceeds its time limit is `INCONCLUSIVE`.
 - The in-page samples are larger (for example 2,000 links, 500 headings, 100 iframes, the whole
   visible text up to 2,000,000 characters).
 - Link URLs in the snapshot are root-relative when same-origin (`/rel/x`) and absolute otherwise.

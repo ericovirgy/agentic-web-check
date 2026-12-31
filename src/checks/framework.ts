@@ -151,9 +151,10 @@ function watchSamples(ctx: CheckContext): { ctx: CheckContext; cut: Set<string> 
   };
   const pages = ctx.pages.map(watch);
   const start = pages[ctx.pages.indexOf(ctx.start)] ?? watch(ctx.start);
-  // A linked page failed to load, or the start page gave no snapshot to find links in.
+  // A linked page was not read (load failure or HTTP error), or the start page gave no snapshot
+  // to find links in.
   const unread =
-    ctx.pages.some((p) => p !== ctx.start && p.error && !p.skipped) ||
+    ctx.pages.some((p) => p !== ctx.start && !p.skipped && (p.error || (p.status ?? 0) >= 400)) ||
     ((ctx.options.pages ?? 3) > 1 && !!ctx.start.snapshot?.failed);
   return {
     ctx: {

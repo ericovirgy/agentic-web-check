@@ -282,6 +282,11 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
     navigated.add(`${canonicalHost(u.hostname)}|${portOf(u)}`);
   };
   page.on('request', onRequest);
+  let crashed = false;
+  const onCrash = () => {
+    crashed = true;
+  };
+  page.on('crash', onCrash);
   try {
     const resp = await page.goto(url, { waitUntil: 'load', timeout: opts.timeoutMs });
     status = resp?.status() ?? null;
@@ -321,13 +326,15 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
     }),
     opts.timeoutMs,
   ).catch(unresponsive);
-  await page.waitForTimeout(opts.settleMs ?? 2000);
+  await page.waitForTimeout(opts.settleMs ?? 2000).catch(() => {
+    crashed = true;
+  });
   // A later navigation (script, meta refresh) that failed leaves Chromium's error page behind.
   if (!error && page.url().startsWith('chrome-error:'))
     error = refused() ?? 'the page navigated to an unreachable address';
 
   let snapshot = error ? buildSnapshot([], '') : await snapshotPage(page);
-  const data = error
+  let data = error
     ? emptyPageData()
     : await within(collectPageData(page), opts.timeoutMs).catch((e) => {
         if (unresponsive(e)) return emptyPageData();
@@ -340,6 +347,12 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
     error || opts.axe === false
       ? null
       : await within(runAxe(page), opts.timeoutMs).catch(() => null);
+  // Whatever was read before or after the renderer died is not the page.
+  if (crashed) {
+    error ??= 'the page crashed';
+    snapshot = buildSnapshot([], '');
+    data = emptyPageData();
+  }
   // The page runs in the same world as the script: an answer without the list is not trusted.
   if (!Array.isArray(data.truncated)) data.truncated = ['*'];
   if (snapshot.failed) data.truncated.push('snapshot');
@@ -350,6 +363,7 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
   page.off('requestfailed', onRequestFailed);
   page.off('response', onResponse);
   page.off('request', onRequest);
+  page.off('crash', onCrash);
 
   const finalUrl = error || page.url() === 'about:blank' ? url : page.url();
   const summary: PageSummary = {

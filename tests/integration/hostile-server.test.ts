@@ -9,6 +9,7 @@ import {
   type Server as TcpServer,
 } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { launchBrowser, loadPage } from '../../src/browser/session.js';
 import { safeFetch } from '../../src/net/fetch.js';
 import { createNetworkPolicy } from '../../src/net/policy.js';
 import { startGuardProxy } from '../../src/net/proxy.js';
@@ -42,6 +43,8 @@ const PAGES: Record<string, string> = {
   '/busy-later': busy(1500),
   '/to-dead': '<a href="/dead">Products</a>',
   '/to-away': '<a href="/away">Products</a>',
+  '/to-forbidden': '<a href="/forbidden">Products</a>',
+  '/plain': '',
 };
 
 let site: string;
@@ -51,6 +54,7 @@ beforeAll(async () => {
   site = await listen(
     createServer((req, res) => {
       if (req.url === '/dead') return void req.socket.destroy();
+      if (req.url === '/forbidden') return void res.writeHead(403).end();
       if (req.url === '/away') return void res.writeHead(302, { location: away }).end();
       const body = PAGES[req.url ?? ''];
       res.statusCode = body === undefined ? 404 : 200;
@@ -125,6 +129,25 @@ describe('a page that never stops running', () => {
   }, 90_000);
 });
 
+describe('a renderer that crashes', () => {
+  it('counts as not loaded', async () => {
+    const session = await launchBrowser({
+      version: 'test',
+      browserPath: process.env.AWC_BROWSER_PATH,
+      network: createNetworkPolicy({ startUrl: site }),
+    });
+    try {
+      const page = await session.newPage();
+      const cdp = await session.context.newCDPSession(page);
+      page.once('load', () => setTimeout(() => void cdp.send('Page.crash').catch(() => {}), 800));
+      const loaded = await loadPage(page, `${site}/plain`, { timeoutMs: 5000, settleMs: 3000 });
+      expect(loaded.error).toBe('the page crashed');
+    } finally {
+      await session.close();
+    }
+  }, 60_000);
+});
+
 describe('linked pages', () => {
   const unverified = (r: Awaited<ReturnType<typeof run>>) =>
     r.checks.filter((c) => c.summary.startsWith('Not verified') && c.summary.includes('pages'));
@@ -134,6 +157,11 @@ describe('linked pages', () => {
     expect(result.pages[1]?.error).toBeTruthy();
     expect(unverified(result).length).toBeGreaterThan(0);
     expect(unverified(result).every((c) => c.status === 'warn')).toBe(true);
+  }, 60_000);
+
+  it('one that answers with an HTTP error counts as unread too', async () => {
+    const result = await run('/to-forbidden', 2);
+    expect(unverified(result).length).toBeGreaterThan(0);
   }, 60_000);
 
   it('one left out for redirecting off-origin does not', async () => {

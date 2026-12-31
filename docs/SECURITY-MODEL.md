@@ -185,7 +185,13 @@ Fetched content is attacker-controlled input to code that runs in the scanner pr
   fails the request at once.
 - Each script the scanner runs in a page has a deadline of the navigation timeout. A page that does
   not answer counts as not loaded. A task page is closed after its time budget (`INCONCLUSIVE`), so
-  a looping page costs up to `max(60 s, 4 × timeout) + 2 × timeout` per task.
+  a looping page costs up to `max(60 s, 4 × timeout) + 2 × timeout` per task. A slow LLM counts
+  towards the same limit.
+- A crashed renderer counts as a page that did not load.
+- **Not handled:** a page that raises an error or logs a message of about 256 MB (2^28 characters)
+  exceeds Node's string limit inside Playwright's transport, and the process exits without a
+  report. No code here runs before that point. A service that embeds the library should run each
+  scan in its own process.
 
 ## Known boundary assumptions
 

@@ -114,14 +114,18 @@ async function runTask(
     error = String((e as Error).message ?? e).split('\n')[0];
     outcome = { status: 'error', reason: error ?? 'error' };
   }
-  // Whatever the agent concluded from a page that had to be closed under it is not a result.
-  if (stuck) outcome = { status: 'error', reason: 'the page stopped responding' };
   await shoot(outcome.status === 'done' ? 'end' : 'failure');
 
   let verdict: TaskVerdict;
   let reason: string;
   let assertions: TaskResult['assertions'] = [];
   const state = await capturePageState(page, startUrl).catch(() => null);
+  // Whatever was concluded from a page that had to be closed under the agent is not a result.
+  if (stuck)
+    outcome = {
+      status: 'error',
+      reason: 'task time limit exceeded (unresponsive page or slow agent)',
+    };
   if (state && outcome.status !== 'error')
     assertions = evaluateAll(task.success, state, outcome.answer);
   const allHold = assertions.length > 0 && assertions.every((a) => a.holds);
