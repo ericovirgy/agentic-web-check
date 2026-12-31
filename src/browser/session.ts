@@ -1,8 +1,14 @@
 import { existsSync } from 'node:fs';
 import { AxeBuilder } from '@axe-core/playwright';
 import type { AxeResults } from 'axe-core';
-import { type Browser, type BrowserContext, chromium, type Page } from 'playwright';
-import { type BlockedDestination, createNetworkPolicy, type NetworkPolicy } from '../net/policy.js';
+import { type Browser, type BrowserContext, chromium, type Page, type Request } from 'playwright';
+import {
+  type BlockedDestination,
+  canonicalHost,
+  createNetworkPolicy,
+  type NetworkPolicy,
+  portOf,
+} from '../net/policy.js';
 import { startGuardProxy } from '../net/proxy.js';
 import type { PageSummary } from '../types.js';
 import { INIT_SCRIPT } from './init-script.js';
@@ -244,7 +250,14 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
   let headers: Record<string, string> = {};
   let error: string | undefined;
   let networkIdle = false;
-  const refusedBefore = opts.blocked?.length ?? 0;
+  // Where this page's main frame tried to navigate, redirect hops included.
+  const navigated = new Set<string>();
+  const onRequest = (req: Request) => {
+    if (!req.isNavigationRequest() || req.frame() !== page.mainFrame()) return;
+    const u = new URL(req.url());
+    navigated.add(`${canonicalHost(u.hostname)}|${portOf(u)}`);
+  };
+  page.on('request', onRequest);
   try {
     const resp = await page.goto(url, { waitUntil: 'load', timeout: opts.timeoutMs });
     status = resp?.status() ?? null;
@@ -260,7 +273,11 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
   }
   const loadMs = Date.now() - started;
   const refused = () => {
-    const last = (opts.blocked?.length ?? 0) > refusedBefore ? opts.blocked?.at(-1) : undefined;
+    // Other requests (subresources, the browser's own) are refused too: match the destination.
+    const last = opts.blocked
+      ?.slice()
+      .reverse()
+      .find((b) => navigated.has(`${b.host}|${b.port}`));
     return last && `blocked by network policy: ${last.host}:${last.port} (${last.reason})`;
   };
   if (error) error = refused() ?? error;
@@ -290,6 +307,7 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
   page.off('pageerror', onPageError);
   page.off('requestfailed', onRequestFailed);
   page.off('response', onResponse);
+  page.off('request', onRequest);
 
   const finalUrl = error || page.url() === 'about:blank' ? url : page.url();
   const summary: PageSummary = {

@@ -43,7 +43,7 @@ export class BlockedDestinationError extends Error {
 export interface NetworkPolicy {
   /** Addresses a connection to `host:port` may use; throws BlockedDestinationError otherwise. */
   resolve(host: string, port: number): Promise<ResolvedAddress[]>;
-  /** Refused destinations, oldest first (at most 100 are kept). */
+  /** Refused destinations, oldest first (the last 100 are kept). */
   readonly blocked: BlockedDestination[];
 }
 
@@ -113,7 +113,8 @@ export function createNetworkPolicy(options: NetworkPolicyOptions = {}): Network
   const blocked: BlockedDestination[] = [];
   const refuse = (host: string, port: number, reason: string): never => {
     const destination = { host, port, reason };
-    if (blocked.length < 100) blocked.push(destination);
+    blocked.push(destination);
+    if (blocked.length > 100) blocked.shift();
     throw new BlockedDestinationError(destination);
   };
 
