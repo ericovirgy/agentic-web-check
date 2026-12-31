@@ -171,11 +171,14 @@ function watchSamples(ctx: CheckContext): { ctx: CheckContext; cut: Set<string> 
 
 /**
  * A page the site refused (403, 429, 5xx) or that failed to load holds content nobody saw. A 404 or
- * 410 has no content, and a 401 is the authentication boundary for any anonymous visitor.
+ * 410 means there is nothing there, and a 401 is the authentication boundary for any anonymous
+ * visitor: they do not count unless the document failed to load for some other reason.
  */
 function isUnread(page: Pick<LoadedPage, 'error' | 'status'>): boolean {
   const status = page.status ?? 0;
-  if (status === 401 || status === 404 || status === 410) return false;
+  // Chromium's error for an error status with an empty body: there was nothing to read.
+  const complete = !page.error || page.error.includes('ERR_HTTP_RESPONSE_CODE_FAILURE');
+  if (complete && (status === 401 || status === 404 || status === 410)) return false;
   return !!page.error || status === 403 || status === 429 || status >= 500;
 }
 
@@ -243,6 +246,14 @@ export function pagesOf(ctx: CheckContext): string[] {
 
 export function okPages(ctx: CheckContext): LoadedPage[] {
   return ctx.pages.filter((p) => !p.error && (p.status === null || p.status < 400));
+}
+
+/**
+ * Every page whose document was read, error pages included: an agent reads those too, so the
+ * safety checks inspect them.
+ */
+export function readPages(ctx: CheckContext): LoadedPage[] {
+  return ctx.pages.filter((p) => !p.error);
 }
 
 export function dataOf(p: LoadedPage): PageData {

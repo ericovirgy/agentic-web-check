@@ -252,9 +252,12 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
   };
   // Status of the last main-frame document, for a navigation that then fails (empty error body).
   let documentStatus = 0;
+  let documentType = '';
   const onResponse = (res: Response) => {
-    if (res.request().isNavigationRequest() && res.frame() === page.mainFrame())
+    if (res.request().isNavigationRequest() && res.frame() === page.mainFrame()) {
       documentStatus = res.status();
+      documentType = res.headers()['content-type'] ?? '';
+    }
     const type = res.request().resourceType();
     if (
       res.status() >= 400 &&
@@ -318,6 +321,9 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
   };
   if (error) error = refused() ?? error;
   if (error && documentStatus >= 400) status = documentStatus;
+  // A plain HTTP agent ignores "attachment" and reads the document.
+  if (error?.includes('Download is starting') && /html/i.test(documentType))
+    error = 'an HTML document was served as a download';
 
   // A page that stops answering counts as not loaded: nothing on it can be read or used.
   const unresponsive = (e: unknown) => {

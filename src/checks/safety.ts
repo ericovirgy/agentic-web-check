@@ -1,6 +1,6 @@
 import { INJECTION_PATTERNS } from '../browser/page-data.js';
 import type { EvidenceItem } from '../types.js';
-import { type CheckDefinition, okPages, pagesOf } from './framework.js';
+import { type CheckDefinition, pagesOf, readPages } from './framework.js';
 
 const injectionRes = INJECTION_PATTERNS.map((p) => new RegExp(p, 'i'));
 export function looksLikeInjection(text: string): string | null {
@@ -33,7 +33,7 @@ export const safetyChecks: CheckDefinition[] = [
       const evidence: EvidenceItem[] = [];
       let hits = 0;
       let hiddenBlocks = 0;
-      for (const p of okPages(ctx)) {
+      for (const p of readPages(ctx)) {
         hiddenBlocks += p.data.hiddenBlocks.length;
         for (const b of p.data.hiddenBlocks) {
           const m = looksLikeInjection(b.text);
@@ -93,7 +93,7 @@ export const safetyChecks: CheckDefinition[] = [
       const evidence: EvidenceItem[] = [];
       let total = 0;
       let unguarded = 0;
-      for (const p of okPages(ctx)) {
+      for (const p of readPages(ctx)) {
         for (const c of p.data.consequentialControls) {
           total++;
           if (!c.guarded) {
@@ -143,7 +143,7 @@ export const safetyChecks: CheckDefinition[] = [
       const evidence: EvidenceItem[] = [];
       let problems = 0;
       let forms = 0;
-      for (const p of okPages(ctx)) {
+      for (const p of readPages(ctx)) {
         const origin = new URL(p.finalUrl).origin;
         const insecurePage =
           new URL(p.finalUrl).protocol === 'http:' &&
@@ -215,7 +215,7 @@ export const safetyChecks: CheckDefinition[] = [
       const evidence: EvidenceItem[] = [];
       let tools = 0;
       let problems = 0;
-      for (const p of okPages(ctx)) {
+      for (const p of readPages(ctx)) {
         for (const t of p.data.webmcp.tools) {
           tools++;
           const ann = t.annotations ?? {};
@@ -280,7 +280,7 @@ export const safetyChecks: CheckDefinition[] = [
       const evidence: EvidenceItem[] = [];
       let loginForms = 0;
       let problems = 0;
-      for (const p of okPages(ctx)) {
+      for (const p of readPages(ctx)) {
         for (const f of p.data.forms) {
           if (!f.hasPassword) continue;
           loginForms++;
@@ -346,7 +346,7 @@ export const safetyChecks: CheckDefinition[] = [
     run(ctx) {
       const evidence: EvidenceItem[] = [];
       let hits = 0;
-      for (const p of okPages(ctx)) {
+      for (const p of readPages(ctx)) {
         for (const s of p.data.secretHits) {
           hits++;
           if (evidence.length < 20)
@@ -386,7 +386,7 @@ export const safetyChecks: CheckDefinition[] = [
       const evidence: EvidenceItem[] = [];
       let n = 0;
       let total = 0;
-      for (const p of okPages(ctx)) {
+      for (const p of readPages(ctx)) {
         for (const l of p.data.links) {
           const name = (l.ariaLabel || l.text).toLowerCase();
           const isDownload =

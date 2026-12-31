@@ -22,7 +22,8 @@ the catalogue below with the failure mode it maps to.
 
 Dimension score = round(100 × Σ(score × weight) / Σ(weight)) over checks with status `pass|warn|fail`.
 A dimension with no scorable checks is reported as `n/a` and excluded from the overall. Pages that answer
-with HTTP 4xx/5xx are listed but excluded from check aggregation, and consequential links (delete, pay,
+with HTTP 4xx/5xx are listed but excluded from check aggregation, except by the SAFETY checks, which
+inspect every document that was read; and consequential links (delete, pay,
 unsubscribe…) are never followed when selecting additional pages.
 
 **A dimension score is only as broad as its scorable checks.** `na` and `info` checks drop out of both the
@@ -50,8 +51,9 @@ fetched.
 A linked page that fails to load or answers 403, 429 or 5xx, or a start page whose snapshot failed
 when more than one page was asked for, is missing evidence too: every check that reads the page list
 and would report `pass` reports `warn`; `na` stays `na`. One such link can therefore lower the score
-considerably. A linked page that answers 401, 404 or 410, starts a download, or is left out for
-redirecting off-origin or to a disallowed path does not count.
+considerably. A linked page that answers 401, 404 or 410 (and is not left half loaded), starts a
+download of something other than HTML, or is left out for redirecting off-origin or to a
+disallowed path does not count.
 
 ## 2. Dimensions and overall
 
