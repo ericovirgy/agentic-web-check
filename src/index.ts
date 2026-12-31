@@ -13,6 +13,15 @@ export {
   TASK_SUCCESS_WEIGHT,
 } from './scoring/index.js';
 export {
+  defaultLimits,
+  type IsolationLimits,
+  type IsolationOptions,
+  ScanFailedError,
+  type ScanFailure,
+  type ScanFailureReason,
+  scanIsolated,
+} from './supervisor.js';
+export {
   DEFAULT_TASKS,
   loadTasksFile,
   parseTaskDefinition,

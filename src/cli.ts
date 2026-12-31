@@ -7,7 +7,7 @@ import { renderBadgeSvg } from './report/badge.js';
 import { renderHtml } from './report/html.js';
 import { renderMarkdownSummary } from './report/markdown.js';
 import { renderTerminal } from './report/terminal.js';
-import { scan } from './scanner.js';
+import { type IsolationLimits, ScanFailedError, scanIsolated } from './supervisor.js';
 import { resolveTasks } from './tasks/archetypes.js';
 import type { ScanOptions, ScanResult } from './types.js';
 import { toolVersion } from './util/version.js';
@@ -45,6 +45,9 @@ interface CommonFlags {
   failOnTaskFail?: boolean;
   failOn?: string;
   only?: string;
+  maxDuration?: string;
+  maxMemory?: string;
+  maxCpu?: string;
 }
 
 function addCommonFlags(cmd: Command): Command {
@@ -94,6 +97,9 @@ function addCommonFlags(cmd: Command): Command {
       'also allow this private origin, e.g. http://10.0.0.5:8080 (repeatable)',
       (value: string, previous: string[] = []) => [...previous, value],
     )
+    .option('--max-duration <seconds>', 'stop the scan after this wall-clock time')
+    .option('--max-memory <MiB>', 'stop the scan above this memory use, browser included')
+    .option('--max-cpu <seconds>', 'stop the scan above this CPU time, browser included')
     .option('--only <ids>', 'comma-separated check ids to run (debug)')
     .option('-q, --quiet', 'no progress output')
     .option('-v, --verbose', 'show passed checks, evidence and task steps')
@@ -129,13 +135,36 @@ async function execute(url: string, flags: CommonFlags, ciMode: boolean): Promis
   };
   if (options.llm && !options.llm.model)
     options.llm = { ...options.llm, model: undefined as unknown as string };
-  const result = await scan(options);
+  const result = await scanIsolated(options, limitsFrom(flags)).catch((e: unknown) => {
+    if (e instanceof ScanFailedError && out) {
+      mkdirSync(out, { recursive: true });
+      writeFileSync(join(out, 'failure.json'), JSON.stringify(e.failure, null, 2));
+    }
+    throw e;
+  });
   writeArtifacts(result, flags, out);
   process.stdout.write(
     `${renderTerminal(result, { color: flags.color !== false, verbose: !!flags.verbose })}\n`,
   );
   if (ciMode || flags.failUnder || flags.failOnTaskFail || flags.failOn)
     process.exitCode = evaluateThresholds(result, flags);
+}
+
+function limitsFrom(flags: CommonFlags): Partial<IsolationLimits> {
+  const limits: Partial<IsolationLimits> = {};
+  const read = (value: string | undefined, name: string) => {
+    if (value === undefined) return undefined;
+    const n = Number(value);
+    if (!(n > 0)) throw new Error(`${name} must be a positive number`);
+    return n;
+  };
+  const duration = read(flags.maxDuration, '--max-duration');
+  const memory = read(flags.maxMemory, '--max-memory');
+  const cpu = read(flags.maxCpu, '--max-cpu');
+  if (duration !== undefined) limits.maxDurationMs = duration * 1000;
+  if (memory !== undefined) limits.maxMemoryMb = memory;
+  if (cpu !== undefined) limits.maxCpuSeconds = cpu;
+  return limits;
 }
 
 export function evaluateThresholds(result: ScanResult, flags: CommonFlags): number {
