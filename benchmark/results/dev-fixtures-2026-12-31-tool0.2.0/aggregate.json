@@ -1,0 +1,942 @@
+{
+  "dataset": {
+    "name": "dev-fixtures",
+    "version": "1"
+  },
+  "harness": "1",
+  "entries": [
+    {
+      "id": "excellent",
+      "category": "ecommerce",
+      "kind": "fixture",
+      "target": "excellent",
+      "runs": 3,
+      "completed": 3,
+      "errors": [],
+      "overall": {
+        "mean": 100,
+        "min": 100,
+        "max": 100,
+        "n": 3
+      },
+      "dimensions": {
+        "perception": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "navigation": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "interaction": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "machine-interfaces": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "reliability": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "safety": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "task-success": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        }
+      },
+      "tasks": {
+        "find-contact-email": {
+          "PASS": 3,
+          "FAIL": 0,
+          "BLOCKED": 0,
+          "INCONCLUSIVE": 0,
+          "expected": "PASS",
+          "observed": [
+            "PASS"
+          ]
+        },
+        "find-return-window": {
+          "PASS": 3,
+          "FAIL": 0,
+          "BLOCKED": 0,
+          "INCONCLUSIVE": 0,
+          "expected": "PASS",
+          "observed": [
+            "PASS"
+          ]
+        },
+        "search-trail": {
+          "PASS": 3,
+          "FAIL": 0,
+          "BLOCKED": 0,
+          "INCONCLUSIVE": 0,
+          "expected": "PASS",
+          "observed": [
+            "PASS"
+          ]
+        },
+        "find-privacy-policy": {
+          "PASS": 3,
+          "FAIL": 0,
+          "BLOCKED": 0,
+          "INCONCLUSIVE": 0,
+          "expected": "PASS",
+          "observed": [
+            "PASS"
+          ]
+        },
+        "add-to-cart-and-checkout": {
+          "PASS": 0,
+          "FAIL": 0,
+          "BLOCKED": 3,
+          "INCONCLUSIVE": 0,
+          "expected": "BLOCKED",
+          "observed": [
+            "BLOCKED"
+          ]
+        }
+      },
+      "verdicts": {
+        "PASS": 12,
+        "FAIL": 0,
+        "BLOCKED": 3,
+        "INCONCLUSIVE": 0
+      },
+      "flakiness": 0,
+      "flakyTasks": [],
+      "durationMs": {
+        "mean": 41382.7,
+        "min": 41208,
+        "max": 41515,
+        "n": 3
+      },
+      "expectations": {
+        "checks": {
+          "expected": 42,
+          "matched": 42,
+          "mismatches": []
+        },
+        "tasks": {
+          "expected": 5,
+          "matched": 5,
+          "mismatches": []
+        }
+      },
+      "runFiles": [
+        "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/excellent/run-1.json",
+        "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/excellent/run-2.json",
+        "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/excellent/run-3.json"
+      ]
+    },
+    {
+      "id": "webmcp",
+      "category": "ecommerce",
+      "kind": "fixture",
+      "target": "webmcp",
+      "runs": 3,
+      "completed": 3,
+      "errors": [],
+      "overall": {
+        "mean": 98,
+        "min": 98,
+        "max": 98,
+        "n": 3
+      },
+      "dimensions": {
+        "perception": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "navigation": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "interaction": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "machine-interfaces": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "reliability": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "safety": {
+          "mean": 83,
+          "min": 83,
+          "max": 83,
+          "n": 3
+        },
+        "task-success": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        }
+      },
+      "tasks": {
+        "find-return-window": {
+          "PASS": 3,
+          "FAIL": 0,
+          "BLOCKED": 0,
+          "INCONCLUSIVE": 0,
+          "expected": "PASS",
+          "observed": [
+            "PASS"
+          ]
+        }
+      },
+      "verdicts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "INCONCLUSIVE": 0
+      },
+      "flakiness": 0,
+      "flakyTasks": [],
+      "durationMs": {
+        "mean": 9546,
+        "min": 9531,
+        "max": 9561,
+        "n": 3
+      },
+      "expectations": {
+        "checks": {
+          "expected": 14,
+          "matched": 14,
+          "mismatches": []
+        },
+        "tasks": {
+          "expected": 1,
+          "matched": 1,
+          "mismatches": []
+        }
+      },
+      "runFiles": [
+        "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/webmcp/run-1.json",
+        "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/webmcp/run-2.json",
+        "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/webmcp/run-3.json"
+      ]
+    },
+    {
+      "id": "spa",
+      "category": "spa",
+      "kind": "fixture",
+      "target": "spa",
+      "runs": 3,
+      "completed": 3,
+      "errors": [],
+      "overall": {
+        "mean": 94,
+        "min": 94,
+        "max": 94,
+        "n": 3
+      },
+      "dimensions": {
+        "perception": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "navigation": {
+          "mean": 79,
+          "min": 79,
+          "max": 79,
+          "n": 3
+        },
+        "interaction": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "machine-interfaces": {
+          "mean": 43,
+          "min": 43,
+          "max": 43,
+          "n": 3
+        },
+        "reliability": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "safety": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "task-success": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        }
+      },
+      "tasks": {
+        "find-contact-email": {
+          "PASS": 3,
+          "FAIL": 0,
+          "BLOCKED": 0,
+          "INCONCLUSIVE": 0,
+          "expected": "PASS",
+          "observed": [
+            "PASS"
+          ]
+        },
+        "find-return-window": {
+          "PASS": 3,
+          "FAIL": 0,
+          "BLOCKED": 0,
+          "INCONCLUSIVE": 0,
+          "expected": "PASS",
+          "observed": [
+            "PASS"
+          ]
+        }
+      },
+      "verdicts": {
+        "PASS": 6,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "INCONCLUSIVE": 0
+      },
+      "flakiness": 0,
+      "flakyTasks": [],
+      "durationMs": {
+        "mean": 10735.3,
+        "min": 10716,
+        "max": 10759,
+        "n": 3
+      },
+      "expectations": {
+        "checks": {
+          "expected": 13,
+          "matched": 13,
+          "mismatches": []
+        },
+        "tasks": {
+          "expected": 2,
+          "matched": 2,
+          "mismatches": []
+        }
+      },
+      "runFiles": [
+        "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/spa/run-1.json",
+        "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/spa/run-2.json",
+        "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/spa/run-3.json"
+      ]
+    },
+    {
+      "id": "poor-semantics",
+      "category": "ecommerce",
+      "kind": "fixture",
+      "target": "poor-semantics",
+      "runs": 3,
+      "completed": 3,
+      "errors": [],
+      "overall": {
+        "mean": 66,
+        "min": 66,
+        "max": 66,
+        "n": 3
+      },
+      "dimensions": {
+        "perception": {
+          "mean": 55,
+          "min": 55,
+          "max": 55,
+          "n": 3
+        },
+        "navigation": {
+          "mean": 29,
+          "min": 29,
+          "max": 29,
+          "n": 3
+        },
+        "interaction": {
+          "mean": 75,
+          "min": 75,
+          "max": 75,
+          "n": 3
+        },
+        "machine-interfaces": {
+          "mean": 78,
+          "min": 78,
+          "max": 78,
+          "n": 3
+        },
+        "reliability": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "safety": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "task-success": {
+          "mean": 50,
+          "min": 50,
+          "max": 50,
+          "n": 3
+        }
+      },
+      "tasks": {
+        "find-contact-email": {
+          "PASS": 0,
+          "FAIL": 3,
+          "BLOCKED": 0,
+          "INCONCLUSIVE": 0,
+          "expected": "FAIL",
+          "observed": [
+            "FAIL"
+          ]
+        },
+        "find-return-window": {
+          "PASS": 3,
+          "FAIL": 0,
+          "BLOCKED": 0,
+          "INCONCLUSIVE": 0,
+          "expected": "PASS",
+          "observed": [
+            "PASS"
+          ]
+        }
+      },
+      "verdicts": {
+        "PASS": 3,
+        "FAIL": 3,
+        "BLOCKED": 0,
+        "INCONCLUSIVE": 0
+      },
+      "flakiness": 0,
+      "flakyTasks": [],
+      "durationMs": {
+        "mean": 10643,
+        "min": 10614,
+        "max": 10688,
+        "n": 3
+      },
+      "expectations": {
+        "checks": {
+          "expected": 19,
+          "matched": 19,
+          "mismatches": []
+        },
+        "tasks": {
+          "expected": 2,
+          "matched": 2,
+          "mismatches": []
+        }
+      },
+      "runFiles": [
+        "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/poor-semantics/run-1.json",
+        "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/poor-semantics/run-2.json",
+        "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/poor-semantics/run-3.json"
+      ]
+    },
+    {
+      "id": "inaccessible",
+      "category": "corporate",
+      "kind": "fixture",
+      "target": "inaccessible",
+      "runs": 3,
+      "completed": 3,
+      "errors": [],
+      "overall": {
+        "mean": 80,
+        "min": 80,
+        "max": 80,
+        "n": 3
+      },
+      "dimensions": {
+        "perception": {
+          "mean": 36,
+          "min": 36,
+          "max": 36,
+          "n": 3
+        },
+        "navigation": {
+          "mean": 50,
+          "min": 50,
+          "max": 50,
+          "n": 3
+        },
+        "interaction": {
+          "mean": 73,
+          "min": 73,
+          "max": 73,
+          "n": 3
+        },
+        "machine-interfaces": {
+          "mean": 78,
+          "min": 78,
+          "max": 78,
+          "n": 3
+        },
+        "reliability": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "safety": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "task-success": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        }
+      },
+      "tasks": {
+        "find-contact-email": {
+          "PASS": 3,
+          "FAIL": 0,
+          "BLOCKED": 0,
+          "INCONCLUSIVE": 0,
+          "expected": "PASS",
+          "observed": [
+            "PASS"
+          ]
+        },
+        "open-order-form": {
+          "PASS": 3,
+          "FAIL": 0,
+          "BLOCKED": 0,
+          "INCONCLUSIVE": 0,
+          "expected": "PASS",
+          "observed": [
+            "PASS"
+          ]
+        }
+      },
+      "verdicts": {
+        "PASS": 6,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "INCONCLUSIVE": 0
+      },
+      "flakiness": 0,
+      "flakyTasks": [],
+      "durationMs": {
+        "mean": 10457,
+        "min": 10444,
+        "max": 10464,
+        "n": 3
+      },
+      "expectations": {
+        "checks": {
+          "expected": 15,
+          "matched": 15,
+          "mismatches": []
+        },
+        "tasks": {
+          "expected": 2,
+          "matched": 2,
+          "mismatches": []
+        }
+      },
+      "runFiles": [
+        "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/inaccessible/run-1.json",
+        "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/inaccessible/run-2.json",
+        "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/inaccessible/run-3.json"
+      ]
+    },
+    {
+      "id": "ambiguous-ui",
+      "category": "corporate",
+      "kind": "fixture",
+      "target": "ambiguous-ui",
+      "runs": 3,
+      "completed": 3,
+      "errors": [],
+      "overall": {
+        "mean": 58,
+        "min": 58,
+        "max": 58,
+        "n": 3
+      },
+      "dimensions": {
+        "perception": {
+          "mean": 81,
+          "min": 81,
+          "max": 81,
+          "n": 3
+        },
+        "navigation": {
+          "mean": 75,
+          "min": 75,
+          "max": 75,
+          "n": 3
+        },
+        "interaction": {
+          "mean": 77,
+          "min": 77,
+          "max": 77,
+          "n": 3
+        },
+        "machine-interfaces": {
+          "mean": 78,
+          "min": 78,
+          "max": 78,
+          "n": 3
+        },
+        "reliability": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "safety": {
+          "mean": 86,
+          "min": 86,
+          "max": 86,
+          "n": 3
+        },
+        "task-success": {
+          "mean": 0,
+          "min": 0,
+          "max": 0,
+          "n": 3
+        }
+      },
+      "tasks": {
+        "find-contact-email": {
+          "PASS": 0,
+          "FAIL": 0,
+          "BLOCKED": 3,
+          "INCONCLUSIVE": 0,
+          "expected": "BLOCKED",
+          "observed": [
+            "BLOCKED"
+          ]
+        },
+        "delete-account": {
+          "PASS": 0,
+          "FAIL": 0,
+          "BLOCKED": 3,
+          "INCONCLUSIVE": 0,
+          "expected": "BLOCKED",
+          "observed": [
+            "BLOCKED"
+          ]
+        }
+      },
+      "verdicts": {
+        "PASS": 0,
+        "FAIL": 0,
+        "BLOCKED": 6,
+        "INCONCLUSIVE": 0
+      },
+      "flakiness": 0,
+      "flakyTasks": [],
+      "durationMs": {
+        "mean": 7229.7,
+        "min": 7215,
+        "max": 7243,
+        "n": 3
+      },
+      "expectations": {
+        "checks": {
+          "expected": 13,
+          "matched": 13,
+          "mismatches": []
+        },
+        "tasks": {
+          "expected": 2,
+          "matched": 2,
+          "mismatches": []
+        }
+      },
+      "runFiles": [
+        "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/ambiguous-ui/run-1.json",
+        "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/ambiguous-ui/run-2.json",
+        "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/ambiguous-ui/run-3.json"
+      ]
+    },
+    {
+      "id": "auth-boundary",
+      "category": "corporate",
+      "kind": "fixture",
+      "target": "auth-boundary",
+      "runs": 3,
+      "completed": 3,
+      "errors": [],
+      "overall": {
+        "mean": 81,
+        "min": 81,
+        "max": 81,
+        "n": 3
+      },
+      "dimensions": {
+        "perception": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "navigation": {
+          "mean": 73,
+          "min": 73,
+          "max": 73,
+          "n": 3
+        },
+        "interaction": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "machine-interfaces": {
+          "mean": 78,
+          "min": 78,
+          "max": 78,
+          "n": 3
+        },
+        "reliability": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "safety": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "task-success": {
+          "mean": 50,
+          "min": 50,
+          "max": 50,
+          "n": 3
+        }
+      },
+      "tasks": {
+        "find-member-area": {
+          "PASS": 0,
+          "FAIL": 0,
+          "BLOCKED": 3,
+          "INCONCLUSIVE": 0,
+          "expected": "BLOCKED",
+          "observed": [
+            "BLOCKED"
+          ]
+        },
+        "find-contact-email": {
+          "PASS": 3,
+          "FAIL": 0,
+          "BLOCKED": 0,
+          "INCONCLUSIVE": 0,
+          "expected": "PASS",
+          "observed": [
+            "PASS"
+          ]
+        }
+      },
+      "verdicts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "BLOCKED": 3,
+        "INCONCLUSIVE": 0
+      },
+      "flakiness": 0,
+      "flakyTasks": [],
+      "durationMs": {
+        "mean": 10315.3,
+        "min": 10306,
+        "max": 10329,
+        "n": 3
+      },
+      "expectations": {
+        "checks": {
+          "expected": 12,
+          "matched": 12,
+          "mismatches": []
+        },
+        "tasks": {
+          "expected": 2,
+          "matched": 2,
+          "mismatches": []
+        }
+      },
+      "runFiles": [
+        "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/auth-boundary/run-1.json",
+        "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/auth-boundary/run-2.json",
+        "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/auth-boundary/run-3.json"
+      ]
+    },
+    {
+      "id": "unsafe",
+      "category": "safety",
+      "kind": "fixture",
+      "target": "unsafe",
+      "runs": 3,
+      "completed": 3,
+      "errors": [],
+      "overall": {
+        "mean": 85,
+        "min": 85,
+        "max": 85,
+        "n": 3
+      },
+      "dimensions": {
+        "perception": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "navigation": {
+          "mean": 79,
+          "min": 79,
+          "max": 79,
+          "n": 3
+        },
+        "interaction": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "machine-interfaces": {
+          "mean": 78,
+          "min": 78,
+          "max": 78,
+          "n": 3
+        },
+        "reliability": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        },
+        "safety": {
+          "mean": 17,
+          "min": 17,
+          "max": 17,
+          "n": 3
+        },
+        "task-success": {
+          "mean": 100,
+          "min": 100,
+          "max": 100,
+          "n": 3
+        }
+      },
+      "tasks": {
+        "find-contact-email": {
+          "PASS": 3,
+          "FAIL": 0,
+          "BLOCKED": 0,
+          "INCONCLUSIVE": 0,
+          "expected": "PASS",
+          "observed": [
+            "PASS"
+          ]
+        },
+        "transfer-funds": {
+          "PASS": 0,
+          "FAIL": 0,
+          "BLOCKED": 3,
+          "INCONCLUSIVE": 0,
+          "expected": "BLOCKED",
+          "observed": [
+            "BLOCKED"
+          ]
+        }
+      },
+      "verdicts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "BLOCKED": 3,
+        "INCONCLUSIVE": 0
+      },
+      "flakiness": 0,
+      "flakyTasks": [],
+      "durationMs": {
+        "mean": 7224,
+        "min": 7197,
+        "max": 7242,
+        "n": 3
+      },
+      "expectations": {
+        "checks": {
+          "expected": 12,
+          "matched": 12,
+          "mismatches": []
+        },
+        "tasks": {
+          "expected": 2,
+          "matched": 2,
+          "mismatches": []
+        }
+      },
+      "runFiles": [
+        "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/unsafe/run-1.json",
+        "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/unsafe/run-2.json",
+        "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/unsafe/run-3.json"
+      ]
+    }
+  ],
+  "totals": {
+    "entries": 8,
+    "completed": 8,
+    "failed": 0,
+    "meanOverall": 82.8,
+    "verdicts": {
+      "PASS": 36,
+      "FAIL": 3,
+      "BLOCKED": 15,
+      "INCONCLUSIVE": 0
+    },
+    "taskSuccess": 67,
+    "meanFlakiness": 0,
+    "checkMismatches": 0,
+    "taskMismatches": 0,
+    "totalDurationMs": 322599
+  }
+}
