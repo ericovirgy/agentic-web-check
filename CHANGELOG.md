@@ -10,10 +10,63 @@ out under **Changed**.
 
 ## [Unreleased]
 
-## [0.1.1] - unreleased
+## [0.2.0] - unreleased
 
-Methodology v1 and result schema v1 are unchanged. Per `benchmark/README.md`, a tool release
-still invalidates comparisons with earlier runs: re-run a dataset instead of mixing versions.
+**Methodology v2** (result schema v1 unchanged). Scores and verdicts are not comparable with
+methodology v1; earlier benchmark runs are only regression references. 0.1.1 was never published:
+its changes are included here.
+
+### Changed (methodology)
+
+- robots.txt follows RFC 9309. A 5xx answer, a timeout or a network error means "everything is
+  disallowed": no linked pages are scanned, and `robots-agent-access` fails (5xx) or warns. All
+  groups that match an agent are combined; empty user-agent values are ignored; paths are compared
+  percent-encoding-normalised and with the query; up to 500 KiB are read and five redirects
+  followed.
+- A check that only saw part of its evidence reports `warn`, not `pass` or `na`
+  (`challenge-or-bot-wall`, `hidden-instructions`, `exposed-secrets`, link, form, heading and
+  control checks).
+- A linked page that fails to load, or a start page whose snapshot failed, also counts as missing
+  evidence for the site-wide checks. Pages left out on purpose (off-origin or disallowed redirect)
+  do not.
+- A page whose scripts never yield counts as not loaded; a task on such a page is `INCONCLUSIVE`.
+- The in-page samples are larger (for example 2,000 links, 500 headings, 100 iframes, the whole
+  visible text up to 2,000,000 characters).
+- Link URLs in the snapshot are root-relative when same-origin (`/rel/x`) and absolute otherwise.
+  The baseline agent's keyword matching sees these forms. No check status, score or task verdict
+  changed on the 8 `dev-fixtures` sites.
+- Size limits are explicit. A probe records `truncatedAt` when the response was longer than its cap
+  (robots.txt 512,000 bytes, llms.txt 200,000, sitemap.xml 50,000, JSON manifests 50,000, page HTML
+  2,000,000), and the checks no longer judge a cut document as complete:
+  `server-rendered-content` reports `warn` for any cut document (an unclosed `<script>` or comment
+  at the cut makes the rest count as text, so even a high ratio cannot be trusted, and a low one
+  covers only the part read), `robots-agent-access` never passes on a cut robots.txt (`warn`),
+  `sitemap` reports `warn` instead of `fail` when the unread part of robots.txt could hold the
+  `Sitemap:` line, `llms-txt` marks its counts as lower bounds, and `agent-manifests` says a JSON
+  file over its cap was not validated. Pages and files under the caps are unaffected.
+- A link with `href=""` is a link to the current page and is no longer flagged by
+  `navigation-links-usable`; a bare `#` and `javascript:` still are. This is the one
+  behaviour change of the check.
+
+### Security
+
+- **SSRF.** Redirects, subresources, WebSockets and the plain HTTP probes could reach loopback and
+  private addresses, and content from there appeared in reports. Every connection is now checked,
+  DNS answers are pinned, and the browser goes through a guard proxy. New options:
+  `--allow-private-network` (the start URL's host name only) and `--allow-private-origin`.
+  Scanning a private host by name now needs one of them; `localhost` and IP literals do not.
+- **Memory exhaustion.** Probe responses were downloaded and decompressed in full before the size
+  cap (391 KB of gzip became 384 MiB). Bodies are now streamed and cut at the cap.
+- **False passes by padding.** Hidden instructions and secrets placed after enough filler were not
+  inspected and the checks passed.
+- **Stalls.** robots.txt matching is linear with a work budget; the token patterns that run inside
+  the page were quadratic (200,000 characters of `-eyJ` took 10 s) and are now linear.
+- **Crash and hangs from a hostile server.** An HTTP status below 100 ended the process through the
+  guard proxy, `101 Switching Protocols` left a probe waiting past its timeout, and a page running
+  an endless loop blocked the scan. All three are now bounded.
+- LLM provider requests no longer follow redirects, so the API key and page content cannot be sent
+  elsewhere (`x-api-key` was repeated to the redirect target).
+- Service workers, QUIC and non-proxied WebRTC are disabled in the scanning browser.
 
 ### Fixed
 
@@ -38,16 +91,8 @@ still invalidates comparisons with earlier runs: re-run a dataset instead of mix
 - The removal of trailing slashes from page URLs (link discovery and the `url`/`navigated` task
   assertions) was quadratic on a long run of `/` inside a URL: one 200,000-character link blocked
   `pickPagesToScan` for 13 s. It is now linear, with the same output.
-- Not fixed in 0.1.1 and listed in `docs/SECURITY-MODEL.md` ("Remote content limits"): the
-  robots.txt rule matcher (`globMatch`) is polynomial, not linear, and the 0.1.0 entry below that
-  calls it linear-time is superseded; the response body is downloaded in full before the size cap
-  applies; redirects are followed without a destination policy (SSRF); robots.txt server errors are
-  read as "no rules". A proposed remediation is in `docs/REMEDIATION-PROPOSAL.md`.
 - `parseRobots` split lines on `\r?\n` only, so a robots.txt that ends its lines with a bare `\r`
-  was read as one line with no rules (`robots-agent-access` passed for a file that blocked
-  everything). Lines now end at CR, LF or CRLF, as RFC 9309 defines them (the RFC text itself was
-  not re-read in this review), and the partial-last-line cut below uses the same rule. U+2028 and
-  U+2029 are not line ends for `parseRobots`.
+  was read as one line with no rules. Lines now end at CR, LF or CRLF.
 - A robots.txt cut at its size cap can end in the middle of a rule (`Disallow: /private` read as
   `Disallow: /`); the partial last line is now dropped.
 
@@ -57,24 +102,6 @@ still invalidates comparisons with earlier runs: re-run a dataset instead of mix
   report and recorded in the benchmark `manifest.json`. Optional in the schema, so results written
   by 0.1.0 remain valid.
 - Unit tests for the link URL normalisation (`tests/unit/link-url.test.ts`).
-
-### Changed
-
-- Link URLs in the snapshot are root-relative when same-origin (`/rel/x`) and absolute otherwise.
-  The baseline agent's keyword matching sees these forms. No check status, score or task verdict
-  changed on the 8 `dev-fixtures` sites.
-- Size limits are explicit. A probe records `truncatedAt` when the response was longer than its cap
-  (robots.txt 200,000 bytes, llms.txt 200,000, sitemap.xml 50,000, JSON manifests 50,000, page HTML
-  2,000,000), and the checks no longer judge a cut document as complete:
-  `server-rendered-content` reports `warn` for any cut document (an unclosed `<script>` or comment
-  at the cut makes the rest count as text, so even a high ratio cannot be trusted, and a low one
-  covers only the part read), `robots-agent-access` never passes on a cut robots.txt (`warn`),
-  `sitemap` reports `warn` instead of `fail` when the unread part of robots.txt could hold the
-  `Sitemap:` line, `llms-txt` marks its counts as lower bounds, and `agent-manifests` says a JSON
-  file over its cap was not validated. Pages and files under the caps are unaffected.
-- A link with `href=""` is a link to the current page and is no longer flagged by
-  `navigation-links-usable`; a bare `#` and `javascript:` still are. This is the one
-  behaviour change of the check; it was kept inside methodology v1 on purpose.
 
 ## [0.1.0] - 2026-10-04
 

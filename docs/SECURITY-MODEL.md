@@ -40,24 +40,21 @@ Action's PR comment is built from that sanitised summary. Credentials in the URL
 command line are stripped (`username` and `password` cleared) before the browser or the probes
 see it, so they never appear in reports.
 
-**Network.** Outbound requests go to the target origin (browser navigation, resources the page
-loads, the plain HTTP probes for `/robots.txt`, `/sitemap.xml`, `/llms.txt`, the three well-known
-manifests and the raw HTML) and, with `--agent llm`, to the configured provider base URL. Chromium
-is launched with background networking, component updates, sync and default apps disabled. There is
-no telemetry. Page-initiated requests (images, scripts, beacons, third-party embeds) are the same as
-in any browser visit; the scanner does not block them. TLS errors fail the navigation unless the
-operator passes `--insecure` (or `AWC_INSECURE=1`), which is for staging hosts and should not be used
-against the public internet.
+**Network.** Outbound requests go to the target site and what its pages load (within the network
+policy below), to the plain HTTP probes (`/robots.txt`, `/sitemap.xml`, `/llms.txt`, the three
+well-known manifests, the raw HTML) and, with `--agent llm`, to the configured provider base URL.
+There is no telemetry of the tool's own. Chromium is launched with background networking and
+component updates disabled, but it was still observed trying to reach Google hosts at start-up;
+those attempts are subject to the same policy. TLS errors fail the navigation unless the operator
+passes `--insecure` (or `AWC_INSECURE=1`), which should not be used against the public internet.
 
 **Page discovery.** Additional pages come from links in the start page's snapshot, same origin only,
 `http(s)` only, skipping links with consequential names and URLs carrying `confirm`, `delete`,
 `remove`, `action`, `do`, `logout` or `unsubscribe` query parameters, and skipping binary file
-extensions. `/robots.txt` is fetched first and a candidate is only picked when the rules that apply
-to the tool's user agent token (RFC 9309 group selection, longest match wins, allow wins ties)
-permit its path. Path patterns are matched without regular expressions (`globMatch` in
-`src/browser/probes.ts`), so there is no exponential backtracking, but the matcher is polynomial,
-not linear: see "Remote content limits". The start URL itself is always loaded; robots.txt
-governs discovery, not the page you asked for.
+extensions. At most 200 candidates, best first, are checked against robots.txt (see below), and a
+page that redirects to a disallowed path is discarded. The start URL itself is always loaded:
+robots.txt governs discovery, not the page you asked for. The fixed well-known files above are
+requested regardless of robots rules, and behavioural tasks follow their own instructions.
 
 **HTML report.** `report.html` embeds page-derived strings (accessible names, selectors, snippets).
 They are HTML-escaped before insertion; the report has no external requests and a few lines of inline
@@ -121,99 +118,86 @@ Be aware of these before running behavioural tasks against sites you do not cont
   endpoint you configured. Do not run the LLM agent against confidential pages with a provider you
   would not share them with.
 
+## Network policy
+
+Every connection a scan makes is checked before it is opened (`src/net/`).
+
+- **Destinations.** Public addresses are allowed. Loopback, private, link-local, unique-local,
+  CGNAT, multicast, reserved, NAT64, 6to4, Teredo, IPv4-mapped IPv6 and the Azure platform address
+  168.63.129.16 are refused.
+- **Exceptions**, each for one exact host and port: the start URL when its host is `localhost` or
+  an IP literal; the start URL with a DNS name only with `--allow-private-network`; and origins
+  listed with `--allow-private-origin`. Redirects and subresources never add one. The exception is
+  per host and port, not per scheme.
+- **Probes** follow redirects one hop at a time (at most five), checking each hop.
+- **Browser.** All traffic goes through a proxy on 127.0.0.1 that applies the same policy, so
+  redirect hops, subresources, workers and WebSockets are covered; Chromium's implicit loopback
+  bypass is removed; service workers are blocked; QUIC is disabled and WebRTC is restricted to
+  proxied transports. If the proxy stops, requests fail rather than going direct.
+- **DNS rebinding.** Each host name is resolved once per scan and connections use only the checked
+  addresses.
+
+Limits of this design:
+
+- Anything with a public address is reachable, including internal services published on one.
+- The WebRTC and QUIC restrictions are Chromium settings, tested with Chromium 159 and the
+  Playwright 1.63 build by watching for UDP and TCP at a listener. They are not an operating-system
+  sandbox: a browser bug or a future feature could open a connection that skips the proxy. Where
+  that matters, run the scan in a network namespace or VM with no route to internal services.
+- The proxy listens on loopback without authentication while the scan runs. It grants only what the
+  policy grants, to processes that are already on the machine.
+- The browser no longer uses the system's proxy settings, so a scan from a network that requires an
+  outbound proxy fails. Resolvers that answer with reserved addresses (some VPNs and DNS filters)
+  make those sites unreachable.
+- The LLM provider endpoint is chosen by the operator and is not subject to this policy; requests
+  to it never follow a redirect.
+
 ## Remote content limits
 
-Fetched content (robots.txt, sitemap.xml, llms.txt, JSON manifests, the plain-HTTP copy of the
-page) is attacker-controlled input to code that runs in the scanner process.
+Fetched content is attacker-controlled input to code that runs in the scanner process.
 
-- **Caps.** Each probe keeps at most `PROBE_MAX_BYTES` of the body: robots.txt 200,000 bytes,
-  llms.txt 200,000, sitemap.xml 50,000, JSON manifests 50,000, page HTML 2,000,000. A probe whose
-  response was longer sets `truncatedAt`, and the checks that need the whole file report that
-  instead of treating the cut text as complete (see the 0.1.1 changelog entry for the exact
-  statuses).
-- **Linear-time parsing.** `textFromHtml`, the llms.txt link count, the robots.txt `Sitemap:` test
-  and the comment stripping in `parseRobots` are scanners made of a fixed number of linear passes
-  (`textFromHtml` runs several). They replaced regular
-  expressions that were quadratic on unclosed `<`, `<script`, `<style`, `<noscript`, `<!--`, `[`,
-  runs of blank lines and runs of `#`. The trailing-slash removal on page URLs (link discovery and
-  task assertions) was quadratic on runs of `/` and is linear too. Regression tests (`tests/unit/redos.test.ts`) feed them
-  200 KB and 2 MB of such input and compare the parsers' output with the old expressions on random
-  inputs (the trailing-slash removal has a timing and behaviour test only).
-- **Not covered by these limits** (known, not fixed in 0.1.1; the 0.1.1 changelog entry lists them
-  and a remediation plan is proposed separately):
-  - The response is downloaded in full (`arrayBuffer()`) before the cap is applied. Memory and time
-    are bounded only by the 10 s fetch timeout and by what the server (or a compressed response)
-    delivers in that time; there is no memory ceiling.
-  - Redirects are followed without a destination policy (see below).
-  - A robots.txt that is unavailable (5xx, timeout, network error) is treated as "no rules", where
-    RFC 9309 says a server error means "disallow all". It makes `robots-agent-access` report `pass`
-    and lets extra pages be scanned.
-  - A robots.txt larger than its cap is applied only up to the cap when choosing extra pages.
-  - `globMatch` for robots.txt rules is O(rule length x path length) in the worst case, not linear,
-    and the cost also scales with the number of rules. Measured (second security review, local
-    server): the rule `/*` + 20,000 `a` + `b` against a 40,000-character path took 1.8 s and
-    against 100,000 characters 7.4 s. A 200 KB robots.txt of 14,285 lines `Disallow: /*b` cost
-    485 ms in one `robotsAllows` call with a 10,000-character path and 4.8 s with 100,000. `robotsAllows`
-    (one `globMatch` per rule) is called once per candidate link that passes the origin and
-    consequential-link filters, before deduplication (`pickPagesToScan` in `src/scanner.ts`), and
-    15 times by `robots-agent-access` (1 + 7 + 7), and neither the number of links nor the length
-    of an `href` is limited: 14,285 rules x 200 links of 1,000 characters took 8.4 s, and 14,285
-    rules x 15 calls on a 30,000-character path 20.9 s. The scanner is blocked meanwhile, because
-    the fetch timeout does not interrupt synchronous code.
-  - On a robots.txt cut at its cap, `robots-agent-access` can still report `fail`: a `Disallow`
-    read before the cut is kept even if a more specific `Allow` or agent group after the cut
-    would have allowed the path. The direction is conservative (a possible false `fail`, never a
-    false `pass`), and the evidence says the rest was not read. A `sitemap.xml` cut at its cap
-    whose first 50,000 bytes contain no `<urlset` also still reports `fail`.
-  - Line ends: `parseRobots` and the cut of a truncated robots.txt treat CR, LF and CRLF as line
-    ends (fixed in 0.1.1; the RFC 9309 wording was not re-read in this review). U+2028 and U+2029
-    are not line ends there, while `hasSitemapDirective` also splits on them, so a `Sitemap:`
-    that follows U+2028 on the same physical line can be counted by `sitemap` and not by the
-    parser.
-  - `sitemap` accepts a `Sitemap:` line from a robots.txt body without checking that the
-    robots.txt request succeeded (pre-existing).
-  - Score effect of the size caps: `warn` counts for half the check weight and `fail` for nothing,
-    so a site that pads robots.txt beyond 200 KB without a `Sitemap:` line in the first 200 KB
-    moves `sitemap` from `fail` to `warn`, and a page over 2 MB with a low server-rendered ratio
-    moves `server-rendered-content` the same way. `robots-agent-access` and `server-rendered-content` never pass on a cut document; `llms-txt`
-    and `sitemap` can still pass when the part read already satisfies them (the counts are then
-    lower bounds). This is
-    a design choice (`na` would be excluded from the score and be worse).
-    `robots-agent-access` can move from `fail` to `warn` when the deciding rule sits on the dropped
-    partial last line. `challenge-or-bot-wall` ignores `truncatedAt`: a challenge marker that only
-    appears after the 2 MB cap of the plain-HTTP copy is missed by that half of the check (markers
-    seen by the browser still count), and it can `pass` without saying so.
-  - An empty `User-agent:` value matches every agent, so a group with an empty token takes
-    precedence over `*` and over any named group that appears after it (pre-existing). A robots.txt that does this is read as more
-    permissive than its `*` group says.
-  - Regular expressions in `INJECTION_PATTERNS` and `SECRET_PATTERNS` run both inside the page (in
-    the page's own JavaScript engine, which the page already controls) and, for the injection
-    patterns, in the scanner on text slices of at most a few hundred characters (the slicing is done
-    in the page's JavaScript, so a page that tampers with `slice` can hand longer text to the
-    scanner; 300 x 300 characters took 7.8 ms and 300 to 30,000 characters scaled linearly). They were measured
-    on repetitive hostile input and did not show superlinear time; that is a measurement, not a
-    proof.
+- **Probe bodies** are read as a stream and reading stops at the cap, counted in decompressed
+  bytes: robots.txt 512,000, llms.txt 200,000, sitemap.xml 50,000, JSON manifests 50,000, page HTML
+  2,000,000. A longer response sets `truncatedAt`. Each probe has a 10 s timeout.
+- **Parsers** for that content are linear (`tests/unit/redos.test.ts`).
+- **robots.txt** follows RFC 9309: 4xx or more than five redirects means no rules; 5xx, a timeout,
+  a network error or a refused destination means everything is disallowed (no linked pages are
+  scanned; `robots-agent-access` fails on 5xx and warns otherwise). Groups match by
+  case-insensitive substring of the token, and all matching groups are combined, so a very short
+  token such as `a` applies to many agents. Paths are compared percent-encoding-normalised, with
+  the query. Matching is linear per rule; a path over 2,048 characters or an exhausted work budget
+  counts as not allowed and never as a pass. There is no caching between scans.
+- **Sampled page data.** The in-page script inspects up to fixed limits (50,000 elements with an
+  id or class, 20,000 text blocks and comments, 2,000,000 characters of visible text, 5,000,000 of
+  source, 2,000 links and so on). A check that reads a sample that was cut, or a snapshot or axe
+  run that failed, reports `warn` instead of `pass` or `na`.
+- **Not bounded:** the memory and CPU the page uses inside Chromium, the size of the accessibility
+  snapshot and of the data returned from the page, and the total number of requests a page makes.
+  Scripts inside the page have no execution time limit. Run scans of unknown sites under memory and
+  time limits.
+- **Heuristics can be evaded.** Hidden-instruction patterns are English-centric, consequential
+  controls with names over 60 characters are skipped, shadow-DOM text is not searched for hidden
+  instructions, and external scripts are not searched for secrets.
+
+### Hostile servers and pages
+
+- A response the guard proxy cannot relay (status below 100) is dropped; `101 Switching Protocols`
+  fails the request at once.
+- Each script the scanner runs in a page has a deadline of the navigation timeout. A page that does
+  not answer counts as not loaded. A task page is closed after its time budget (`INCONCLUSIVE`), so
+  a looping page costs up to `max(60 s, 4 × timeout) + 2 × timeout` per task.
 
 ## Known boundary assumptions
 
-These are properties of the design, not bugs to be fixed in a point release:
+These are properties of the design:
 
-- **The scanner visits whatever URL it is given**, including private hosts, link-local and
-  loopback addresses. There is no allow-list; if you run it in CI against an internal preview, the
-  runner's network reach is the boundary. Do not expose it as a service that scans attacker-chosen
-  URLs without adding your own URL policy.
-- **Redirects are followed.** A target that redirects to another origin is scanned at the
-  destination the browser lands on; the report records the final URL of each page.
-- **The page can tamper with in-page measurement.** The init script and `page.evaluate` calls run
-  in the page's main world, not an isolated world. A hostile page can overwrite `window.__awc`,
-  redefine DOM APIs or lie about its own state, and so hide findings (overlays, click listeners,
-  shadow roots, mutations, layout shift) from the deterministic checks. The accessibility snapshot
-  is produced by the browser, but the DOM it describes is under the page's control. Treat a clean
-  report on a site you do not trust as "nothing was observed", not "nothing is there".
+- **The page can tamper with in-page measurement, or show the scanner different content.** The init
+  script and `page.evaluate` calls run in the page's main world. A hostile page can redefine DOM
+  APIs and so hide findings. Treat a clean report on a site you do not trust as "nothing was
+  observed", not "nothing is there".
 - **This is not a security scanner for the target application.** The SAFETY dimension reports what
-  an agent needs in order to act safely (confirmation steps, labelled boundaries, no hidden
-  instructions). It does not test authentication, authorisation, injection flaws or any other
-  vulnerability class of the scanned site.
+  an agent needs in order to act safely. It does not test authentication, authorisation, injection
+  flaws or any other vulnerability class of the scanned site.
 
 ## Recommendations for operators
 
@@ -225,3 +209,5 @@ These are properties of the design, not bugs to be fixed in a point release:
   code from a fork with a write token.
 - Treat `results.json` and `report.html` as containing text copied from the scanned site.
 - Keep `--insecure` off outside private networks.
+- Do not expose the scanner as a public service that scans attacker-chosen URLs without
+  operating-system network isolation and resource limits.

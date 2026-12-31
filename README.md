@@ -212,6 +212,8 @@ Options shared by `scan`, `test` and `ci`:
 | `--browser-path <path>` | | Chromium/Chrome executable (or `AWC_BROWSER_PATH`) |
 | `--headed` | off | visible browser window |
 | `--insecure` | off | accept invalid TLS certificates (staging hosts, corporate proxies; or `AWC_INSECURE=1`) |
+| `--allow-private-network` | off | let the start URL's host name resolve to a private address (that host and port only) |
+| `--allow-private-origin <origin>` | none | also allow this private origin, repeatable; `localhost` and IP-literal start URLs need neither option. The GitHub Action does not expose these two options yet |
 | `--only <ids>` | | comma-separated check ids to run (debugging) |
 | `-q, --quiet`, `-v, --verbose`, `--no-color` | | output control |
 
@@ -338,10 +340,10 @@ permissions: [action/README.md](action/README.md).
 
 `--badge badge.svg` writes a shields-style badge whose wording reflects exactly what was tested:
 
-- `Agent Ready · scan` with `84/100 · v1` after a deterministic scan;
-- `Agent Ready · verified (3 tasks)` with `84/100 · v1` after behavioural tasks were run.
+- `Agent Ready · scan` with `84/100 · v2` after a deterministic scan;
+- `Agent Ready · verified (3 tasks)` with `84/100 · v2` after behavioural tasks were run.
 
-`v1` is the methodology version. The badge never says "safe"; the SAFETY dimension is one input
+`v2` is the methodology version. The badge never says "safe"; the SAFETY dimension is one input
 among seven. Results are only comparable within the same methodology version.
 
 ## Security and privacy model
@@ -416,13 +418,12 @@ Self-run checks, not independent validation. Dated 2026-12-30, taken before 0.1.
   page and is not flagged; a bare `#` (also on pages whose URL has a fragment) and `javascript:`
   still are. Links are resolved against the page URL; links inside iframes or on pages with a
   `<base href>` were not tested.
-- Fetched files are size-capped (robots.txt and llms.txt 200,000 bytes, sitemap.xml and JSON
-  manifests 50,000, page HTML 2,000,000). When a check depends on the part that was cut it says so
-  (`server-rendered-content` and `robots-agent-access` report `warn`, and `sitemap` does not
-  fail on the unread part of robots.txt, though it can still fail on a cut `sitemap.xml`) instead
-  of scoring a partial file as complete. `challenge-or-bot-wall` does not report a cut. See
-  [docs/SECURITY-MODEL.md](docs/SECURITY-MODEL.md), "Remote content limits", for what is not
-  limited yet.
+- The scanner refuses private, loopback and link-local destinations except the ones described
+  above, reads at most a fixed number of bytes from each fetched file, and reports `warn` instead
+  of `pass` when it only saw part of a page. This reduces risk; it does not make the tool safe
+  against every hostile website. It is not an operating-system sandbox, browser memory and CPU are
+  not limited, and a system outbound proxy is not used. See
+  [docs/SECURITY-MODEL.md](docs/SECURITY-MODEL.md), "Network policy" and "Remote content limits".
 - No CAPTCHA solving: a challenge is reported, not bypassed.
 - The `navigate` tool enforces same-origin, but a same-tab click or a server redirect can take the
   agent to another origin; the step log records where it went.

@@ -365,3 +365,12 @@ In priority order:
 8. **Fix SECURITY-MODEL.md:** downloads *are* accepted until F8 is fixed (line 30). Discovery
    *does* honour robots.txt now (line 46). The navigate origin is the *post-redirect* origin (line 63).
    Cross-origin frames are *read* by the snapshot, not merely "reported" (line 100-101).
+
+## Addendum: 0.2.0 remediation
+
+A later assessment reproduced, on local servers, redirect SSRF through both the probes and the
+browser, unbounded download and decompression, checks that passed when a finding was pushed past a
+sampling limit, robots.txt 5xx read as "no rules", and incorrect user-agent group handling. The
+fixes and their tests are listed in `CHANGELOG.md` under 0.2.0; the statements above that predate
+it (for example that the scanner visits any address, or that redirects are followed freely) no
+longer describe the tool. Residual limits are in `docs/SECURITY-MODEL.md`.

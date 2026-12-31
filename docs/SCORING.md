@@ -1,4 +1,4 @@
-# Scoring methodology (v1)
+# Scoring methodology (v2)
 
 The score answers one question per dimension and is reproducible from the JSON output: every number can be
 recomputed from the listed checks, their weights and their statuses. Nothing is hidden behind the total.
@@ -40,6 +40,12 @@ load"), so RELIABILITY is the only scored dimension. `page-load` fails; `challen
 (403/429/503 or challenge markers) or is `na` (navigation error with no markers), so the overall is 0.
 Known gap: a start page that answers another 4xx/5xx (404, 500…) without challenge markers passes
 `challenge-or-bot-wall`, which puts RELIABILITY at 50 and the overall at 50; nothing else can raise it.
+
+**Incomplete evidence (v2).** A check never reports `pass` or `na` from evidence it only saw in
+part. When a sample taken from the page was cut at its limit, or the page data, accessibility
+snapshot or axe run failed, every check that read it and found nothing reports `warn` ("Not
+verified"). `challenge-or-bot-wall` does the same when the plain HTTP copy was cut or could not be
+fetched.
 
 ## 2. Dimensions and overall
 
@@ -158,7 +164,7 @@ Abbreviations: WCAG = WCAG 2.2 success criterion; LH = Lighthouse audit id; FM =
 
 | id | w | Why | Detection |
 |---|---|---|---|
-| `robots-agent-access` | 7 | REP (RFC 9309); user-triggered agent fetchers honour robots (research/02 §12) | robots.txt parsed for `*`, `ChatGPT-User`, `Claude-User`, `OAI-SearchBot`, `Claude-SearchBot`, `PerplexityBot`, `Google-Extended`; fail if the scanned path is disallowed for `*` or for all user-triggered agents; `Content-Signal` reported as info |
+| `robots-agent-access` | 7 | REP (RFC 9309); user-triggered agent fetchers honour robots (research/02 §12) | RFC 9309: matching groups combined (case-insensitive substring), evaluated for `*`, `ChatGPT-User`, `Claude-User`, `OAI-SearchBot`, `Claude-SearchBot`, `PerplexityBot`, `Google-Extended`, path with query; fail if disallowed for `*` or for all user-triggered agents, or if robots.txt answers 5xx; warn on a network error, a cut file or rules that could not be evaluated; `Content-Signal` reported as info |
 | `server-rendered-content` | 7 | FM: fetch-based agents and crawlers do not execute JS (INFERENCE from vendor docs) | text length of raw HTML (JS disabled) vs rendered DOM; warn < 50%, fail < 20% |
 | `structured-data` | 3 | schema.org / JSON-LD | valid JSON-LD blocks; relevant types listed (`Organization`, `WebSite`, `Product`, `Offer`, `FAQPage`, `ContactPoint`, `BreadcrumbList`) |
 | `llms-txt` | 3 | llmstxt.org; LH `llms-txt` | `/llms.txt` 200 with H1 and ≥1 markdown link. Reported as "published"; agent usage is UNVERIFIED |
@@ -215,4 +221,4 @@ site's accessible names let the weakest reasonable agent reach the goal state.
 - Not a security assessment of the application.
 - Not a measure of whether any specific vendor's agent will succeed; it measures what the common
   perception layer (accessibility tree + axe) exposes and what two agent backends observed.
-- Not comparable across versions: the methodology version is embedded in every result (`methodology: "1"`).
+- Not comparable across versions: the methodology version is embedded in every result (`methodology: "2"`).
