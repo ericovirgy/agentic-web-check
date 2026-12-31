@@ -95,13 +95,14 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
     userAgent: options.userAgent,
     version,
     ignoreHttpsErrors: insecure,
+    network: policy,
   });
   const pages: LoadedPage[] = [];
   let tasks: TaskResult[] = [];
   try {
     log(`loading ${url}`);
     const page = await session.newPage();
-    const start = await loadPage(page, url, { timeoutMs, log });
+    const start = await loadPage(page, url, { timeoutMs, log, blocked: policy.blocked });
     pages.push(start);
     log(
       start.error
@@ -124,7 +125,7 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
     for (const extraUrl of extra) {
       log(`loading ${extraUrl}`);
       const p = await session.newPage();
-      const loaded = await loadPage(p, extraUrl, { timeoutMs, log });
+      const loaded = await loadPage(p, extraUrl, { timeoutMs, log, blocked: policy.blocked });
       // A linked page that redirects to another origin (SSO, external login) is not part of the site.
       if (!loaded.error && new URL(loaded.finalUrl).origin !== new URL(start.finalUrl).origin) {
         loaded.error = `redirected off-origin to ${loaded.finalUrl}`;

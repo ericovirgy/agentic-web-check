@@ -2,6 +2,8 @@ import { existsSync } from 'node:fs';
 import { AxeBuilder } from '@axe-core/playwright';
 import type { AxeResults } from 'axe-core';
 import { type Browser, type BrowserContext, chromium, type Page } from 'playwright';
+import { type BlockedDestination, createNetworkPolicy, type NetworkPolicy } from '../net/policy.js';
+import { startGuardProxy } from '../net/proxy.js';
 import type { PageSummary } from '../types.js';
 import { INIT_SCRIPT } from './init-script.js';
 import { PAGE_DATA_ARGS, PAGE_DATA_SCRIPT, type PageData } from './page-data.js';
@@ -15,6 +17,8 @@ export interface BrowserOptions {
   userAgent?: string;
   version: string;
   ignoreHttpsErrors?: boolean;
+  /** Where the browser may connect. Without one, only public addresses are reachable. */
+  network?: NetworkPolicy;
 }
 
 export function resolveBrowserPath(explicit?: string): string | undefined {
@@ -37,10 +41,18 @@ export interface BrowserSession {
 
 export async function launchBrowser(opts: BrowserOptions): Promise<BrowserSession> {
   const executablePath = resolveBrowserPath(opts.browserPath);
-  const browser = await chromium.launch({
+  const proxy = await startGuardProxy(opts.network ?? createNetworkPolicy());
+  const launching = chromium.launch({
     headless: opts.headless ?? true,
     executablePath,
+    // Every connection goes through the guard proxy; "<-loopback>" removes Chromium's implicit
+    // bypass for localhost and link-local addresses.
+    proxy: { server: proxy.url, bypass: '<-loopback>' },
     args: [
+      // UDP would not pass through the proxy: no QUIC, and no WebRTC UDP outside it.
+      '--disable-quic',
+      '--webrtc-ip-handling-policy=disable_non_proxied_udp',
+      '--force-webrtc-ip-handling-policy=disable_non_proxied_udp',
       '--disable-dev-shm-usage',
       // No background traffic to Google services: the only network calls are to the target site.
       '--disable-background-networking',
@@ -55,7 +67,11 @@ export async function launchBrowser(opts: BrowserOptions): Promise<BrowserSessio
       '--disable-features=OptimizationHints,OptimizationGuideModelDownloading,MediaRouter,Translate,InterestFeedContentSuggestions,CalculateNativeWinOcclusion,AutofillServerCommunication',
     ],
   });
-  const probe = await browser.newContext();
+  const browser = await launching.catch(async (e) => {
+    await proxy.close();
+    throw e;
+  });
+  const probe = await browser.newContext({ serviceWorkers: 'block' });
   const probePage = await probe.newPage();
   const defaultUa = await probePage.evaluate(() => navigator.userAgent);
   await probe.close();
@@ -69,6 +85,8 @@ export async function launchBrowser(opts: BrowserOptions): Promise<BrowserSessio
     locale: 'en-US',
     ignoreHTTPSErrors: opts.ignoreHttpsErrors ?? false,
     acceptDownloads: false,
+    // Service worker requests are not tied to a page and would hide them from the scan.
+    serviceWorkers: 'block',
   });
   await context.addInitScript(INIT_SCRIPT);
   return {
@@ -80,6 +98,7 @@ export async function launchBrowser(opts: BrowserOptions): Promise<BrowserSessio
     close: async () => {
       await context.close().catch(() => {});
       await browser.close().catch(() => {});
+      await proxy.close();
     },
   };
 }
@@ -106,6 +125,8 @@ export interface LoadOptions {
   settleMs?: number;
   axe?: boolean;
   log?: (m: string) => void;
+  /** The policy's list of refused destinations, to name the reason of a failed navigation. */
+  blocked?: BlockedDestination[];
 }
 
 export const AXE_RULES = [
@@ -223,6 +244,7 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
   let headers: Record<string, string> = {};
   let error: string | undefined;
   let networkIdle = false;
+  const refusedBefore = opts.blocked?.length ?? 0;
   try {
     const resp = await page.goto(url, { waitUntil: 'load', timeout: opts.timeoutMs });
     status = resp?.status() ?? null;
@@ -237,6 +259,11 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
     error = String((e as Error).message ?? e).split('\n')[0];
   }
   const loadMs = Date.now() - started;
+  const refused = () => {
+    const last = (opts.blocked?.length ?? 0) > refusedBefore ? opts.blocked?.at(-1) : undefined;
+    return last && `blocked by network policy: ${last.host}:${last.port} (${last.reason})`;
+  };
+  if (error) error = refused() ?? error;
 
   // Mark settle point for mutation counting, then wait the settle window.
   await page
@@ -246,6 +273,9 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
     })
     .catch(() => {});
   await page.waitForTimeout(opts.settleMs ?? 2000);
+  // A later navigation (script, meta refresh) that failed leaves Chromium's error page behind.
+  if (!error && page.url().startsWith('chrome-error:'))
+    error = refused() ?? 'the page navigated to an unreachable address';
 
   const snapshot = error ? buildSnapshot([], '') : await snapshotPage(page);
   const data = error
