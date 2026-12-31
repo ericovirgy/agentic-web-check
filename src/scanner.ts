@@ -1,5 +1,11 @@
 import { mkdirSync } from 'node:fs';
-import { parseRobots, probeSite, robotsAllows } from './browser/probes.js';
+import {
+  createRobotsBudget,
+  parseRobots,
+  probeSite,
+  robotsAllows,
+  robotsState,
+} from './browser/probes.js';
 import {
   type LoadedPage,
   launchBrowser,
@@ -23,6 +29,8 @@ import {
 import { playwrightVersion, toolVersion } from './util/version.js';
 
 export const DEFAULT_TIMEOUT_MS = 30_000;
+/** Most candidate links, best first, that are checked against robots.txt. */
+export const MAX_CANDIDATES = 200;
 
 /** Pick up to `max` same-origin pages linked from the start page, preferring agent-relevant destinations. */
 export function pickPagesToScan(
@@ -50,7 +58,6 @@ export function pickPagesToScan(
       continue;
     // Keep hash-router paths (#/route) as distinct pages; drop plain fragments.
     if (!abs.hash.startsWith('#/')) abs.hash = '';
-    if (!allowed(abs.toString())) continue;
     const key = normalise(abs.toString());
     if (seen.has(key)) continue;
     if (/\.(pdf|zip|png|jpe?g|gif|svg|xml|txt|css|js)$/i.test(abs.pathname)) continue;
@@ -67,7 +74,12 @@ export function pickPagesToScan(
     candidates.push({ url: abs.toString(), priority });
   }
   candidates.sort((a, b) => b.priority - a.priority);
-  return candidates.slice(0, max).map((c) => c.url);
+  const picked: string[] = [];
+  for (const c of candidates.slice(0, MAX_CANDIDATES)) {
+    if (picked.length >= max) break;
+    if (allowed(c.url)) picked.push(c.url);
+  }
+  return picked;
 }
 
 function normalise(u: string): string {
@@ -116,9 +128,17 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
       insecure,
       log,
     });
-    const robots = probes.robots.ok ? parseRobots(probes.robots.body) : null;
-    const allowedByRobots = (candidate: string) =>
-      !robots || robotsAllows(robots, TOOL_USER_AGENT_SUFFIX, new URL(candidate).pathname).allowed;
+    const state = robotsState(probes.robots);
+    const robots = state === 'rules' ? parseRobots(probes.robots.body) : null;
+    if (state === 'unreachable')
+      log('robots.txt unreachable: linked pages are not scanned (complete disallow)');
+    const budget = createRobotsBudget();
+    const allowedByRobots = (candidate: string) => {
+      if (state === 'unreachable') return false;
+      if (!robots) return true;
+      const { pathname, search } = new URL(candidate);
+      return robotsAllows(robots, TOOL_USER_AGENT_SUFFIX, pathname + search, budget).allowed;
+    };
     const extra = start.error
       ? []
       : pickPagesToScan(start, Math.max(0, (options.pages ?? 3) - 1), allowedByRobots);
@@ -129,6 +149,10 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
       // A linked page that redirects to another origin (SSO, external login) is not part of the site.
       if (!loaded.error && new URL(loaded.finalUrl).origin !== new URL(start.finalUrl).origin) {
         loaded.error = `redirected off-origin to ${loaded.finalUrl}`;
+        loaded.summary.error = loaded.error;
+        log(`skipping ${extraUrl}: ${loaded.error}`);
+      } else if (!loaded.error && !allowedByRobots(loaded.finalUrl)) {
+        loaded.error = `redirected to a path robots.txt disallows: ${loaded.finalUrl}`;
         loaded.summary.error = loaded.error;
         log(`skipping ${extraUrl}: ${loaded.error}`);
       }

@@ -1,4 +1,4 @@
-export { parseRobots, robotsAllows, textFromHtml } from './browser/probes.js';
+export { parseRobots, robotsAllows, robotsState, textFromHtml } from './browser/probes.js';
 export { buildSnapshot, interactiveNodes } from './browser/snapshot.js';
 export { ALL_CHECKS } from './checks/index.js';
 export { badgeLabel, renderBadgeSvg } from './report/badge.js';

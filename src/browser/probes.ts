@@ -37,7 +37,7 @@ export interface SiteProbes {
  * stops at the cap (decompressed bytes).
  */
 export const PROBE_MAX_BYTES = {
-  robots: 200_000,
+  robots: 512_000, // RFC 9309 asks for at least 500 KiB
   sitemap: 50_000,
   llmsTxt: 200_000,
   manifest: 50_000,
@@ -232,7 +232,7 @@ export function parseRobots(body: string): RobotsRules {
   let current: RobotsRules['groups'][number] | null = null;
   let lastWasAgent = false;
   // RFC 9309: a line ends at CR, LF or CRLF.
-  for (const rawLine of body.split(/\r\n|[\n\r]/)) {
+  for (const rawLine of body.replace(/^\uFEFF/, '').split(/\r\n|[\n\r]/)) {
     const hash = rawLine.indexOf('#');
     const line = (hash < 0 ? rawLine : rawLine.slice(0, hash)).trim();
     if (!line) continue;
@@ -245,68 +245,206 @@ export function parseRobots(body: string): RobotsRules {
         current = { agents: [], disallow: [], allow: [] };
         groups.push(current);
       }
-      current.agents.push(value.toLowerCase());
+      // The product token ends at "/" or white space ("Bot/1.0" is "bot"); an empty one names nobody.
+      const token = value.split(/[\s/]/, 1)[0]?.toLowerCase();
+      if (token) current.agents.push(token);
       lastWasAgent = true;
       continue;
     }
-    lastWasAgent = false;
+    // Only rules close the run of user-agent lines; other records must not split a group.
     if (key === 'sitemap') sitemaps.push(value);
     else if (key === 'content-signal') contentSignal = value;
-    else if (current && key === 'disallow') current.disallow.push(value);
-    else if (current && key === 'allow') current.allow.push(value);
+    else if (key === 'disallow' || key === 'allow') {
+      lastWasAgent = false;
+      current?.[key].push(value);
+    }
   }
   return { groups, sitemaps, contentSignal };
 }
 
-/** RFC 9309 matching: longest-match wins, allow wins ties; group selected by most specific UA token. */
+/** Longest path (with query) that robots rules are evaluated against. */
+export const ROBOTS_MAX_PATH = 2048;
+/** Comparison steps all robots evaluations of one caller may spend together. */
+export const ROBOTS_WORK_BUDGET = 20_000_000;
+
+export interface WorkBudget {
+  left: number;
+}
+export const createRobotsBudget = (steps = ROBOTS_WORK_BUDGET): WorkBudget => ({ left: steps });
+
+export interface RobotsVerdict {
+  allowed: boolean;
+  group: string | null;
+  /** The path is too long or the budget ran out: `allowed` is false but no rule was shown to match. */
+  undecided?: true;
+}
+
+const UTF8 = new TextEncoder();
+const percent = (byte: number) => `%${byte.toString(16).toUpperCase().padStart(2, '0')}`;
+
+/**
+ * Comparison form of RFC 9309 section 2.2.2: non-ASCII and unsafe characters percent-encoded,
+ * encoded unreserved characters decoded, reserved characters left as written (so "%2F" never
+ * equals "/").
+ */
+export function normaliseRobotsPath(value: string): string {
+  return value.replace(
+    /%([0-9a-fA-F]{2})|[^\x21-\x7e]+|["<>\\^`{|}]/g,
+    (match, hex: string | undefined) => {
+      if (hex === undefined) return Array.from(UTF8.encode(match), percent).join('');
+      const byte = Number.parseInt(hex, 16);
+      const char = String.fromCharCode(byte);
+      return /[A-Za-z0-9\-._~]/.test(char) ? char : percent(byte);
+    },
+  );
+}
+
+interface Pattern {
+  /** Literal pieces between the "*" wildcards, with their KMP failure tables. */
+  segments: { text: string; fail: Int32Array }[];
+  anchored: boolean;
+  literalLength: number;
+}
+
+function compilePattern(pattern: string): Pattern {
+  const anchored = pattern.endsWith('$');
+  const segments = (anchored ? pattern.slice(0, -1) : pattern).split('*').map((text) => {
+    const fail = new Int32Array(text.length);
+    for (let i = 1, k = 0; i < text.length; i++) {
+      while (k > 0 && text[i] !== text[k]) k = fail[k - 1] as number;
+      if (text[i] === text[k]) k++;
+      fail[i] = k;
+    }
+    return { text, fail };
+  });
+  return { segments, anchored, literalLength: segments.reduce((n, s) => n + s.text.length, 0) };
+}
+
+/** Index after the first occurrence of `segment` in `path` from `from`, or -1; linear (KMP). */
+function endOfNext(
+  path: string,
+  from: number,
+  segment: Pattern['segments'][number],
+  budget: WorkBudget,
+): number {
+  const { text, fail } = segment;
+  if (!text) return from;
+  let k = 0;
+  let i = from;
+  let end = -1;
+  for (; i < path.length && end < 0; i++) {
+    while (k > 0 && path[i] !== text[k]) k = fail[k - 1] as number;
+    if (path[i] === text[k]) k++;
+    if (k === text.length) end = i + 1;
+  }
+  budget.left -= i - from;
+  return end;
+}
+
+/**
+ * Wildcard match of a compiled pattern: each literal piece is searched once, after the previous
+ * one, so the cost is linear in path plus pattern. Work is charged to `budget`.
+ */
+function matches(pattern: Pattern, path: string, budget: WorkBudget): boolean {
+  const { segments, anchored, literalLength } = pattern;
+  budget.left -= 1;
+  if (literalLength > path.length) return false;
+  const first = segments[0] as Pattern['segments'][number];
+  budget.left -= first.text.length;
+  if (!path.startsWith(first.text)) return false;
+  if (segments.length === 1) return !anchored || path.length === first.text.length;
+  let pos = first.text.length;
+  for (let i = 1; i < segments.length - 1; i++) {
+    pos = endOfNext(path, pos, segments[i] as Pattern['segments'][number], budget);
+    if (pos < 0 || budget.left < 0) return false;
+  }
+  const last = segments[segments.length - 1] as Pattern['segments'][number];
+  if (!anchored) return endOfNext(path, pos, last, budget) >= 0;
+  budget.left -= last.text.length;
+  return path.length - last.text.length >= pos && path.endsWith(last.text);
+}
+
+/** `*` matches any run of characters, a trailing `$` anchors the end; otherwise a prefix match. */
+export function globMatch(pattern: string, path: string): boolean {
+  return matches(compilePattern(pattern), path, { left: Number.POSITIVE_INFINITY });
+}
+
+interface CompiledGroup {
+  name: string | null;
+  /** Longest first, allow before disallow at equal length: the first match decides. */
+  rules: { pattern: Pattern; length: number; allow: boolean }[];
+}
+
+const compiled = new WeakMap<RobotsRules, Map<string, CompiledGroup>>();
+
+function groupFor(rules: RobotsRules, agent: string): CompiledGroup {
+  let byAgent = compiled.get(rules);
+  if (!byAgent) {
+    byAgent = new Map();
+    compiled.set(rules, byAgent);
+  }
+  const cached = byAgent.get(agent);
+  if (cached) return cached;
+  // RFC 9309 section 2.2.1: case-insensitive, all matching groups combined, "*" only without one.
+  let groups = rules.groups.filter((g) => g.agents.some((t) => t !== '*' && agent.includes(t)));
+  let name: string | null = [...new Set(groups.flatMap((g) => g.agents))].join(',') || null;
+  if (groups.length === 0) {
+    groups = rules.groups.filter((g) => g.agents.includes('*'));
+    name = groups.length ? '*' : null;
+  }
+  const list = groups.flatMap((g) =>
+    [
+      ...g.allow.map((value) => ({ value, allow: true })),
+      ...g.disallow.map((value) => ({ value, allow: false })),
+    ]
+      .filter((r) => r.value)
+      .map((r) => {
+        // A "$" that is not at the end is a literal dollar.
+        const value = normaliseRobotsPath(r.value).replace(/\$(?!$)/g, '%24');
+        return { pattern: compilePattern(value), length: value.length, allow: r.allow };
+      }),
+  );
+  list.sort((x, y) => y.length - x.length || Number(y.allow) - Number(x.allow));
+  const group = { name, rules: list };
+  byAgent.set(agent, group);
+  return group;
+}
+
+/**
+ * RFC 9309 matching of `path` (path plus query) for `agent`: the most specific rule wins and allow
+ * wins ties. A path over `ROBOTS_MAX_PATH` or an exhausted budget gives `undecided`, not allowed.
+ */
 export function robotsAllows(
   rules: RobotsRules,
   agent: string,
   path: string,
-): { allowed: boolean; group: string | null } {
-  const a = agent.toLowerCase();
-  // RFC 9309: a group applies when its product token is a case-insensitive substring of the UA.
-  let group = rules.groups.find((g) => g.agents.some((t) => t !== '*' && a.includes(t)));
-  let groupName = group?.agents.join(',') ?? null;
-  if (!group) {
-    group = rules.groups.find((g) => g.agents.includes('*'));
-    groupName = group ? '*' : null;
+  budget: WorkBudget = createRobotsBudget(),
+): RobotsVerdict {
+  const group = groupFor(rules, agent.toLowerCase());
+  const name = group.name;
+  if (group.rules.length === 0) return { allowed: true, group: name };
+  if (path.length > ROBOTS_MAX_PATH) return { allowed: false, group: name, undecided: true };
+  const target = normaliseRobotsPath(path).replace(/\*/g, '%2A').replace(/\$/g, '%24');
+  for (const rule of group.rules) {
+    if (budget.left < 0) break;
+    const hit = matches(rule.pattern, target, budget);
+    if (budget.left < 0) break;
+    if (hit) return { allowed: rule.allow, group: name };
   }
-  if (!group) return { allowed: true, group: null };
-  const match = (pattern: string): number =>
-    pattern && globMatch(pattern, path) ? pattern.length : -1;
-  const bestAllow = Math.max(-1, ...group.allow.map(match));
-  const bestDisallow = Math.max(-1, ...group.disallow.map(match));
-  if (bestDisallow < 0) return { allowed: true, group: groupName };
-  return { allowed: bestAllow >= bestDisallow, group: groupName };
+  if (budget.left < 0) return { allowed: false, group: name, undecided: true };
+  return { allowed: true, group: name };
 }
 
 /**
- * robots.txt path matching: `*` matches any run of characters, a trailing `$` anchors the end.
- * Greedy wildcard matching: O(rule length x path length) in the worst case, not linear (see
- * docs/SECURITY-MODEL.md, "Remote content limits").
+ * What the robots.txt request means (RFC 9309 section 2.3.1): `rules` to parse; `unavailable`
+ * (4xx or too many redirects: no restrictions); `unreachable` (5xx, timeout, network error,
+ * refused destination: assume everything is disallowed).
  */
-export function globMatch(pattern: string, path: string): boolean {
-  const anchored = pattern.endsWith('$');
-  const pat = anchored ? pattern.slice(0, -1) : pattern;
-  let p = 0;
-  let t = 0;
-  let starP = -1;
-  let starT = -1;
-  while (t < path.length) {
-    if (p < pat.length && pat[p] === '*') {
-      starP = p++;
-      starT = t;
-    } else if (p < pat.length && pat[p] === path[t]) {
-      p++;
-      t++;
-    } else if (p === pat.length && !anchored) {
-      return true; // unanchored patterns are prefixes
-    } else if (starP >= 0) {
-      p = starP + 1;
-      t = ++starT;
-    } else return false;
-  }
-  while (p < pat.length && pat[p] === '*') p++;
-  return p === pat.length;
+export function robotsState(
+  probe: Pick<ProbeResult, 'ok' | 'status' | 'tooManyRedirects'>,
+): 'rules' | 'unavailable' | 'unreachable' {
+  if (probe.ok) return 'rules';
+  const status = probe.status ?? 0;
+  if (probe.tooManyRedirects || (status >= 400 && status < 500)) return 'unavailable';
+  return 'unreachable';
 }
