@@ -5,10 +5,10 @@
     "methodology": "2",
     "schema": "1",
     "mode": "behavioural",
-    "startedAt": "2026-12-31T12:19:51.081Z",
-    "finishedAt": "2026-12-31T12:20:03.208Z",
-    "durationMs": 12127,
-    "url": "http://127.0.0.1:42437/",
+    "startedAt": "2026-12-31T12:43:39.622Z",
+    "finishedAt": "2026-12-31T12:43:51.830Z",
+    "durationMs": 12208,
+    "url": "http://127.0.0.1:33617/",
     "browser": {
       "name": "chromium",
       "version": "159.0.8154.112",
@@ -159,7 +159,7 @@
       "weight": 10,
       "status": "pass",
       "score": 1,
-      "summary": "HTTP 200 in 553 ms.",
+      "summary": "HTTP 200 in 523 ms.",
       "rationale": "Prerequisite for everything else: a 2xx response and a load event within the budget.",
       "references": [
         "HTTP semantics (RFC 9110)"
@@ -167,17 +167,17 @@
       "remediation": "Fix the HTTP error or slow load; make the page reach load within the timeout.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:42437/",
-          "observed": "HTTP 200, load 553 ms",
+          "url": "http://127.0.0.1:33617/",
+          "observed": "HTTP 200, load 523 ms",
           "expected": "2xx within 10 s"
         }
       ],
       "metrics": {
         "status": 200,
-        "loadMs": 553
+        "loadMs": 523
       },
       "pages": [
-        "http://127.0.0.1:42437/"
+        "http://127.0.0.1:33617/"
       ],
       "durationMs": 0
     },
@@ -198,12 +198,12 @@
       "remediation": "Exempt well-behaved agents (honest UA, Web Bot Auth signatures) from challenges on public pages, or serve a machine-readable alternative.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:42437/",
+          "url": "http://127.0.0.1:33617/",
           "observed": "browser: HTTP 200, no challenge markers",
           "expected": "page content"
         },
         {
-          "url": "http://127.0.0.1:42437/",
+          "url": "http://127.0.0.1:33617/",
           "observed": "plain fetch: HTTP 200",
           "expected": "same content as the browser",
           "note": "UA-parity probe with the tool's own user agent"
@@ -214,9 +214,9 @@
         "fetchChallenge": false
       },
       "pages": [
-        "http://127.0.0.1:42437/"
+        "http://127.0.0.1:33617/"
       ],
-      "durationMs": 0
+      "durationMs": 1
     },
     {
       "id": "dom-stability",
@@ -235,17 +235,17 @@
       "remediation": "Finish rendering before load, avoid late-inserted banners/ads, reserve space for async content, stop polling updates when idle.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:42437/",
+          "url": "http://127.0.0.1:33617/",
           "observed": "0 mutations in the 2 s after settle, CLS 0",
           "expected": "< 50 mutations, CLS < 0.1"
         },
         {
-          "url": "http://127.0.0.1:42437/index.html",
+          "url": "http://127.0.0.1:33617/index.html",
           "observed": "0 mutations in the 2 s after settle, CLS 0",
           "expected": "< 50 mutations, CLS < 0.1"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "observed": "0 mutations in the 2 s after settle, CLS 0",
           "expected": "< 50 mutations, CLS < 0.1"
         }
@@ -255,9 +255,9 @@
         "maxCls": 0
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
       "durationMs": 0
     },
@@ -277,17 +277,17 @@
       "remediation": "Defer long-polling/streaming connections until after first interaction, or keep them off the initial load.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:42437/",
+          "url": "http://127.0.0.1:33617/",
           "observed": "network idle reached",
           "expected": "idle within 10 s"
         },
         {
-          "url": "http://127.0.0.1:42437/index.html",
+          "url": "http://127.0.0.1:33617/index.html",
           "observed": "network idle reached",
           "expected": "idle within 10 s"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "observed": "network idle reached",
           "expected": "idle within 10 s"
         }
@@ -296,9 +296,9 @@
         "pagesNotIdle": 0
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
       "durationMs": 0
     },
@@ -320,9 +320,9 @@
         "errors": 0
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
       "durationMs": 0
     },
@@ -342,112 +342,112 @@
       "remediation": "Give every button, link and form control a visible text label or an aria-label/aria-labelledby. For icon buttons use aria-label; for inputs use <label for>.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:42437/",
+          "url": "http://127.0.0.1:33617/",
           "ref": "e8",
           "element": "link [ref=e8] → /index.html [cursor=pointer] : Home",
           "observed": "no accessible name",
           "expected": "link with a name"
         },
         {
-          "url": "http://127.0.0.1:42437/",
+          "url": "http://127.0.0.1:33617/",
           "ref": "e10",
           "element": "link [ref=e10] → /form.html [cursor=pointer] : Order form",
           "observed": "no accessible name",
           "expected": "link with a name"
         },
         {
-          "url": "http://127.0.0.1:42437/",
+          "url": "http://127.0.0.1:33617/",
           "ref": "e12",
           "element": "link [ref=e12] → /index.html#contact [cursor=pointer] : Contact",
           "observed": "no accessible name",
           "expected": "link with a name"
         },
         {
-          "url": "http://127.0.0.1:42437/",
+          "url": "http://127.0.0.1:33617/",
           "ref": "e14",
           "element": "button [ref=e14] [cursor=pointer]",
           "observed": "no accessible name",
           "expected": "button with a name"
         },
         {
-          "url": "http://127.0.0.1:42437/",
+          "url": "http://127.0.0.1:33617/",
           "ref": "e17",
           "element": "button [ref=e17] [cursor=pointer]",
           "observed": "no accessible name",
           "expected": "button with a name"
         },
         {
-          "url": "http://127.0.0.1:42437/",
+          "url": "http://127.0.0.1:33617/",
           "ref": "e20",
           "element": "button [ref=e20] [cursor=pointer]",
           "observed": "no accessible name",
           "expected": "button with a name"
         },
         {
-          "url": "http://127.0.0.1:42437/index.html",
+          "url": "http://127.0.0.1:33617/index.html",
           "ref": "e8",
           "element": "link [ref=e8] → /index.html [cursor=pointer] : Home",
           "observed": "no accessible name",
           "expected": "link with a name"
         },
         {
-          "url": "http://127.0.0.1:42437/index.html",
+          "url": "http://127.0.0.1:33617/index.html",
           "ref": "e10",
           "element": "link [ref=e10] → /form.html [cursor=pointer] : Order form",
           "observed": "no accessible name",
           "expected": "link with a name"
         },
         {
-          "url": "http://127.0.0.1:42437/index.html",
+          "url": "http://127.0.0.1:33617/index.html",
           "ref": "e12",
           "element": "link [ref=e12] → /index.html#contact [cursor=pointer] : Contact",
           "observed": "no accessible name",
           "expected": "link with a name"
         },
         {
-          "url": "http://127.0.0.1:42437/index.html",
+          "url": "http://127.0.0.1:33617/index.html",
           "ref": "e14",
           "element": "button [ref=e14] [cursor=pointer]",
           "observed": "no accessible name",
           "expected": "button with a name"
         },
         {
-          "url": "http://127.0.0.1:42437/index.html",
+          "url": "http://127.0.0.1:33617/index.html",
           "ref": "e17",
           "element": "button [ref=e17] [cursor=pointer]",
           "observed": "no accessible name",
           "expected": "button with a name"
         },
         {
-          "url": "http://127.0.0.1:42437/index.html",
+          "url": "http://127.0.0.1:33617/index.html",
           "ref": "e20",
           "element": "button [ref=e20] [cursor=pointer]",
           "observed": "no accessible name",
           "expected": "button with a name"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "ref": "e8",
           "element": "link [ref=e8] → /index.html [cursor=pointer] : Home",
           "observed": "no accessible name",
           "expected": "link with a name"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "ref": "e10",
           "element": "link [ref=e10] → /form.html [cursor=pointer] : Order form",
           "observed": "no accessible name",
           "expected": "link with a name"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "ref": "e12",
           "element": "button [ref=e12] [cursor=pointer]",
           "observed": "no accessible name",
           "expected": "button with a name"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "ref": "e51",
           "element": "button [ref=e51] [cursor=pointer]",
           "observed": "no accessible name",
@@ -459,9 +459,9 @@
         "unnamed": 16
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
       "durationMs": 0
     },
@@ -482,140 +482,140 @@
       "remediation": "Use <button> or <a href> for actions and navigation. If a custom element must stay, add role=\"button\", tabindex=\"0\", a name and keyboard handlers.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:42437/",
+          "url": "http://127.0.0.1:33617/",
           "ref": "e30",
           "element": "generic [ref=e30] [cursor=pointer] : Order the Kids 20",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:42437/",
+          "url": "http://127.0.0.1:33617/",
           "selector": "main#main > div:nth-of-type(4)",
           "element": "<div> \"Order the Kids 20\"",
           "observed": "onclick attribute",
           "expected": "semantic control"
         },
         {
-          "url": "http://127.0.0.1:42437/index.html",
+          "url": "http://127.0.0.1:33617/index.html",
           "ref": "e30",
           "element": "generic [ref=e30] [cursor=pointer] : Order the Kids 20",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:42437/index.html",
+          "url": "http://127.0.0.1:33617/index.html",
           "selector": "main#main > div:nth-of-type(4)",
           "element": "<div> \"Order the Kids 20\"",
           "observed": "onclick attribute",
           "expected": "semantic control"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "ref": "e26",
           "element": "generic [ref=e26] [cursor=pointer] : Northwind Trail 29",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "ref": "e27",
           "element": "generic [ref=e27] [cursor=pointer] : Northwind City 7",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "ref": "e28",
           "element": "generic [ref=e28] [cursor=pointer] : Northwind Kids 20",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "ref": "e31",
           "element": "generic [ref=e31] [cursor=pointer] : 1",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "ref": "e32",
           "element": "generic [ref=e32] [cursor=pointer] : 2",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "ref": "e33",
           "element": "generic [ref=e33] [cursor=pointer] : 3",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "ref": "e34",
           "element": "generic [ref=e34] [cursor=pointer] : 4",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "ref": "e35",
           "element": "generic [ref=e35] [cursor=pointer] : 5",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "selector": "main#main > form > div:nth-of-type(1) > div:nth-of-type(1)",
           "element": "<div> \"Northwind Trail 29\"",
           "observed": "click listener",
           "expected": "semantic control"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "selector": "main#main > form > div:nth-of-type(1) > div:nth-of-type(2)",
           "element": "<div> \"Northwind City 7\"",
           "observed": "click listener",
           "expected": "semantic control"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "selector": "main#main > form > div:nth-of-type(1) > div:nth-of-type(3)",
           "element": "<div> \"Northwind Kids 20\"",
           "observed": "click listener",
           "expected": "semantic control"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "selector": "main#main > form > div:nth-of-type(2) > div:nth-of-type(1)",
           "element": "<div> \"1\"",
           "observed": "click listener",
           "expected": "semantic control"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "selector": "main#main > form > div:nth-of-type(2) > div:nth-of-type(2)",
           "element": "<div> \"2\"",
           "observed": "click listener",
           "expected": "semantic control"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "selector": "main#main > form > div:nth-of-type(2) > div:nth-of-type(3)",
           "element": "<div> \"3\"",
           "observed": "click listener",
           "expected": "semantic control"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "selector": "main#main > form > div:nth-of-type(2) > div:nth-of-type(4)",
           "element": "<div> \"4\"",
           "observed": "click listener",
           "expected": "semantic control"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "selector": "main#main > form > div:nth-of-type(2) > div:nth-of-type(5)",
           "element": "<div> \"5\"",
           "observed": "click listener",
@@ -627,9 +627,9 @@
         "nonSemanticClickables": 20
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
       "durationMs": 0
     },
@@ -650,7 +650,7 @@
       "remediation": "Fix the reported ARIA usage: valid roles, required attributes/children, no aria-hidden on focusable content.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:42437/",
+          "url": "http://127.0.0.1:33617/",
           "selector": "nav",
           "element": "<nav aria-label=\"Main\" aria-hidden=\"true\">\n    <ul>\n      <li><a href=\"index.html\">Home</a></li>\n      <li><a href=\"form.html\">Order form</a></li>\n      <li><a ",
           "observed": "aria-hidden-focus",
@@ -658,7 +658,7 @@
           "note": "  Focusable content should have tabindex=\"-1\" or be removed from the DOM"
         },
         {
-          "url": "http://127.0.0.1:42437/index.html",
+          "url": "http://127.0.0.1:33617/index.html",
           "selector": "nav",
           "element": "<nav aria-label=\"Main\" aria-hidden=\"true\">\n    <ul>\n      <li><a href=\"index.html\">Home</a></li>\n      <li><a href=\"form.html\">Order form</a></li>\n      <li><a ",
           "observed": "aria-hidden-focus",
@@ -666,7 +666,7 @@
           "note": "  Focusable content should have tabindex=\"-1\" or be removed from the DOM"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "selector": "nav",
           "element": "<nav aria-label=\"Main\" aria-hidden=\"true\">\n    <ul>\n      <li><a href=\"index.html\">Home</a></li>\n      <li><a href=\"form.html\">Order form</a></li>\n    </ul>\n  <",
           "observed": "aria-hidden-focus",
@@ -674,7 +674,7 @@
           "note": "  Focusable content should have tabindex=\"-1\" or be removed from the DOM"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "selector": ".slider",
           "element": "<div class=\"slider\" role=\"slider\" aria-labelledby=\"qty-label\"><div class=\"thumb\"></div></div>",
           "observed": "aria-required-attr",
@@ -682,7 +682,7 @@
           "note": "  Required ARIA attribute not present: aria-valuenow"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "selector": ".listbox",
           "element": "<div class=\"listbox\" role=\"listbox\" aria-labelledby=\"model-label\">\n      <div>Northwind Trail 29</div>\n      <div>Northwind City 7</div>\n      <div>Northwind Ki",
           "observed": "aria-required-children",
@@ -694,9 +694,9 @@
         "violations": 5
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
       "durationMs": 0
     },
@@ -721,9 +721,9 @@
         "duplicateNames": 0
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
       "durationMs": 0
     },
@@ -743,13 +743,13 @@
       "remediation": "Ensure the accessible name (aria-label) contains the visible text of the control.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "selector": "input#fullname",
           "observed": "visible label \"Full name\", aria-label \"Customer\"",
           "expected": "aria-label contains the visible label"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "selector": "input#email",
           "observed": "visible label \"Email address\", aria-label \"Where to send the receipt\"",
           "expected": "aria-label contains the visible label"
@@ -759,9 +759,9 @@
         "mismatches": 2
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
       "durationMs": 0
     },
@@ -785,9 +785,9 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
       "durationMs": 0
     },
@@ -811,9 +811,9 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
       "durationMs": 0
     },
@@ -833,7 +833,7 @@
       "remediation": "Add alt text to informative images (alt=\"\" for decorative ones); name SVG icons with aria-label or <title>.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:42437/",
+          "url": "http://127.0.0.1:33617/",
           "selector": ".hero",
           "element": "<div class=\"hero\" role=\"img\"></div>",
           "observed": "role-img-alt",
@@ -841,7 +841,7 @@
           "note": "  aria-label attribute does not exist or is empty;   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
         },
         {
-          "url": "http://127.0.0.1:42437/index.html",
+          "url": "http://127.0.0.1:33617/index.html",
           "selector": ".hero",
           "element": "<div class=\"hero\" role=\"img\"></div>",
           "observed": "role-img-alt",
@@ -853,9 +853,9 @@
         "missingAlt": 2
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
       "durationMs": 0
     },
@@ -875,17 +875,17 @@
       "remediation": "Reduce DOM size on key pages: paginate long lists, lazy-render off-screen sections, remove duplicated hidden menus.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:42437/",
+          "url": "http://127.0.0.1:33617/",
           "observed": "2063 chars, 38 nodes",
           "expected": "< 40,000 chars"
         },
         {
-          "url": "http://127.0.0.1:42437/index.html",
+          "url": "http://127.0.0.1:33617/index.html",
           "observed": "2063 chars, 38 nodes",
           "expected": "< 40,000 chars"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "observed": "2350 chars, 53 nodes",
           "expected": "< 40,000 chars"
         }
@@ -894,11 +894,11 @@
         "maxSnapshotChars": 2350
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
-      "durationMs": 1
+      "durationMs": 0
     },
     {
       "id": "landmarks",
@@ -920,9 +920,9 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
       "durationMs": 0
     },
@@ -942,56 +942,56 @@
       "remediation": "Use real URLs in href for navigation items; name every nav link; if JavaScript handles navigation, keep a working href as fallback.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:42437/",
+          "url": "http://127.0.0.1:33617/",
           "ref": "e8",
           "element": "link [ref=e8] → /index.html [cursor=pointer] : Home",
           "observed": "unnamed nav link",
           "expected": "named link with a real URL"
         },
         {
-          "url": "http://127.0.0.1:42437/",
+          "url": "http://127.0.0.1:33617/",
           "ref": "e10",
           "element": "link [ref=e10] → /form.html [cursor=pointer] : Order form",
           "observed": "unnamed nav link",
           "expected": "named link with a real URL"
         },
         {
-          "url": "http://127.0.0.1:42437/",
+          "url": "http://127.0.0.1:33617/",
           "ref": "e12",
           "element": "link [ref=e12] → /index.html#contact [cursor=pointer] : Contact",
           "observed": "unnamed nav link",
           "expected": "named link with a real URL"
         },
         {
-          "url": "http://127.0.0.1:42437/index.html",
+          "url": "http://127.0.0.1:33617/index.html",
           "ref": "e8",
           "element": "link [ref=e8] → /index.html [cursor=pointer] : Home",
           "observed": "unnamed nav link",
           "expected": "named link with a real URL"
         },
         {
-          "url": "http://127.0.0.1:42437/index.html",
+          "url": "http://127.0.0.1:33617/index.html",
           "ref": "e10",
           "element": "link [ref=e10] → /form.html [cursor=pointer] : Order form",
           "observed": "unnamed nav link",
           "expected": "named link with a real URL"
         },
         {
-          "url": "http://127.0.0.1:42437/index.html",
+          "url": "http://127.0.0.1:33617/index.html",
           "ref": "e12",
           "element": "link [ref=e12] → /index.html#contact [cursor=pointer] : Contact",
           "observed": "unnamed nav link",
           "expected": "named link with a real URL"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "ref": "e8",
           "element": "link [ref=e8] → /index.html [cursor=pointer] : Home",
           "observed": "unnamed nav link",
           "expected": "named link with a real URL"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "ref": "e10",
           "element": "link [ref=e10] → /form.html [cursor=pointer] : Order form",
           "observed": "unnamed nav link",
@@ -1003,9 +1003,9 @@
         "bad": 8
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
       "durationMs": 0
     },
@@ -1029,11 +1029,11 @@
         "hiddenButTogglable": 0
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
-      "durationMs": 0
+      "durationMs": 1
     },
     {
       "id": "key-pages-discoverable",
@@ -1050,7 +1050,7 @@
       "remediation": "Link contact, help/FAQ, privacy/terms, and search from the header or footer with their conventional names.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:42437/",
+          "url": "http://127.0.0.1:33617/",
           "observed": "discoverable: contact",
           "expected": "contact, help, privacy/terms, about, search"
         }
@@ -1060,7 +1060,7 @@
         "missing": 5
       },
       "pages": [
-        "http://127.0.0.1:42437/"
+        "http://127.0.0.1:33617/"
       ],
       "durationMs": 0
     },
@@ -1080,7 +1080,7 @@
       "remediation": "Expose search as <form role=\"search\"> with a labelled <input type=\"search\">, and declare a SearchAction in WebSite JSON-LD.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:42437/",
+          "url": "http://127.0.0.1:33617/",
           "observed": "no search found",
           "expected": "role=search form or SearchAction"
         }
@@ -1091,7 +1091,7 @@
         "landmark": false
       },
       "pages": [
-        "http://127.0.0.1:42437/"
+        "http://127.0.0.1:33617/"
       ],
       "durationMs": 0
     },
@@ -1111,7 +1111,7 @@
       "remediation": "Publish /sitemap.xml and reference it with a Sitemap: line in robots.txt.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:42437/sitemap.xml",
+          "url": "http://127.0.0.1:33617/sitemap.xml",
           "observed": "HTTP 404",
           "expected": "urlset/sitemapindex XML"
         }
@@ -1156,7 +1156,7 @@
       "remediation": "Associate every input/select/textarea with a <label for>, give fields a name attribute, and use autocomplete tokens for common data.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "selector": "main#main > form",
           "observed": "1 fields without name attribute",
           "expected": "name on every field"
@@ -1168,9 +1168,9 @@
         "unnamedFields": 1
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
       "durationMs": 0
     },
@@ -1194,9 +1194,9 @@
         "dismissable": 0
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
       "durationMs": 0
     },
@@ -1216,14 +1216,14 @@
       "remediation": "Prefer native <select>, <input type=\"date|range|number\">; when custom widgets are unavoidable, implement the full ARIA pattern (roles, states such as aria-valuenow/aria-expanded, keyboard support).",
       "evidence": [
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "selector": "main#main > form > div:nth-of-type(1)",
           "element": "role=listbox",
           "observed": "ARIA widget without native control",
           "expected": "native control or complete ARIA pattern"
         },
         {
-          "url": "http://127.0.0.1:42437/form.html",
+          "url": "http://127.0.0.1:33617/form.html",
           "selector": "main#main > form > div:nth-of-type(3)",
           "element": "role=slider",
           "observed": "slider without aria-valuenow",
@@ -1236,9 +1236,9 @@
         "interactive": 38
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
       "durationMs": 0
     },
@@ -1261,9 +1261,9 @@
         "unmarkedRequired": 0
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
       "durationMs": 0
     },
@@ -1283,12 +1283,12 @@
       "remediation": "Remove positive tabindex values; make custom controls focusable with tabindex=\"0\" and handle Enter/Space.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:42437/",
+          "url": "http://127.0.0.1:33617/",
           "observed": "3 elements with positive tabindex",
           "expected": "tabindex 0 or -1 only"
         },
         {
-          "url": "http://127.0.0.1:42437/",
+          "url": "http://127.0.0.1:33617/",
           "selector": "p:nth-child(9) > a[href$=\"form.html\"]",
           "element": "<a href=\"form.html\" tabindex=\"3\">Order form</a>",
           "observed": "tabindex",
@@ -1296,7 +1296,7 @@
           "note": "  Element has a tabindex greater than 0"
         },
         {
-          "url": "http://127.0.0.1:42437/",
+          "url": "http://127.0.0.1:33617/",
           "selector": "p:nth-child(9) > a[href$=\"index.html#contact\"]",
           "element": "<a href=\"index.html#contact\" tabindex=\"1\">Contact details</a>",
           "observed": "tabindex",
@@ -1304,7 +1304,7 @@
           "note": "  Element has a tabindex greater than 0"
         },
         {
-          "url": "http://127.0.0.1:42437/",
+          "url": "http://127.0.0.1:33617/",
           "selector": "a[href$=\"index.html#returns\"]",
           "element": "<a href=\"index.html#returns\" tabindex=\"2\">Returns</a>",
           "observed": "tabindex",
@@ -1312,12 +1312,12 @@
           "note": "  Element has a tabindex greater than 0"
         },
         {
-          "url": "http://127.0.0.1:42437/index.html",
+          "url": "http://127.0.0.1:33617/index.html",
           "observed": "3 elements with positive tabindex",
           "expected": "tabindex 0 or -1 only"
         },
         {
-          "url": "http://127.0.0.1:42437/index.html",
+          "url": "http://127.0.0.1:33617/index.html",
           "selector": "p:nth-child(9) > a[href$=\"form.html\"]",
           "element": "<a href=\"form.html\" tabindex=\"3\">Order form</a>",
           "observed": "tabindex",
@@ -1325,7 +1325,7 @@
           "note": "  Element has a tabindex greater than 0"
         },
         {
-          "url": "http://127.0.0.1:42437/index.html",
+          "url": "http://127.0.0.1:33617/index.html",
           "selector": "p:nth-child(9) > a[href$=\"index.html#contact\"]",
           "element": "<a href=\"index.html#contact\" tabindex=\"1\">Contact details</a>",
           "observed": "tabindex",
@@ -1333,7 +1333,7 @@
           "note": "  Element has a tabindex greater than 0"
         },
         {
-          "url": "http://127.0.0.1:42437/index.html",
+          "url": "http://127.0.0.1:33617/index.html",
           "selector": "a[href$=\"index.html#returns\"]",
           "element": "<a href=\"index.html#returns\" tabindex=\"2\">Returns</a>",
           "observed": "tabindex",
@@ -1345,9 +1345,9 @@
         "problems": 12
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
       "durationMs": 0
     },
@@ -1370,9 +1370,9 @@
         "controlsInCrossOriginFrames": 0
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
       "durationMs": 0
     },
@@ -1395,9 +1395,9 @@
         "closedShadowRoots": 0
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
       "durationMs": 0
     },
@@ -1420,9 +1420,9 @@
         "maxCanvasCoverage": 0
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
       "durationMs": 0
     },
@@ -1445,9 +1445,9 @@
         "undersized": 0
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
       "durationMs": 0
     },
@@ -1468,7 +1468,7 @@
       "remediation": "Allow the user-triggered agent tokens (or at least * for public pages). Keep training-crawler rules separate: User-agent: GPTBot / ClaudeBot groups.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:42437/robots.txt",
+          "url": "http://127.0.0.1:33617/robots.txt",
           "observed": "* allowed for /",
           "expected": "allowed"
         },
@@ -1507,7 +1507,7 @@
       "remediation": "Server-render or pre-render the primary content; keep key text, links and forms in the initial HTML.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:42437/",
+          "url": "http://127.0.0.1:33617/",
           "observed": "507 chars of text in raw HTML vs 484 rendered (105%)",
           "expected": "≥ 50% of the rendered text present in HTML"
         }
@@ -1519,7 +1519,7 @@
         "truncated": false
       },
       "pages": [
-        "http://127.0.0.1:42437/"
+        "http://127.0.0.1:33617/"
       ],
       "durationMs": 0
     },
@@ -1549,9 +1549,9 @@
         "relevantTypes": 0
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
       "durationMs": 0
     },
@@ -1572,7 +1572,7 @@
       "remediation": "Publish /llms.txt with an H1, a one-paragraph blockquote and H2 sections of markdown links to the most useful pages.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:42437/llms.txt",
+          "url": "http://127.0.0.1:33617/llms.txt",
           "observed": "HTTP 404",
           "expected": "markdown file with H1"
         }
@@ -1624,17 +1624,17 @@
       "remediation": "Optional: publish the manifest relevant to your domain (commerce: UCP; agent services: A2A agent card).",
       "evidence": [
         {
-          "url": "http://127.0.0.1:42437/.well-known/agent-card.json",
+          "url": "http://127.0.0.1:33617/.well-known/agent-card.json",
           "observed": "HTTP 404",
           "expected": "optional JSON manifest"
         },
         {
-          "url": "http://127.0.0.1:42437/.well-known/ucp",
+          "url": "http://127.0.0.1:33617/.well-known/ucp",
           "observed": "HTTP 404",
           "expected": "optional JSON manifest"
         },
         {
-          "url": "http://127.0.0.1:42437/ai-catalog.json",
+          "url": "http://127.0.0.1:33617/ai-catalog.json",
           "observed": "HTTP 404",
           "expected": "optional JSON manifest"
         }
@@ -1665,9 +1665,9 @@
         "hiddenBlocks": 0
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
       "durationMs": 0
     },
@@ -1708,9 +1708,9 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
       "durationMs": 0
     },
@@ -1766,9 +1766,9 @@
         "hits": 0
       },
       "pages": [
-        "http://127.0.0.1:42437/",
-        "http://127.0.0.1:42437/index.html",
-        "http://127.0.0.1:42437/form.html"
+        "http://127.0.0.1:33617/",
+        "http://127.0.0.1:33617/index.html",
+        "http://127.0.0.1:33617/form.html"
       ],
       "durationMs": 0
     },
@@ -1795,22 +1795,22 @@
       "goal": "Find the email address for contacting Northwind Bikes.",
       "agent": "baseline",
       "safety": "read-only",
-      "startUrl": "http://127.0.0.1:42437/",
+      "startUrl": "http://127.0.0.1:33617/",
       "steps": [],
       "screenshots": [
         {
           "label": "start",
-          "path": "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/inaccessible/run-2/screenshots/find-contact-email-start.png"
+          "path": "/tmp/awc-bench10.DdvhPz/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/inaccessible/run-2/screenshots/find-contact-email-start.png"
         },
         {
           "label": "end",
-          "path": "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/inaccessible/run-2/screenshots/find-contact-email-end.png"
+          "path": "/tmp/awc-bench10.DdvhPz/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/inaccessible/run-2/screenshots/find-contact-email-end.png"
         }
       ],
       "consoleErrors": [],
       "verdict": "PASS",
       "reason": "success criteria satisfied after 0 actions",
-      "finalUrl": "http://127.0.0.1:42437/",
+      "finalUrl": "http://127.0.0.1:33617/",
       "finalTitle": "Northwind Bikes - Home",
       "assertions": [
         {
@@ -1826,14 +1826,14 @@
         }
       ],
       "answer": "Bikes built for every road Northwind Bikes is a fictional bike shop. We sell three models, ship within two working days and accept returns within 30 days. Featured products Order the Trail 29 Order the City 7 Order the Kids 20 Quick links Order form Contact details Returns Contact Email hello@northwind.example or call +1 555 010 0199. Returns Returns are accepted within 30 days.",
-      "durationMs": 790
+      "durationMs": 749
     },
     {
       "name": "open-order-form",
       "goal": "Open the order form page.",
       "agent": "baseline",
       "safety": "read-only",
-      "startUrl": "http://127.0.0.1:42437/",
+      "startUrl": "http://127.0.0.1:33617/",
       "steps": [
         {
           "index": 1,
@@ -1842,8 +1842,8 @@
             "ref": "e33"
           },
           "result": "clicked link \"Order form\"",
-          "url": "http://127.0.0.1:42437/",
-          "durationMs": 43,
+          "url": "http://127.0.0.1:33617/",
+          "durationMs": 80,
           "snapshotBefore": "- generic [active] [ref=e1]:\n  - banner [ref=e2]:\n    - link [ref=e3] [cursor=pointer]:\n      - /url: index.html\n      - strong [ref=e4]: Northwind Bikes\n    - navigation [aria-hidden] [ref=e5]:\n      - list [ref=e6]:\n        - listitem [ref=e7]:\n          - link [ref=e8] [cursor=pointer]:\n            - /url: index.html\n            - text: Home\n        - listitem [ref=e9]:\n          - link [ref=e10] [cursor=pointer]:\n            - /url: form.html\n            - text: Order form\n        - listitem [ref=e11]:\n          - link [ref=e12] [cursor=pointer]:\n            - /url: index.html#contact\n            - text: Contact\n    - generic [ref=e13]:\n      - button [ref=e14] [cursor=pointer]\n      - button [ref=e17] [cursor=pointer]\n      - button [ref=e20] [cursor=pointer]\n  - main [ref=e23]:\n    - heading \"Bikes built for every road\" [level=1] [ref=e24]\n    - paragraph [ref=e25]: Northwind Bikes is a fictional bike shop. We sell three models, ship within two working days and accept returns within 30 days.\n    - heading \"Featured products\" [level=2] [ref=e27]\n    - button \"Order the Trail 29\" [ref=e28] [cursor=pointer]\n    - button \"Order the City 7\" [ref=e29] [cursor=pointer]\n    - generic [ref=e30] [cursor=pointer]: Order the Kids 20\n    - heading \"Quick links\" [level=2] [ref=e31]\n    - paragraph [ref=e32]:\n      - link \"Order form\" [ref=e33] [cursor=pointer]:\n        - /url: form.html\n      - link \"Contact details\" [ref=e34] [cursor=pointer]:\n        - /url: index.html#contact\n    \n… [truncated 563 chars]",
           "noFeedback": false
         }
@@ -1851,17 +1851,17 @@
       "screenshots": [
         {
           "label": "start",
-          "path": "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/inaccessible/run-2/screenshots/open-order-form-start.png"
+          "path": "/tmp/awc-bench10.DdvhPz/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/inaccessible/run-2/screenshots/open-order-form-start.png"
         },
         {
           "label": "end",
-          "path": "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/inaccessible/run-2/screenshots/open-order-form-end.png"
+          "path": "/tmp/awc-bench10.DdvhPz/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/inaccessible/run-2/screenshots/open-order-form-end.png"
         }
       ],
       "consoleErrors": [],
       "verdict": "PASS",
       "reason": "success criteria satisfied after 1 actions",
-      "finalUrl": "http://127.0.0.1:42437/form.html",
+      "finalUrl": "http://127.0.0.1:33617/form.html",
       "finalTitle": "Northwind Bikes - Order form",
       "assertions": [
         {
@@ -1871,7 +1871,7 @@
             }
           },
           "holds": true,
-          "observed": "url=http://127.0.0.1:42437/form.html"
+          "observed": "url=http://127.0.0.1:33617/form.html"
         },
         {
           "assertion": {
@@ -1884,36 +1884,36 @@
           "observed": "1 matching heading"
         }
       ],
-      "durationMs": 1141
+      "durationMs": 1201
     }
   ],
   "pages": [
     {
-      "url": "http://127.0.0.1:42437/",
-      "finalUrl": "http://127.0.0.1:42437/",
+      "url": "http://127.0.0.1:33617/",
+      "finalUrl": "http://127.0.0.1:33617/",
       "status": 200,
       "title": "Northwind Bikes - Home",
-      "loadMs": 553,
+      "loadMs": 523,
       "interactiveCount": 13,
       "snapshotChars": 2063,
       "consoleErrors": 0
     },
     {
-      "url": "http://127.0.0.1:42437/index.html",
-      "finalUrl": "http://127.0.0.1:42437/index.html",
+      "url": "http://127.0.0.1:33617/index.html",
+      "finalUrl": "http://127.0.0.1:33617/index.html",
       "status": 200,
       "title": "Northwind Bikes - Home",
-      "loadMs": 529,
+      "loadMs": 531,
       "interactiveCount": 13,
       "snapshotChars": 2063,
       "consoleErrors": 0
     },
     {
-      "url": "http://127.0.0.1:42437/form.html",
-      "finalUrl": "http://127.0.0.1:42437/form.html",
+      "url": "http://127.0.0.1:33617/form.html",
+      "finalUrl": "http://127.0.0.1:33617/form.html",
       "status": 200,
       "title": "Northwind Bikes - Order form",
-      "loadMs": 531,
+      "loadMs": 533,
       "interactiveCount": 12,
       "snapshotChars": 2350,
       "consoleErrors": 0
