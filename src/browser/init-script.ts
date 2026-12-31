@@ -21,6 +21,9 @@ export const INIT_SCRIPT = `
     errors: [],
   };
   Object.defineProperty(window, '__awc', { value: state, enumerable: false });
+  // The address this document was loaded from. history.replaceState cannot change it, and the
+  // property is read-only for page scripts.
+  Object.defineProperty(window, '__awcUrl', { value: location.href, enumerable: false });
 
   // 1. Closed shadow roots
   const origAttach = Element.prototype.attachShadow;

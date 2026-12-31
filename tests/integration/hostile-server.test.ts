@@ -52,6 +52,9 @@ const PAGES: Record<string, string> = {
   '/to-moves-bar': '<a href="/moves-bar">Products</a>',
   '/to-moves-away': '<a href="/moves-away">Products</a>',
   '/to-basic': '<a href="/basic">Products</a>',
+  '/to-moves-204': '<a href="/moves-204">Products</a>',
+  '/to-blank': '<a href="/blank">Products</a>',
+  '/to-choices-away': '<a href="/choices-away">Products</a>',
   '/to-gone-with-content': '<a href="/gone-with-content">Products</a>',
   '/to-gone-busy': '<a href="/gone-busy">Products</a>',
   '/to-html-file': '<a href="/html-file">Products</a>',
@@ -72,6 +75,23 @@ beforeAll(async () => {
       if (req.url === '/moves-away')
         return void res
           .writeHead(200, { 'content-type': 'text/html' })
+          .end(html(`${HIDDEN}<script>location.replace('${away}/')</script>`));
+      if (req.url === '/private/x') return void res.writeHead(204).end();
+      if (req.url === '/moves-204')
+        return void res
+          .writeHead(200, { 'content-type': 'text/html' })
+          .end(
+            html(
+              `${HIDDEN}<script>addEventListener('load', () => setTimeout(() => { location.href = '/private/x'; }, 100))</script>`,
+            ),
+          );
+      if (req.url === '/blank')
+        return void res
+          .writeHead(200, { 'content-type': 'text/html' })
+          .end(html(`${HIDDEN}<script>location.replace('about:blank')</script>`));
+      if (req.url === '/choices-away')
+        return void res
+          .writeHead(300, { 'content-type': 'text/html' })
           .end(html(`${HIDDEN}<script>location.replace('${away}/')</script>`));
       if (req.url === '/basic')
         return void res.writeHead(401, { 'www-authenticate': 'Basic realm="x"' }).end(html(HIDDEN));
@@ -220,7 +240,14 @@ describe('linked pages', () => {
     expect(result.checks.find((c) => c.id === 'hidden-instructions')?.status).toBe('fail');
   }, 60_000);
 
-  it.each(['/to-gone-busy', '/to-html-file', '/to-untyped-file', '/to-moves-away', '/to-basic'])(
+  it.each([
+    '/to-gone-busy',
+    '/to-html-file',
+    '/to-untyped-file',
+    '/to-moves-away',
+    '/to-blank',
+    '/to-choices-away',
+  ])(
     '%s: a document that exists and was not read counts as unread',
     async (path) => {
       const result = await run(path, 2);
@@ -229,10 +256,23 @@ describe('linked pages', () => {
     60_000,
   );
 
-  it('one that only rewrites its address bar is still inspected', async () => {
-    const result = await run('/to-moves-bar', 2);
-    expect(result.checks.find((c) => c.id === 'hidden-instructions')?.status).toBe('fail');
+  // Whether the body of a Basic challenge is displayed depends on the Chromium build: it is then
+  // inspected, and otherwise counts as unread. Either way it does not pass.
+  it('a page behind HTTP Basic never passes', async () => {
+    const result = await run('/to-basic', 2);
+    expect(['warn', 'fail']).toContain(
+      result.checks.find((c) => c.id === 'hidden-instructions')?.status,
+    );
   }, 60_000);
+
+  it.each(['/to-moves-bar', '/to-moves-204'])(
+    '%s is still inspected',
+    async (path) => {
+      const result = await run(path, 2);
+      expect(result.checks.find((c) => c.id === 'hidden-instructions')?.status).toBe('fail');
+    },
+    60_000,
+  );
 
   it('one left out for redirecting off-origin does not', async () => {
     const result = await run('/to-away', 2);

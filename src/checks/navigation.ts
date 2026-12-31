@@ -296,7 +296,8 @@ export const navigationChecks: CheckDefinition[] = [
       const state = robotsState(ctx.probes.robots);
       const robotsHas = state === 'rules' && hasSitemapDirective(ctx.probes.robots.body);
       const ok = (s.ok && /<(urlset|sitemapindex)/i.test(s.body)) || robotsHas;
-      const robotsCut = ctx.probes.robots.truncatedAt;
+      // An error answer has no rules, however much of its body was read.
+      const robotsCut = state === 'rules' ? ctx.probes.robots.truncatedAt : undefined;
       // A Sitemap line may sit in a robots.txt, or the part of one, that was not read.
       const unreachable = state === 'unreachable';
       const unknown = !ok && (Boolean(robotsCut) || unreachable);

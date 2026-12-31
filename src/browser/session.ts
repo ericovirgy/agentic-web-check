@@ -131,8 +131,10 @@ export interface LoadedPage {
   axe: AxeResults | null;
   summary: PageSummary;
   error?: string;
-  /** Main-frame documents served, HTTP redirects left out; the last one is what was inspected. */
+  /** Main-frame responses that were not a followed redirect: what the site itself served. */
   documents?: string[];
+  /** Address the inspected document was loaded from. */
+  documentUrl?: string;
   /** Loaded, then left out on purpose (off-origin or disallowed redirect). */
   skipped?: boolean;
 }
@@ -260,7 +262,9 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
     if (res.request().isNavigationRequest() && res.frame() === page.mainFrame()) {
       documentStatus = res.status();
       documentType = res.headers()['content-type'] ?? '';
-      if (res.status() < 300 || res.status() >= 400) documents.push(res.url());
+      // A 3xx without "Location" is rendered like any other document.
+      const followed = [301, 302, 303, 307, 308].includes(res.status()) && !!res.headers().location;
+      if (!followed) documents.push(res.url());
     }
     const type = res.request().resourceType();
     if (
@@ -366,9 +370,15 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
     error || opts.axe === false
       ? null
       : await within(runAxe(page), opts.timeoutMs).catch(() => null);
+  const loadedFrom: unknown = error
+    ? undefined
+    : await within(page.evaluate('window.__awcUrl'), opts.timeoutMs).catch(() => undefined);
+  const documentUrl = typeof loadedFrom === 'string' ? loadedFrom : undefined;
+  // about:blank, blob: or data: in place of the page: what the site served was not inspected.
+  const replaced = !error && [documentUrl, page.url()].some((u) => u && !/^https?:/.test(u));
   // Whatever was read before or after the renderer died is not the page.
-  if (crashed) {
-    error ??= 'the page crashed';
+  if (crashed || replaced) {
+    error ??= crashed ? 'the page crashed' : 'the page replaced itself with another document';
     snapshot = buildSnapshot([], '');
     data = emptyPageData();
   }
@@ -412,6 +422,7 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
     summary,
     error,
     documents,
+    documentUrl,
   };
 }
 

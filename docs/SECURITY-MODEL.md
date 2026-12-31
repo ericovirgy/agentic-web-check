@@ -188,8 +188,11 @@ Fetched content is attacker-controlled input to code that runs in the scanner pr
   a looping page costs up to `max(60 s, 4 × timeout) + 2 × timeout` per task. A slow LLM counts
   towards the same limit.
 - A crashed renderer counts as a page that did not load.
-- The scanner inspects the document the browser ends on. A page that replaces itself with another
-  one of the same site before it settles is not inspected, although a plain HTTP client reads it.
+- **The scanner inspects what the browser shows once the page settles**, not the bytes the server
+  sent. Content that a script removes or rewrites first, or a document that replaces itself with
+  another of the same site, is not inspected, although a plain HTTP client reads it. A site that
+  wants to hide text from the scan can do so this way; a `pass` of `hidden-instructions` or
+  `exposed-secrets` is not proof about a hostile site.
 - Text labels kept for matching are clipped without a mark (links and headings at 80 characters,
   a form's text at 200, 20 JSON-LD types per block). A term beyond the clip is not seen.
 - **Not handled:** a page that raises an error or logs a message of about 256 MB (2^28 characters)

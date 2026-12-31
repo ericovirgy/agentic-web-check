@@ -53,9 +53,10 @@ when more than one page was asked for, is missing evidence too: every check that
 and would report `pass` reports `warn`; `na` stays `na`. One such link can therefore lower the score
 considerably. A linked page that answers 401, 404 or 410 (and is not left half loaded) or starts a
 download declared as something other than HTML does not count. A 401 with a challenge the browser
-cannot answer (HTTP Basic) does count: its body cannot be read. A link that redirects off-origin or
+cannot answer (HTTP Basic, Digest, NTLM) depends on the Chromium build: if the body is displayed it is inspected
+like any error page, and otherwise the page counts. A link that redirects off-origin or
 to a disallowed path is left out without counting only when the site served no page of its own
-first, and the destination loaded; a page that moved on by script counts.
+first, and the destination loaded; a page that moved on by script or meta refresh counts.
 
 ## 2. Dimensions and overall
 
