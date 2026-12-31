@@ -135,6 +135,8 @@ export interface LoadedPage {
   documents?: string[];
   /** Addresses of the document in place before and after it was inspected. */
   documentUrls?: string[];
+  /** HTTP error status the page moved on to after its first answer. */
+  movedTo?: number;
   /** Loaded, then left out on purpose (off-origin or disallowed redirect). */
   skipped?: boolean;
 }
@@ -362,12 +364,6 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
   await page.waitForTimeout(opts.settleMs ?? 2000).catch(() => {
     crashed = true;
   });
-  // A later navigation answered by an HTTP error: with an empty body it may raise no error and
-  // leave a blank document, so what the site first served was not inspected.
-  if (!error && documentStatus >= 400 && (status ?? 0) < 400) {
-    status = documentStatus;
-    error = refused() ?? `the page moved on to HTTP ${documentStatus}`;
-  }
   // A later navigation (script, meta refresh) that failed leaves Chromium's error page behind.
   if (!error && page.url().startsWith('chrome-error:'))
     error = refused() ?? 'the page navigated to an unreachable address';
@@ -417,6 +413,10 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
   if (!Array.isArray(data.truncated)) data.truncated = ['*'];
   if (snapshot.failed) data.truncated.push('snapshot');
   if (!error && opts.axe !== false && !axe) data.truncated.push('axe');
+  // The page moved on to an HTTP error. What is in place is inspected, but it is not all the site
+  // served: an empty answer raises no error and leaves a blank document.
+  const movedTo = documents.length > 1 && documentStatus >= 400 ? documentStatus : undefined;
+  if (!error && movedTo) data.truncated.push('*', 'snapshot', 'axe');
 
   page.off('console', onConsole);
   page.off('pageerror', onPageError);
@@ -454,6 +454,7 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
     error,
     documents,
     documentUrls,
+    movedTo,
   };
 }
 

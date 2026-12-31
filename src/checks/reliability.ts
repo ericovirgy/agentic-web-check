@@ -40,15 +40,16 @@ export const reliabilityChecks: CheckDefinition[] = [
           evidence: [{ url: p.url, observed: p.error, expected: 'successful navigation' }],
           metrics: { loadMs: p.loadMs },
         };
-      const ok = p.status !== null && p.status < 400;
+      const ok = p.status !== null && p.status < 400 && !p.movedTo;
+      const answered = `HTTP ${p.status}${p.movedTo ? `, then HTTP ${p.movedTo}` : ''}`;
       const slow = p.loadMs > 10_000;
       return {
         status: !ok ? 'fail' : slow ? 'warn' : 'pass',
-        summary: `HTTP ${p.status} in ${p.loadMs} ms.`,
+        summary: `${answered} in ${p.loadMs} ms.`,
         evidence: [
           {
             url: p.finalUrl,
-            observed: `HTTP ${p.status}, load ${p.loadMs} ms`,
+            observed: `${answered}, load ${p.loadMs} ms`,
             expected: '2xx within 10 s',
           },
         ],
@@ -71,7 +72,7 @@ export const reliabilityChecks: CheckDefinition[] = [
       let failed = 0;
       let warned = 0;
       const evidence: EvidenceItem[] = linked.map((p) => {
-        const status = p.status ?? 0;
+        const status = p.movedTo ?? p.status ?? 0;
         // 401 is the authentication boundary for any anonymous visitor, not a broken link.
         const level =
           status >= 500
@@ -83,7 +84,7 @@ export const reliabilityChecks: CheckDefinition[] = [
         if (level === 'warn') warned++;
         return {
           url: p.url,
-          observed: status >= 400 ? `HTTP ${status}` : (p.error ?? `HTTP ${p.status}`),
+          observed: status >= 400 ? `HTTP ${status}` : (p.error ?? `HTTP ${status}`),
           expected: 'a reachable page',
           ...(level ? { note: level } : {}),
         };

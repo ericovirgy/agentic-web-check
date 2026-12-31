@@ -45,6 +45,8 @@ const PAGES: Record<string, string> = {
   '/to-dead': '<a href="/dead">Products</a>',
   '/to-plain': '<a href="/plain">Products</a>',
   '/to-moves-to-error': '<a href="/moves-to-error">Products</a>',
+  '/to-moves-to-error-page': '<a href="/moves-to-error-page">Products</a>',
+  '/to-gone-then-empty': '<a href="/gone-then-empty">Products</a>',
   '/to-limited': '<a href="/limited">Products</a>',
   '/to-broken': '<a href="/broken">Products</a>',
   '/to-away': '<a href="/away">Products</a>',
@@ -171,6 +173,14 @@ beforeAll(async () => {
           .writeHead(200, { 'content-type': 'text/html' })
           .end(html(`${HIDDEN}<script>location.replace('/broken-empty')</script>`));
       if (req.url === '/broken-empty') return void res.writeHead(500).end();
+      if (req.url === '/moves-to-error-page')
+        return void res
+          .writeHead(200, { 'content-type': 'text/html' })
+          .end(html(`<script>location.replace('/gone-with-content')</script>`));
+      if (req.url === '/gone-then-empty')
+        return void res
+          .writeHead(404, { 'content-type': 'text/html' })
+          .end(html(`${HIDDEN}<script>location.replace('/broken-empty')</script>`));
       if (req.url === '/members') return void res.writeHead(401).end(html('Sign in'));
       if (req.url === '/gone-with-content' || req.url === '/gone-busy')
         return void res
@@ -385,12 +395,33 @@ describe('linked pages', () => {
   }, 60_000);
 });
 
-describe('a linked page that moves on to an empty error answer', () => {
-  it('is a failed link and keeps the safety checks from passing', async () => {
-    const result = await run('/to-moves-to-error', 2);
-    expect(result.pages[1]?.error).toContain('HTTP 500');
-    expect(result.checks.find((c) => c.id === 'linked-pages-load')?.status).toBe('fail');
-    expect(result.checks.find((c) => c.id === 'hidden-instructions')?.status).toBe('warn');
+describe('a page that moves on to an HTTP error', () => {
+  const status = (r: Awaited<ReturnType<typeof run>>, id: string) =>
+    r.checks.find((c) => c.id === id)?.status;
+
+  it.each([
+    ['/to-moves-to-error', 'fail'],
+    ['/to-gone-then-empty', 'fail'],
+  ])(
+    '%s: an empty one keeps the safety checks from passing',
+    async (path, link) => {
+      const result = await run(path, 2);
+      expect(status(result, 'linked-pages-load')).toBe(link);
+      expect(status(result, 'hidden-instructions')).toBe('warn');
+    },
+    60_000,
+  );
+
+  it('one with content is still inspected', async () => {
+    const result = await run('/to-moves-to-error-page', 2);
+    expect(status(result, 'linked-pages-load')).toBe('warn');
+    expect(status(result, 'hidden-instructions')).toBe('fail');
+  }, 60_000);
+
+  it('the start page counts as failing to load and is still inspected', async () => {
+    const result = await run('/moves-to-error-page');
+    expect(status(result, 'page-load')).toBe('fail');
+    expect(status(result, 'hidden-instructions')).toBe('fail');
   }, 60_000);
 });
 
