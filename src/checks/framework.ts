@@ -112,7 +112,10 @@ export async function runChecks(
     }
     try {
       const watched = watchSamples(ctx);
-      const out = verified(await def.run(watched.ctx), watched.cut);
+      let out = verified(await def.run(watched.ctx), watched.cut);
+      // Judging something that was never requested would report it as missing.
+      if (watched.skippedProbe())
+        out = { status: 'na', summary: 'Not evaluated: the scan stopped at robots.txt.' };
       results.push(finalize(def, out, Date.now() - t));
     } catch (e) {
       ctx.log(`check ${def.id} crashed: ${String(e)}`);
@@ -126,8 +129,22 @@ export async function runChecks(
  * The same context, recording which incomplete samples (`PageData.truncated`, a failed snapshot or
  * axe run, a linked page that could not be read) a check reads.
  */
-function watchSamples(ctx: CheckContext): { ctx: CheckContext; cut: Set<string> } {
+function watchSamples(ctx: CheckContext): {
+  ctx: CheckContext;
+  cut: Set<string>;
+  skippedProbe: () => boolean;
+} {
   const cut = new Set<string>();
+  let skipped = false;
+  const probes =
+    ctx.probes &&
+    new Proxy(ctx.probes, {
+      get(target, field) {
+        const probe = Reflect.get(target, field);
+        if (probe?.skipped) skipped = true;
+        return probe;
+      },
+    });
   const watch = (page: LoadedPage): LoadedPage => {
     const missing = page.data?.truncated;
     if (!missing?.length) return page;
@@ -151,13 +168,14 @@ function watchSamples(ctx: CheckContext): { ctx: CheckContext; cut: Set<string> 
   };
   const pages = ctx.pages.map(watch);
   const start = pages[ctx.pages.indexOf(ctx.start)] ?? watch(ctx.start);
-  // A linked page was not read, or the start page gave no snapshot to find links in.
+  // A linked page was served but not inspected, or the start page gave no snapshot to find links in.
   const unread =
-    ctx.pages.some((p) => p !== ctx.start && !p.skipped && isUnread(p)) ||
+    ctx.pages.some((p) => p !== ctx.start && !p.skipped && isUninspected(p)) ||
     ((ctx.options.pages ?? 3) > 1 && !!ctx.start.snapshot?.failed);
   return {
     ctx: {
       ...ctx,
+      probes,
       start,
       // Only site-wide checks read the page list.
       get pages() {
@@ -166,21 +184,19 @@ function watchSamples(ctx: CheckContext): { ctx: CheckContext; cut: Set<string> 
       },
     },
     cut,
+    skippedProbe: () => skipped,
   };
 }
 
 /**
- * A page the site refused (403, 429, 5xx) or that failed to load holds content nobody saw. A 404 or
- * 410 means there is nothing there, and a 401 is the authentication boundary for any anonymous
- * visitor: they do not count unless the document failed to load for some other reason.
+ * A linked page that served a document nobody could inspect (hang, crash, download, moved on). A
+ * link that is merely inaccessible (refused, unreachable, an error status with nothing to read) is
+ * not that: `linked-pages-load` reports it, and it does not change the result of other checks.
  */
-function isUnread(page: Pick<LoadedPage, 'error' | 'status'>): boolean {
-  const status = page.status ?? 0;
+function isUninspected(page: Pick<LoadedPage, 'error' | 'documents'>): boolean {
+  if (!page.error || !page.documents?.length) return false;
   // Chromium's error for an error status with an empty body: there was nothing to read.
-  const complete =
-    !page.error || page.error.startsWith('page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE');
-  if (complete && (status === 401 || status === 404 || status === 410)) return false;
-  return !!page.error || status === 403 || status === 429 || status >= 500;
+  return !page.error.startsWith('page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE');
 }
 
 /**

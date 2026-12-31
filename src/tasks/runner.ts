@@ -49,6 +49,28 @@ async function runTask(
   page.on('crash', () => {
     crashed = true;
   });
+  // Set while the main frame shows the answer to a navigation that failed or was an HTTP error.
+  let inaccessible: string | undefined;
+  page.on('response', (res) => {
+    if (!res.request().isNavigationRequest() || res.frame() !== page.mainFrame()) return;
+    const status = res.status();
+    const headers = res.headers();
+    // These leave the document in place as it was.
+    if (
+      status === 204 ||
+      status === 205 ||
+      /^attachment/i.test(headers['content-disposition'] ?? '')
+    )
+      return;
+    if (status >= 300 && status < 400 && headers.location) return;
+    inaccessible = status >= 400 ? `HTTP ${status} at ${res.url()}` : undefined;
+  });
+  page.on('requestfailed', (req) => {
+    if (!req.isNavigationRequest() || req.frame() !== page.mainFrame()) return;
+    const why = req.failure()?.errorText ?? 'request failed';
+    // Aborted: a download, or one navigation replaced by the next.
+    if (why !== 'net::ERR_ABORTED') inaccessible = `${why} at ${req.url()}`;
+  });
   const screenshots: { label: string; path: string }[] = [];
   const shotDir = opts.outputDir ? join(opts.outputDir, 'screenshots') : null;
   if (shotDir && opts.screenshots !== false) mkdirSync(shotDir, { recursive: true });
@@ -151,6 +173,13 @@ async function runTask(
       ? `success criteria hold on the final page but the agent gave up: ${outcome.reason}`
       : outcome.reason;
   }
+  // A task that ends on a link that could not be used did not succeed, whatever its criteria say.
+  let blocker = outcome.blocker?.kind;
+  if (verdict === 'PASS' && inaccessible) {
+    verdict = 'BLOCKED';
+    reason = `the task ended on an inaccessible page (${inaccessible})`;
+    blocker = 'http-error';
+  }
   const usage = provider ? { ...provider.usage } : undefined;
   const result = await finish(
     { ...base, usage, error },
@@ -160,7 +189,7 @@ async function runTask(
     assertions,
     started,
     outcome,
-    outcome.blocker?.kind,
+    blocker,
   );
   clearTimeout(watchdog);
   await page.close().catch(() => {});

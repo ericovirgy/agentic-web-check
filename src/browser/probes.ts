@@ -16,6 +16,8 @@ export interface ProbeResult {
   truncatedAt?: number;
   /** The chain was longer than the redirect limit. */
   tooManyRedirects?: boolean;
+  /** The request was never made. */
+  skipped?: boolean;
   error?: string;
   ms: number;
 }
@@ -98,8 +100,33 @@ export async function probeSite(
   const origin = new URL(pageUrl).origin;
   const at = (p: string) => new URL(p, origin).toString();
   opts.log?.('probing robots.txt, sitemap, llms.txt, well-known manifests');
-  const [robots, sitemap, llmsTxt, agentCard, ucp, aiCatalog, rawHtml] = await Promise.all([
-    probe(at('/robots.txt'), userAgent, { ...opts, maxBytes: PROBE_MAX_BYTES.robots }),
+  const robots = await probe(at('/robots.txt'), userAgent, {
+    ...opts,
+    maxBytes: PROBE_MAX_BYTES.robots,
+  });
+  // robots.txt redirects past the limit: no rules can be known, so nothing else is requested.
+  if (robots.tooManyRedirects) {
+    const skipped = (url: string): ProbeResult => ({
+      url,
+      ok: false,
+      status: null,
+      contentType: '',
+      body: '',
+      skipped: true,
+      error: 'not requested: robots.txt redirects too many times',
+      ms: 0,
+    });
+    return {
+      robots,
+      sitemap: skipped(at('/sitemap.xml')),
+      llmsTxt: skipped(at('/llms.txt')),
+      agentCard: skipped(at('/.well-known/agent-card.json')),
+      ucp: skipped(at('/.well-known/ucp')),
+      aiCatalog: skipped(at('/ai-catalog.json')),
+      rawHtml: skipped(pageUrl),
+    };
+  }
+  const [sitemap, llmsTxt, agentCard, ucp, aiCatalog, rawHtml] = await Promise.all([
     probe(at('/sitemap.xml'), userAgent, { ...opts, maxBytes: PROBE_MAX_BYTES.sitemap }),
     probe(at('/llms.txt'), userAgent, { ...opts, maxBytes: PROBE_MAX_BYTES.llmsTxt }),
     probe(at('/.well-known/agent-card.json'), userAgent, {
@@ -437,14 +464,16 @@ export function robotsAllows(
 
 /**
  * What the robots.txt request means (RFC 9309 section 2.3.1): `rules` to parse; `unavailable`
- * (4xx or too many redirects: no restrictions); `unreachable` (5xx, timeout, network error,
- * refused destination: assume everything is disallowed).
+ * (4xx: no restrictions); `unreachable` (5xx, timeout, network error, refused destination: assume
+ * everything is disallowed); `redirect-limit` (more redirects than are followed: RFC 9309 allows
+ * treating it as unavailable, this tool stops instead and requests nothing else).
  */
 export function robotsState(
   probe: Pick<ProbeResult, 'ok' | 'status' | 'tooManyRedirects'>,
-): 'rules' | 'unavailable' | 'unreachable' {
+): 'rules' | 'unavailable' | 'unreachable' | 'redirect-limit' {
   if (probe.ok) return 'rules';
+  if (probe.tooManyRedirects) return 'redirect-limit';
   const status = probe.status ?? 0;
-  if (probe.tooManyRedirects || (status >= 400 && status < 500)) return 'unavailable';
+  if (status >= 400 && status < 500) return 'unavailable';
   return 'unreachable';
 }

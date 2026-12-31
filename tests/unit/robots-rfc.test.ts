@@ -234,7 +234,7 @@ describe('RFC 9309 section 2.3: access results', () => {
     expect(await runCheck('robots-agent-access', p)).toMatchObject({ status: 'warn' });
   });
 
-  it('follows five redirects; more means no rules', async () => {
+  it('follows five redirects; more warns and requests nothing else', async () => {
     const chain = (n: number) =>
       probes((q, res) => {
         const hop = q.url === '/robots.txt' ? 0 : Number(q.url?.match(/^\/r(\d+)$/)?.[1] ?? -1);
@@ -244,7 +244,11 @@ describe('RFC 9309 section 2.3: access results', () => {
     const five = await chain(5);
     expect(robotsState(five.robots)).toBe('rules');
     expect(parseRobots(five.robots.body).groups[0]?.disallow).toEqual(['/']);
-    expect(robotsState((await chain(6)).robots)).toBe('unavailable');
+    const six = await chain(6);
+    expect(robotsState(six.robots)).toBe('redirect-limit');
+    expect(await runCheck('robots-agent-access', six)).toMatchObject({ status: 'warn' });
+    for (const probe of [six.sitemap, six.llmsTxt, six.agentCard, six.rawHtml])
+      expect(probe.skipped).toBe(true);
   });
 
   it('a redirect the network policy refuses is unreachable, not "no rules"', async () => {

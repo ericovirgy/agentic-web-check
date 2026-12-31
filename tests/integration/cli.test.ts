@@ -159,8 +159,8 @@ describe('cli', { sequential: true }, () => {
     const r = await runCli(['checks']);
     expect(r.code, r.stderr).toBe(0);
     const lines = r.stdout.trim().split('\n');
-    expect(lines).toHaveLength(43);
-    expect(ALL_CHECKS).toHaveLength(43);
+    expect(lines).toHaveLength(44);
+    expect(ALL_CHECKS).toHaveLength(44);
     const ids = lines.map((l) => l.split(/\s+/)[0]);
     expect(ids).toEqual(ALL_CHECKS.map((c) => c.id));
     for (const line of lines) expect(line).toMatch(/^\S+\s+\S+\s+w\s?(1|3|7|10)\s{2}.+$/);

@@ -20,10 +20,12 @@ import { computeScores, suggestedFixes } from './scoring/index.js';
 import { runTasks } from './tasks/runner.js';
 import { isConsequentialName } from './tasks/tools.js';
 import {
+  type AgentKind,
   METHODOLOGY_VERSION,
   RESULT_SCHEMA_VERSION,
   type ScanOptions,
   type ScanResult,
+  type TaskDefinition,
   type TaskResult,
 } from './types.js';
 import { playwrightVersion, toolVersion } from './util/version.js';
@@ -130,11 +132,11 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
     });
     const state = robotsState(probes.robots);
     const robots = state === 'rules' ? parseRobots(probes.robots.body) : null;
-    if (state === 'unreachable')
-      log('robots.txt unreachable: linked pages are not scanned (complete disallow)');
+    const disallowAll = state === 'unreachable' || state === 'redirect-limit';
+    if (disallowAll) log(`robots.txt ${state}: linked pages are not scanned (complete disallow)`);
     const budget = createRobotsBudget();
     const allowedByRobots = (candidate: string) => {
-      if (state === 'unreachable') return false;
+      if (disallowAll) return false;
       if (!robots) return true;
       const { pathname, search } = new URL(candidate);
       return robotsAllows(robots, TOOL_USER_AGENT_SUFFIX, pathname + search, budget).allowed;
@@ -176,7 +178,12 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
     const checks = await runChecks(ALL_CHECKS, ctx);
     await page.close().catch(() => {});
 
-    if (options.tasks && options.tasks.length > 0) {
+    if (options.tasks && options.tasks.length > 0 && state === 'redirect-limit') {
+      log('tasks not run: the scan stopped at robots.txt');
+      tasks = options.tasks.map((task) =>
+        notRun(task, start.finalUrl || url, options.agent ?? 'baseline'),
+      );
+    } else if (options.tasks && options.tasks.length > 0) {
       log(`running ${options.tasks.length} tasks with the ${options.agent ?? 'baseline'} agent`);
       tasks = await runTasks(session, options.tasks, {
         ...options,
@@ -227,6 +234,26 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
   } finally {
     await session.close();
   }
+}
+
+function notRun(task: TaskDefinition, url: string, agent: AgentKind): TaskResult {
+  return {
+    name: task.name,
+    goal: task.goal,
+    agent,
+    safety: task.safety ?? 'read-only',
+    startUrl: task.start ? new URL(task.start, url).toString() : url,
+    finalUrl: url,
+    finalTitle: '',
+    verdict: 'BLOCKED',
+    reason: 'not run: robots.txt redirects too many times, so the scan stopped',
+    blocker: 'http-error',
+    steps: [],
+    assertions: [],
+    screenshots: [],
+    consoleErrors: [],
+    durationMs: 0,
+  };
 }
 
 export function normaliseInputUrl(input: string): string {

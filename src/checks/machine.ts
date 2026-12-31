@@ -68,6 +68,20 @@ export const machineChecks: CheckDefinition[] = [
       const at = new URL(ctx.start.finalUrl || ctx.options.url);
       const path = `${at.pathname}${at.search}` || '/';
       const state = robotsState(r);
+      if (state === 'redirect-limit')
+        return {
+          status: 'warn',
+          summary:
+            'robots.txt redirects too many times: no rule could be read, so the scan requested nothing else.',
+          evidence: [
+            {
+              url: r.url,
+              observed: r.error ?? 'too many redirects',
+              expected: '2xx with rules, or 4xx when there are none',
+            },
+          ],
+          metrics: { present: false, unreachable: true },
+        };
       if (state === 'unreachable') {
         const serverError = (r.status ?? 0) >= 500;
         return {

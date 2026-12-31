@@ -43,6 +43,9 @@ const PAGES: Record<string, string> = {
   '/busy-now': busy(100),
   '/busy-later': busy(1500),
   '/to-dead': '<a href="/dead">Products</a>',
+  '/to-plain': '<a href="/plain">Products</a>',
+  '/to-limited': '<a href="/limited">Products</a>',
+  '/to-broken': '<a href="/broken">Products</a>',
   '/to-away': '<a href="/away">Products</a>',
   '/to-forbidden': '<a href="/forbidden">Products</a>',
   '/plain': '',
@@ -159,6 +162,8 @@ beforeAll(async () => {
         return void res.writeHead(401, { 'www-authenticate': 'Basic realm="x"' }).end(html(HIDDEN));
       if (req.url === '/dead') return void req.socket.destroy();
       if (req.url === '/forbidden') return void res.writeHead(403).end();
+      if (req.url === '/limited') return void res.writeHead(429).end(html('Slow down'));
+      if (req.url === '/broken') return void res.writeHead(503).end(html('Down'));
       if (req.url === '/gone') return void res.writeHead(404).end();
       if (req.url === '/members') return void res.writeHead(401).end(html('Sign in'));
       if (req.url === '/gone-with-content' || req.url === '/gone-busy')
@@ -275,20 +280,26 @@ describe('linked pages', () => {
   const unverified = (r: Awaited<ReturnType<typeof run>>) =>
     r.checks.filter((c) => c.summary.startsWith('Not verified') && c.summary.includes('pages'));
 
-  it('one that fails to load keeps site-wide checks from passing', async () => {
-    const result = await run('/to-dead', 2);
-    expect(result.pages[1]?.error).toBeTruthy();
-    expect(unverified(result).length).toBeGreaterThan(0);
-    expect(unverified(result).every((c) => c.status === 'warn')).toBe(true);
-  }, 60_000);
+  it.each([
+    ['/to-dead', 'warn'],
+    ['/to-forbidden', 'warn'],
+    ['/to-limited', 'warn'],
+    ['/to-gone', 'warn'],
+    ['/to-broken', 'fail'],
+    ['/to-members', 'pass'],
+  ])(
+    '%s is reported on the link (%s) and changes no other check',
+    async (path, status) => {
+      const result = await run(path, 2);
+      expect(result.checks.find((c) => c.id === 'linked-pages-load')?.status).toBe(status);
+      expect(unverified(result)).toEqual([]);
+      expect(result.checks.find((c) => c.id === 'page-load')?.status).toBe('pass');
+    },
+    60_000,
+  );
 
-  it('one that answers with an HTTP error counts as unread too', async () => {
-    const result = await run('/to-forbidden', 2);
-    expect(unverified(result).length).toBeGreaterThan(0);
-  }, 60_000);
-
-  it.each(['/to-gone', '/to-members', '/to-file'])(
-    '%s: a missing, protected or downloadable target does not',
+  it.each(['/to-file'])(
+    '%s: a downloadable target does not count as unread',
     async (path) => {
       const result = await run(path, 2);
       expect(result.pages).toHaveLength(2);
@@ -366,4 +377,39 @@ describe('linked pages', () => {
     expect(result.pages[1]?.error).toContain('off-origin');
     expect(unverified(result)).toEqual([]);
   }, 60_000);
+});
+
+describe('a task that depends on an inaccessible link', () => {
+  const attempt = async (path: string, target: string) => {
+    const result = await scan({
+      url: `${site}${path}`,
+      pages: 1,
+      timeoutMs: 5000,
+      browserPath: process.env.AWC_BROWSER_PATH,
+      screenshots: false,
+      tasks: [
+        { name: 'products', goal: 'Open Products', success: [{ url: { includes: target } }] },
+      ],
+    });
+    return result.tasks[0];
+  };
+
+  it.each([
+    ['/to-forbidden', '/forbidden'],
+    ['/to-limited', '/limited'],
+    ['/to-broken', '/broken'],
+    ['/to-gone', '/gone'],
+  ])(
+    '%s does not pass',
+    async (path, target) => {
+      const task = await attempt(path, target);
+      expect(task?.verdict).toBe('BLOCKED');
+      expect(task?.reason).toContain('inaccessible page');
+    },
+    90_000,
+  );
+
+  it('a working link still passes', async () => {
+    expect((await attempt('/to-plain', '/plain'))?.verdict).toBe('PASS');
+  }, 90_000);
 });

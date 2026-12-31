@@ -58,6 +58,52 @@ export const reliabilityChecks: CheckDefinition[] = [
     },
   },
   {
+    id: 'linked-pages-load',
+    title: 'Linked pages are reachable',
+    dimension: 'reliability',
+    weight: 7,
+    rationale: 'An agent cannot finish a task that depends on a link which answers with an error.',
+    references: ['HTTP semantics (RFC 9110)'],
+    remediation: 'Fix or remove the links that answer with an error.',
+    run(ctx) {
+      const linked = ctx.pages.filter((p) => p !== ctx.start && !p.skipped);
+      if (linked.length === 0) return { status: 'na', summary: 'No linked page was scanned.' };
+      let failed = 0;
+      let warned = 0;
+      const evidence: EvidenceItem[] = linked.map((p) => {
+        const status = p.status ?? 0;
+        // 401 is the authentication boundary for any anonymous visitor, not a broken link.
+        const level =
+          status >= 500
+            ? 'fail'
+            : status !== 401 && (p.error || status >= 400)
+              ? 'warn'
+              : undefined;
+        if (level === 'fail') failed++;
+        if (level === 'warn') warned++;
+        return {
+          url: p.url,
+          observed: status >= 400 ? `HTTP ${status}` : (p.error ?? `HTTP ${p.status}`),
+          expected: 'a reachable page',
+          ...(level ? { note: level } : {}),
+        };
+      });
+      // Broken links first: the report keeps only the first items.
+      const rank = (e: EvidenceItem) => (e.note === 'fail' ? 0 : e.note === 'warn' ? 1 : 2);
+      evidence.sort((a, b) => rank(a) - rank(b));
+      const bad = failed + warned;
+      return {
+        status: failed ? 'fail' : warned ? 'warn' : 'pass',
+        summary: bad
+          ? `${bad} of ${linked.length} linked pages could not be used.`
+          : `All ${linked.length} linked pages answered.`,
+        evidence,
+        metrics: { linkedPages: linked.length, failedLinks: failed, warnedLinks: warned },
+        pages: linked.map((p) => p.url),
+      };
+    },
+  },
+  {
     id: 'challenge-or-bot-wall',
     title: 'No bot challenge blocks automated browsers',
     dimension: 'reliability',
