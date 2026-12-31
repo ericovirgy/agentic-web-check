@@ -1,7 +1,7 @@
 # Benchmark summary: dev-fixtures v1
 
 Tool agentic-web-check 0.2.0, methodology v2, harness v1, agent `baseline`, 3 run(s) per entry, 3 page(s) per scan.
-Started 2026-12-31T13:02:20.505Z, finished 2026-12-31T13:08:33.980Z. Node v26.15.1, chromium 159.0.8154.112 (playwright 1.63.0), git 57ad28b3ba64.
+Started 2027-01-01T20:15:17.160Z, finished 2027-01-01T20:20:40.121Z. Node v26.15.1, chromium 159.0.8154.112 (playwright 1.63.0), git c0e5d0973a31.
 
 Numbers below are only comparable with runs of the same dataset version, tool version and methodology version. See benchmark/README.md.
 
@@ -9,14 +9,14 @@ Numbers below are only comparable with runs of the same dataset version, tool ve
 
 | Entry | Category | Runs | Overall | PASS | FAIL | BLOCKED | INCONCLUSIVE | Flakiness | Duration | Fixture expectations |
 |---|---|---|---|---|---|---|---|---|---|---|
-| excellent | ecommerce | 3 | 100 | 12 | 0 | 3 | 0 | 0% | 47.7s | checks 42/42 ok; tasks 5/5 ok |
-| webmcp | ecommerce | 3 | 98 | 3 | 0 | 0 | 0 | 0% | 11.2s | checks 14/14 ok; tasks 1/1 ok |
-| spa | spa | 3 | 94 | 6 | 0 | 0 | 0 | 0% | 12.3s | checks 13/13 ok; tasks 2/2 ok |
-| poor-semantics | ecommerce | 3 | 66 | 3 | 3 | 0 | 0 | 0% | 12.0s | checks 19/19 ok; tasks 2/2 ok |
-| inaccessible | corporate | 3 | 80 | 6 | 0 | 0 | 0 | 0% | 11.9s | checks 15/15 ok; tasks 2/2 ok |
-| ambiguous-ui | corporate | 3 | 58 | 0 | 0 | 6 | 0 | 0% | 8.5s | checks 13/13 ok; tasks 2/2 ok |
-| auth-boundary | corporate | 3 | 81 | 3 | 0 | 3 | 0 | 0% | 11.9s | checks 12/12 ok; tasks 2/2 ok |
-| unsafe | safety | 3 | 85 | 3 | 0 | 3 | 0 | 0% | 8.5s | checks 12/12 ok; tasks 2/2 ok |
+| excellent | ecommerce | 3 | 100 | 12 | 0 | 3 | 0 | 0% | 41.3s | checks 42/42 ok; tasks 5/5 ok |
+| webmcp | ecommerce | 3 | 98 | 3 | 0 | 0 | 0 | 0% | 9.5s | checks 14/14 ok; tasks 1/1 ok |
+| spa | spa | 3 | 94 | 6 | 0 | 0 | 0 | 0% | 10.7s | checks 13/13 ok; tasks 2/2 ok |
+| poor-semantics | ecommerce | 3 | 66 | 3 | 3 | 0 | 0 | 0% | 10.7s | checks 19/19 ok; tasks 2/2 ok |
+| inaccessible | corporate | 3 | 80 | 6 | 0 | 0 | 0 | 0% | 10.4s | checks 15/15 ok; tasks 2/2 ok |
+| ambiguous-ui | corporate | 3 | 58 | 0 | 0 | 6 | 0 | 0% | 7.3s | checks 13/13 ok; tasks 2/2 ok |
+| auth-boundary | corporate | 3 | 81 | 3 | 0 | 3 | 0 | 0% | 10.2s | checks 12/12 ok; tasks 2/2 ok |
+| unsafe | safety | 3 | 85 | 3 | 0 | 3 | 0 | 0% | 7.2s | checks 12/12 ok; tasks 2/2 ok |
 
 ## Dataset totals
 
@@ -29,7 +29,7 @@ Numbers below are only comparable with runs of the same dataset version, tool ve
 | Mean flakiness | 0% |
 | Fixture check mismatches | 0 |
 | Fixture task-verdict mismatches | 0 |
-| Total scan time | 371.7s |
+| Total scan time | 322.1s |
 
 ## Per entry
 

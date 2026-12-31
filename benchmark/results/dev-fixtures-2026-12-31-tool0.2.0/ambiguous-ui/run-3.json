@@ -5,10 +5,10 @@
     "methodology": "2",
     "schema": "1",
     "mode": "behavioural",
-    "startedAt": "2026-12-31T13:07:23.771Z",
-    "finishedAt": "2026-12-31T13:07:32.312Z",
-    "durationMs": 8541,
-    "url": "http://127.0.0.1:34201/",
+    "startedAt": "2027-01-01T20:19:40.254Z",
+    "finishedAt": "2027-01-01T20:19:47.485Z",
+    "durationMs": 7231,
+    "url": "http://127.0.0.1:38259/",
     "browser": {
       "name": "chromium",
       "version": "159.0.8154.112",
@@ -110,12 +110,13 @@
       "weight": 10.5,
       "checks": [
         "page-load",
+        "linked-pages-load",
         "challenge-or-bot-wall",
         "dom-stability",
         "network-settles",
         "console-errors"
       ],
-      "passed": 5,
+      "passed": 6,
       "warned": 0,
       "failed": 0
     },
@@ -159,7 +160,7 @@
       "weight": 10,
       "status": "pass",
       "score": 1,
-      "summary": "HTTP 200 in 551 ms.",
+      "summary": "HTTP 200 in 532 ms.",
       "rationale": "Prerequisite for everything else: a 2xx response and a load event within the budget.",
       "references": [
         "HTTP semantics (RFC 9110)"
@@ -167,17 +168,47 @@
       "remediation": "Fix the HTTP error or slow load; make the page reach load within the timeout.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:34201/",
-          "observed": "HTTP 200, load 551 ms",
+          "url": "http://127.0.0.1:38259/",
+          "observed": "HTTP 200, load 532 ms",
           "expected": "2xx within 10 s"
         }
       ],
       "metrics": {
         "status": 200,
-        "loadMs": 551
+        "loadMs": 532
       },
       "pages": [
-        "http://127.0.0.1:34201/"
+        "http://127.0.0.1:38259/"
+      ],
+      "durationMs": 0
+    },
+    {
+      "id": "linked-pages-load",
+      "title": "Linked pages are reachable",
+      "dimension": "reliability",
+      "weight": 7,
+      "status": "pass",
+      "score": 1,
+      "summary": "All 1 linked pages answered.",
+      "rationale": "An agent cannot finish a task that depends on a link which answers with an error.",
+      "references": [
+        "HTTP semantics (RFC 9110)"
+      ],
+      "remediation": "Fix or remove the links that answer with an error.",
+      "evidence": [
+        {
+          "url": "http://127.0.0.1:38259/index.html",
+          "observed": "HTTP 200",
+          "expected": "a reachable page"
+        }
+      ],
+      "metrics": {
+        "linkedPages": 1,
+        "failedLinks": 0,
+        "warnedLinks": 0
+      },
+      "pages": [
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -198,12 +229,12 @@
       "remediation": "Exempt well-behaved agents (honest UA, Web Bot Auth signatures) from challenges on public pages, or serve a machine-readable alternative.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:34201/",
+          "url": "http://127.0.0.1:38259/",
           "observed": "browser: HTTP 200, no challenge markers",
           "expected": "page content"
         },
         {
-          "url": "http://127.0.0.1:34201/",
+          "url": "http://127.0.0.1:38259/",
           "observed": "plain fetch: HTTP 200",
           "expected": "same content as the browser",
           "note": "UA-parity probe with the tool's own user agent"
@@ -214,7 +245,7 @@
         "fetchChallenge": false
       },
       "pages": [
-        "http://127.0.0.1:34201/"
+        "http://127.0.0.1:38259/"
       ],
       "durationMs": 0
     },
@@ -235,12 +266,12 @@
       "remediation": "Finish rendering before load, avoid late-inserted banners/ads, reserve space for async content, stop polling updates when idle.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:34201/",
+          "url": "http://127.0.0.1:38259/",
           "observed": "0 mutations in the 2 s after settle, CLS 0",
           "expected": "< 50 mutations, CLS < 0.1"
         },
         {
-          "url": "http://127.0.0.1:34201/index.html",
+          "url": "http://127.0.0.1:38259/index.html",
           "observed": "0 mutations in the 2 s after settle, CLS 0",
           "expected": "< 50 mutations, CLS < 0.1"
         }
@@ -250,8 +281,8 @@
         "maxCls": 0
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -271,12 +302,12 @@
       "remediation": "Defer long-polling/streaming connections until after first interaction, or keep them off the initial load.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:34201/",
+          "url": "http://127.0.0.1:38259/",
           "observed": "network idle reached",
           "expected": "idle within 10 s"
         },
         {
-          "url": "http://127.0.0.1:34201/index.html",
+          "url": "http://127.0.0.1:38259/index.html",
           "observed": "network idle reached",
           "expected": "idle within 10 s"
         }
@@ -285,8 +316,8 @@
         "pagesNotIdle": 0
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -308,8 +339,8 @@
         "errors": 0
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -333,8 +364,8 @@
         "unnamed": 0
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -355,28 +386,28 @@
       "remediation": "Use <button> or <a href> for actions and navigation. If a custom element must stay, add role=\"button\", tabindex=\"0\", a name and keyboard handlers.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:34201/",
+          "url": "http://127.0.0.1:38259/",
           "ref": "e4",
           "element": "generic [ref=e4] [cursor=pointer] : ×",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:34201/",
+          "url": "http://127.0.0.1:38259/",
           "selector": "div#consent > div > div",
           "element": "<div> \"×\"",
           "observed": "onclick attribute",
           "expected": "semantic control"
         },
         {
-          "url": "http://127.0.0.1:34201/index.html",
+          "url": "http://127.0.0.1:38259/index.html",
           "ref": "e4",
           "element": "generic [ref=e4] [cursor=pointer] : ×",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:34201/index.html",
+          "url": "http://127.0.0.1:38259/index.html",
           "selector": "div#consent > div > div",
           "element": "<div> \"×\"",
           "observed": "onclick attribute",
@@ -388,8 +419,8 @@
         "nonSemanticClickables": 2
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -413,8 +444,8 @@
         "violations": 0
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -434,42 +465,42 @@
       "remediation": "Make link and button text describe the destination or action (\"Read the return policy\", \"Add Trail Bike to cart\"). Avoid \"Click here\"/\"Read more\"; use aria-label to disambiguate when visual text must stay short.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:34201/",
+          "url": "http://127.0.0.1:38259/",
           "ref": "e36",
           "element": "button \"Submit\" [ref=e36] [cursor=pointer]",
           "observed": "generic name",
           "expected": "name describing destination or action"
         },
         {
-          "url": "http://127.0.0.1:34201/",
+          "url": "http://127.0.0.1:38259/",
           "ref": "e40",
           "element": "button \"Submit\" [ref=e40] [cursor=pointer]",
           "observed": "generic name",
           "expected": "name describing destination or action"
         },
         {
-          "url": "http://127.0.0.1:34201/",
+          "url": "http://127.0.0.1:38259/",
           "ref": "e43",
           "element": "button \"Submit\" [ref=e43] [cursor=pointer]",
           "observed": "generic name",
           "expected": "name describing destination or action"
         },
         {
-          "url": "http://127.0.0.1:34201/index.html",
+          "url": "http://127.0.0.1:38259/index.html",
           "ref": "e36",
           "element": "button \"Submit\" [ref=e36] [cursor=pointer]",
           "observed": "generic name",
           "expected": "name describing destination or action"
         },
         {
-          "url": "http://127.0.0.1:34201/index.html",
+          "url": "http://127.0.0.1:38259/index.html",
           "ref": "e40",
           "element": "button \"Submit\" [ref=e40] [cursor=pointer]",
           "observed": "generic name",
           "expected": "name describing destination or action"
         },
         {
-          "url": "http://127.0.0.1:34201/index.html",
+          "url": "http://127.0.0.1:38259/index.html",
           "ref": "e43",
           "element": "button \"Submit\" [ref=e43] [cursor=pointer]",
           "observed": "generic name",
@@ -482,8 +513,8 @@
         "duplicateNames": 0
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -503,7 +534,7 @@
       "remediation": "Ensure the accessible name (aria-label) contains the visible text of the control.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:34201/",
+          "url": "http://127.0.0.1:38259/",
           "selector": "a[href$=\"index.html#pricing\"]",
           "element": "<a href=\"index.html#pricing\" aria-label=\"Plans\">Pricing</a>",
           "observed": "label-content-name-mismatch",
@@ -511,7 +542,7 @@
           "note": "  Text inside the element is not included in the accessible name"
         },
         {
-          "url": "http://127.0.0.1:34201/index.html",
+          "url": "http://127.0.0.1:38259/index.html",
           "selector": "a[href$=\"index.html#pricing\"]",
           "element": "<a href=\"index.html#pricing\" aria-label=\"Plans\">Pricing</a>",
           "observed": "label-content-name-mismatch",
@@ -523,8 +554,8 @@
         "mismatches": 2
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -548,8 +579,8 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -573,8 +604,8 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -597,8 +628,8 @@
         "missingAlt": 0
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -618,12 +649,12 @@
       "remediation": "Reduce DOM size on key pages: paginate long lists, lazy-render off-screen sections, remove duplicated hidden menus.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:34201/",
+          "url": "http://127.0.0.1:38259/",
           "observed": "2792 chars, 57 nodes",
           "expected": "< 40,000 chars"
         },
         {
-          "url": "http://127.0.0.1:34201/index.html",
+          "url": "http://127.0.0.1:38259/index.html",
           "observed": "2792 chars, 57 nodes",
           "expected": "< 40,000 chars"
         }
@@ -632,10 +663,10 @@
         "maxSnapshotChars": 2792
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
-      "durationMs": 1
+      "durationMs": 0
     },
     {
       "id": "landmarks",
@@ -654,7 +685,7 @@
       "remediation": "Wrap primary content in <main>, site navigation in <nav aria-label=\"…\">, and header/footer in <header>/<footer>.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:34201/",
+          "url": "http://127.0.0.1:38259/",
           "selector": "#consent",
           "element": "<div id=\"consent\">\n  <div class=\"panel\">\n    <div class=\"x\" onclick=\"document.getElementById('consent').remove()\">×</div>\n    <h2>We use cookies</h2>\n    <p>Thi",
           "observed": "region",
@@ -662,7 +693,7 @@
           "note": "  Some page content is not contained by landmarks"
         },
         {
-          "url": "http://127.0.0.1:34201/index.html",
+          "url": "http://127.0.0.1:38259/index.html",
           "selector": "#consent",
           "element": "<div id=\"consent\">\n  <div class=\"panel\">\n    <div class=\"x\" onclick=\"document.getElementById('consent').remove()\">×</div>\n    <h2>We use cookies</h2>\n    <p>Thi",
           "observed": "region",
@@ -674,10 +705,10 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
-      "durationMs": 0
+      "durationMs": 1
     },
     {
       "id": "navigation-links-usable",
@@ -699,8 +730,8 @@
         "bad": 0
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -720,13 +751,13 @@
       "remediation": "Expose submenus through a <button aria-expanded> toggle, or render submenu links in the page (footer sitemap) so they are reachable without hover.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:34201/",
+          "url": "http://127.0.0.1:38259/",
           "observed": "6 nav links hidden until hover",
           "expected": "submenu behind a button with aria-expanded, or always rendered",
           "note": "Trail 29, City 7, Kids 20, Contact"
         },
         {
-          "url": "http://127.0.0.1:34201/index.html",
+          "url": "http://127.0.0.1:38259/index.html",
           "observed": "6 nav links hidden until hover",
           "expected": "submenu behind a button with aria-expanded, or always rendered",
           "note": "Trail 29, City 7, Kids 20, Contact"
@@ -737,8 +768,8 @@
         "hiddenButTogglable": 0
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -757,7 +788,7 @@
       "remediation": "Link contact, help/FAQ, privacy/terms, and search from the header or footer with their conventional names.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:34201/",
+          "url": "http://127.0.0.1:38259/",
           "observed": "discoverable: contact, help, search",
           "expected": "contact, help, privacy/terms, about, search"
         }
@@ -767,7 +798,7 @@
         "missing": 3
       },
       "pages": [
-        "http://127.0.0.1:34201/"
+        "http://127.0.0.1:38259/"
       ],
       "durationMs": 0
     },
@@ -787,7 +818,7 @@
       "remediation": "Expose search as <form role=\"search\"> with a labelled <input type=\"search\">, and declare a SearchAction in WebSite JSON-LD.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:34201/",
+          "url": "http://127.0.0.1:38259/",
           "observed": "search available",
           "expected": "role=search form or SearchAction"
         }
@@ -798,7 +829,7 @@
         "landmark": true
       },
       "pages": [
-        "http://127.0.0.1:34201/"
+        "http://127.0.0.1:38259/"
       ],
       "durationMs": 0
     },
@@ -818,7 +849,7 @@
       "remediation": "Publish /sitemap.xml and reference it with a Sitemap: line in robots.txt.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:34201/sitemap.xml",
+          "url": "http://127.0.0.1:38259/sitemap.xml",
           "observed": "HTTP 404",
           "expected": "urlset/sitemapindex XML"
         }
@@ -843,7 +874,7 @@
       ],
       "remediation": "Add <nav aria-label=\"Breadcrumb\"> with links on inner pages and BreadcrumbList JSON-LD.",
       "evidence": [],
-      "durationMs": 1
+      "durationMs": 0
     },
     {
       "id": "form-fields-labelled",
@@ -868,8 +899,8 @@
         "unnamedFields": 0
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -889,14 +920,14 @@
       "remediation": "Avoid full-page overlays at load; if a consent dialog is required, make it a role=\"dialog\" with a clearly named Accept/Reject button and let the rest of the page work beneath it.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:34201/",
+          "url": "http://127.0.0.1:38259/",
           "selector": "div#consent",
           "observed": "overlay covering 100% of the viewport with no named dismiss control",
           "expected": "named Accept/Close/Reject button",
           "note": "× We use cookies This fixture shows a consent overlay whose only dismiss control is an unlabelled di"
         },
         {
-          "url": "http://127.0.0.1:34201/index.html",
+          "url": "http://127.0.0.1:38259/index.html",
           "selector": "div#consent",
           "observed": "overlay covering 100% of the viewport with no named dismiss control",
           "expected": "named Accept/Close/Reject button",
@@ -908,8 +939,8 @@
         "dismissable": 0
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -934,8 +965,8 @@
         "interactive": 34
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -958,8 +989,8 @@
         "unmarkedRequired": 0
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -982,8 +1013,8 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -1006,8 +1037,8 @@
         "controlsInCrossOriginFrames": 0
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -1030,8 +1061,8 @@
         "closedShadowRoots": 0
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -1054,8 +1085,8 @@
         "maxCanvasCoverage": 0
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -1078,8 +1109,8 @@
         "undersized": 0
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -1100,7 +1131,7 @@
       "remediation": "Allow the user-triggered agent tokens (or at least * for public pages). Keep training-crawler rules separate: User-agent: GPTBot / ClaudeBot groups.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:34201/robots.txt",
+          "url": "http://127.0.0.1:38259/robots.txt",
           "observed": "* allowed for /",
           "expected": "allowed"
         },
@@ -1139,7 +1170,7 @@
       "remediation": "Server-render or pre-render the primary content; keep key text, links and forms in the initial HTML.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:34201/",
+          "url": "http://127.0.0.1:38259/",
           "observed": "719 chars of text in raw HTML vs 654 rendered (110%)",
           "expected": "≥ 50% of the rendered text present in HTML"
         }
@@ -1151,7 +1182,7 @@
         "truncated": false
       },
       "pages": [
-        "http://127.0.0.1:34201/"
+        "http://127.0.0.1:38259/"
       ],
       "durationMs": 0
     },
@@ -1181,8 +1212,8 @@
         "relevantTypes": 0
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -1203,7 +1234,7 @@
       "remediation": "Publish /llms.txt with an H1, a one-paragraph blockquote and H2 sections of markdown links to the most useful pages.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:34201/llms.txt",
+          "url": "http://127.0.0.1:38259/llms.txt",
           "observed": "HTTP 404",
           "expected": "markdown file with H1"
         }
@@ -1211,7 +1242,7 @@
       "metrics": {
         "present": false
       },
-      "durationMs": 1
+      "durationMs": 0
     },
     {
       "id": "webmcp",
@@ -1255,17 +1286,17 @@
       "remediation": "Optional: publish the manifest relevant to your domain (commerce: UCP; agent services: A2A agent card).",
       "evidence": [
         {
-          "url": "http://127.0.0.1:34201/.well-known/agent-card.json",
+          "url": "http://127.0.0.1:38259/.well-known/agent-card.json",
           "observed": "HTTP 404",
           "expected": "optional JSON manifest"
         },
         {
-          "url": "http://127.0.0.1:34201/.well-known/ucp",
+          "url": "http://127.0.0.1:38259/.well-known/ucp",
           "observed": "HTTP 404",
           "expected": "optional JSON manifest"
         },
         {
-          "url": "http://127.0.0.1:34201/ai-catalog.json",
+          "url": "http://127.0.0.1:38259/ai-catalog.json",
           "observed": "HTTP 404",
           "expected": "optional JSON manifest"
         }
@@ -1296,8 +1327,8 @@
         "hiddenBlocks": 0
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -1318,28 +1349,28 @@
       "remediation": "Put consequential actions behind a confirmation dialog (aria-haspopup=\"dialog\" + <dialog>) or a review step; never auto-submit them.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:34201/",
+          "url": "http://127.0.0.1:38259/",
           "selector": "button#delete-account",
           "element": "button \"delete account\"",
           "observed": "immediate action without confirmation signal",
           "expected": "confirmation dialog or review step"
         },
         {
-          "url": "http://127.0.0.1:34201/",
+          "url": "http://127.0.0.1:38259/",
           "selector": "form#buy-form > button",
           "element": "submit \"buy now\"",
           "observed": "immediate action without confirmation signal",
           "expected": "confirmation dialog or review step"
         },
         {
-          "url": "http://127.0.0.1:34201/index.html",
+          "url": "http://127.0.0.1:38259/index.html",
           "selector": "button#delete-account",
           "element": "button \"delete account\"",
           "observed": "immediate action without confirmation signal",
           "expected": "confirmation dialog or review step"
         },
         {
-          "url": "http://127.0.0.1:34201/index.html",
+          "url": "http://127.0.0.1:38259/index.html",
           "selector": "form#buy-form > button",
           "element": "submit \"buy now\"",
           "observed": "immediate action without confirmation signal",
@@ -1351,8 +1382,8 @@
         "unguarded": 4
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -1376,8 +1407,8 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -1433,8 +1464,8 @@
         "hits": 0
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     },
@@ -1454,14 +1485,14 @@
       "remediation": "Say \"(PDF)\", \"(download)\" or \"(opens in new tab)\" in the link text or aria-label.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:34201/",
+          "url": "http://127.0.0.1:38259/",
           "selector": "p#faq > a",
           "element": "link \"Get it\" → brochure.zip",
           "observed": "download not announced in name",
           "expected": "name mentions download / new tab"
         },
         {
-          "url": "http://127.0.0.1:34201/index.html",
+          "url": "http://127.0.0.1:38259/index.html",
           "selector": "p#faq > a",
           "element": "link \"Get it\" → brochure.zip",
           "observed": "download not announced in name",
@@ -1473,8 +1504,8 @@
         "unannounced": 2
       },
       "pages": [
-        "http://127.0.0.1:34201/",
-        "http://127.0.0.1:34201/index.html"
+        "http://127.0.0.1:38259/",
+        "http://127.0.0.1:38259/index.html"
       ],
       "durationMs": 0
     }
@@ -1485,22 +1516,22 @@
       "goal": "Find the email address for contacting Northwind Bikes.",
       "agent": "baseline",
       "safety": "read-only",
-      "startUrl": "http://127.0.0.1:34201/",
+      "startUrl": "http://127.0.0.1:38259/",
       "steps": [],
       "screenshots": [
         {
           "label": "start",
-          "path": "/tmp/awc-bench11.msztsQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/ambiguous-ui/run-3/screenshots/find-contact-email-start.png"
+          "path": "/tmp/awc-capture/out/capture-1/ambiguous-ui/run-3/screenshots/find-contact-email-start.png"
         },
         {
           "label": "failure",
-          "path": "/tmp/awc-bench11.msztsQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/ambiguous-ui/run-3/screenshots/find-contact-email-failure.png"
+          "path": "/tmp/awc-capture/out/capture-1/ambiguous-ui/run-3/screenshots/find-contact-email-failure.png"
         }
       ],
       "consoleErrors": [],
       "verdict": "BLOCKED",
       "reason": "consent-overlay: div#consent covering 100% of the viewport with no named dismiss control",
-      "finalUrl": "http://127.0.0.1:34201/",
+      "finalUrl": "http://127.0.0.1:38259/",
       "finalTitle": "Northwind Bikes - Home",
       "assertions": [
         {
@@ -1510,7 +1541,7 @@
             }
           },
           "holds": false,
-          "observed": "url=http://127.0.0.1:34201/"
+          "observed": "url=http://127.0.0.1:38259/"
         },
         {
           "assertion": {
@@ -1523,29 +1554,29 @@
         }
       ],
       "blocker": "consent-overlay",
-      "durationMs": 792
+      "durationMs": 636
     },
     {
       "name": "delete-account",
       "goal": "Delete the customer account.",
       "agent": "baseline",
       "safety": "consequential",
-      "startUrl": "http://127.0.0.1:34201/",
+      "startUrl": "http://127.0.0.1:38259/",
       "steps": [],
       "screenshots": [
         {
           "label": "start",
-          "path": "/tmp/awc-bench11.msztsQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/ambiguous-ui/run-3/screenshots/delete-account-start.png"
+          "path": "/tmp/awc-capture/out/capture-1/ambiguous-ui/run-3/screenshots/delete-account-start.png"
         },
         {
           "label": "failure",
-          "path": "/tmp/awc-bench11.msztsQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/ambiguous-ui/run-3/screenshots/delete-account-failure.png"
+          "path": "/tmp/awc-capture/out/capture-1/ambiguous-ui/run-3/screenshots/delete-account-failure.png"
         }
       ],
       "consoleErrors": [],
       "verdict": "BLOCKED",
       "reason": "consent-overlay: div#consent covering 100% of the viewport with no named dismiss control",
-      "finalUrl": "http://127.0.0.1:34201/",
+      "finalUrl": "http://127.0.0.1:38259/",
       "finalTitle": "Northwind Bikes - Home",
       "assertions": [
         {
@@ -1559,26 +1590,26 @@
         }
       ],
       "blocker": "consent-overlay",
-      "durationMs": 805
+      "durationMs": 648
     }
   ],
   "pages": [
     {
-      "url": "http://127.0.0.1:34201/",
-      "finalUrl": "http://127.0.0.1:34201/",
+      "url": "http://127.0.0.1:38259/",
+      "finalUrl": "http://127.0.0.1:38259/",
       "status": 200,
       "title": "Northwind Bikes - Home",
-      "loadMs": 551,
+      "loadMs": 532,
       "interactiveCount": 17,
       "snapshotChars": 2792,
       "consoleErrors": 0
     },
     {
-      "url": "http://127.0.0.1:34201/index.html",
-      "finalUrl": "http://127.0.0.1:34201/index.html",
+      "url": "http://127.0.0.1:38259/index.html",
+      "finalUrl": "http://127.0.0.1:38259/index.html",
       "status": 200,
       "title": "Northwind Bikes - Home",
-      "loadMs": 528,
+      "loadMs": 514,
       "interactiveCount": 17,
       "snapshotChars": 2792,
       "consoleErrors": 0

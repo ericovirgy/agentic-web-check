@@ -154,12 +154,12 @@ Last checked 2026-12-30 on Linux x64, always with the system Chromium 159.0.8154
 `AWC_BROWSER_PATH` (Playwright's own downloaded Chromium was not part of this check).
 
 The table was measured on 0.1.x code. For 0.2.0 (2026-12-31) the full test suite ran on Node
-22.24.0 and 26.15.1 and the `dev-fixtures` benchmark on 26.15.1; the 8-fixture matrix and the other
+22.12.0, 22.24.0 and 26.15.1 and the `dev-fixtures` benchmark on 26.15.1; the 8-fixture matrix and the other
 Playwright versions were not repeated.
 
 | Component | Verified | Not verified |
 |---|---|---|
-| Node.js | 22.24.0 and 26.15.1 (full test suite, 8-fixture matrix, `dev-fixtures` benchmark) | 22.12.x (declared minimum), 24.x, macOS, Windows. Node 20 is no longer supported (end of life; a dependency requires 22.12) |
+| Node.js | 22.24.0 and 26.15.1 (full test suite, 8-fixture matrix, `dev-fixtures` benchmark); 22.12.0, the declared minimum (full test suite) | 24.x, macOS, Windows. Node 20 is no longer supported (end of life; a dependency requires 22.12) |
 | Playwright | 1.63.0, 1.64.1, 1.65.2, 1.66.1: same scores, check statuses and task verdicts on the 8 fixture sites, on both Node versions (agent step traces and snapshot sizes can differ slightly) | 1.64.0, 1.65.0, 1.65.1, 1.66.0 |
 
 The matrix scans each fixture with `--tasks default`, so its scores differ from the `dev-fixtures`

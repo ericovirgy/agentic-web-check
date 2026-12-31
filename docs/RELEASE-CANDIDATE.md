@@ -1,3 +1,28 @@
+# Release candidate checklist: v0.2.0
+
+Commit hashes in this file were updated after a history cleanup on 2027-01-01 (benchmark
+captures regenerated, code unchanged): the checks below ran on the equivalent commits before it.
+
+Date: 2026-12-31. Branch `awc/security-0.2.0`; code under test: `c0e5d09` (later commits change
+documentation and benchmark results only). Not pushed, tagged or published.
+
+| Item | Status | Evidence |
+|---|---|---|
+| Tests | PASS | 707 tests on Node 22.12.0, 22.24.0 and 26.15.1 with system Chromium 159, and on 26.15.1 with Playwright's bundled Chromium. |
+| Lint, typecheck, build | PASS | `npm run lint` (1 info), `tsc --noEmit`, `npm run build`. |
+| Semgrep T3 | PASS | No findings on the changed and security-relevant source and test files. |
+| Security review | PASS with documented limitations | `docs/SECURITY-REVIEW.md`, "Release readiness". |
+| Credential test review | PARTIAL | `tests/unit/credentials.test.ts` was not opened: a permission rule denies it to the review tool. It runs in the suite and passes. Redirect behaviour is covered independently by `tests/unit/auth-redirect.test.ts`. The absence of real secrets in that file's fixtures is not verified. |
+| Benchmark | PASS | `dev-fixtures`, 8 entries x 3 runs, methodology 2: mean 82.8, PASS 36 / FAIL 3 / BLOCKED 15 / INCONCLUSIVE 0, flakiness 0. |
+| Package | PASS (local) | `npm pack` from two clean clones gives the same file (at `95ec609`); 11 files; installed in an empty directory, `awc ci` and a forced memory failure behave as documented. Dependency ranges are not locked for consumers. |
+| GitHub CI on this branch | NOT RUN | Needs a push or pull request, which was not authorised. `ci.yml` runs only on `main` and pull requests. |
+| Platforms | NOT TESTED | macOS, Windows, Node 24, Playwright other than 1.63.0, a real LLM. |
+
+Known limitations accepted or to accept before release: see `docs/SECURITY-MODEL.md`. The main one
+is that Chromium runs without its sandbox and with the operator's environment.
+
+---
+
 # Release candidate checklist: v0.1.0
 
 Date: 2026-10-05. Release commit: see the update log at the end (the last entry names it). `main` is the release branch and the repository default; `claude/vibrant-mayer-gekc0f` points at the same commit.
