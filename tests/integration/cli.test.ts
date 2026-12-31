@@ -79,7 +79,7 @@ describe('cli', { sequential: true }, () => {
 
       const json = JSON.parse(readFileSync(jsonPath, 'utf8')) as ScanResult;
       expect(json.meta.schema).toBe('1');
-      expect(json.meta.methodology).toBe('1');
+      expect(json.meta.methodology).toBe('2');
       expect(json.meta.url).toBe(server.url);
       expect(json.meta.mode).toBe('deterministic');
       expect(json.meta.options.pages).toBe(2);

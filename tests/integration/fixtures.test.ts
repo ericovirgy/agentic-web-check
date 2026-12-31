@@ -36,7 +36,7 @@ for (const site of fixtureSites()) {
     it('produces a well-formed result', () => {
       expect(result.meta.tool).toBe('agentic-web-check');
       expect(result.meta.schema).toBe('1');
-      expect(result.meta.methodology).toBe('1');
+      expect(result.meta.methodology).toBe('2');
       expect(result.meta.url).toBe(server.url);
       expect(result.meta.mode).toBe(fixture.tasks.length ? 'behavioural' : 'deterministic');
       expect(result.meta.browser.name).toBe('chromium');
