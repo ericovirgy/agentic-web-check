@@ -15,3 +15,4 @@ awc-results/
 benchmark/results/*
 !benchmark/results/README.md
 !benchmark/results/dev-fixtures-2026-12-30-tool0.1.1/
+!benchmark/results/dev-fixtures-2026-12-31-tool0.1.1/
