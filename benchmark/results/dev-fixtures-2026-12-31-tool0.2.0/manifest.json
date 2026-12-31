@@ -25,11 +25,11 @@
     "playwright": "1.63.0"
   },
   "git": {
-    "commit": "c0e5d0973a315dd266fe8a8d9645a6f10d415d82",
+    "commit": "d2fa88edd52d3dd3caa9e96290740a93c02e85b9",
     "dirty": false
   },
-  "startedAt": "2027-01-01T20:15:17.160Z",
-  "finishedAt": "2027-01-01T20:20:40.121Z",
-  "durationMs": 322961,
-  "outDir": "/tmp/awc-capture/out/capture-1"
+  "startedAt": "2027-01-01T20:20:42.817Z",
+  "finishedAt": "2027-01-01T20:26:05.045Z",
+  "durationMs": 322228,
+  "outDir": "/tmp/awc-capture/out/capture-2"
 }
