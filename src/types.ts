@@ -3,7 +3,7 @@
  * Methodology version is bumped when any weight, threshold or verdict rule changes.
  */
 
-export const METHODOLOGY_VERSION = '1';
+export const METHODOLOGY_VERSION = '2';
 export const RESULT_SCHEMA_VERSION = '1';
 
 export type Dimension =
