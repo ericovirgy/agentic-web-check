@@ -112,7 +112,11 @@ export async function runChecks(
     }
     try {
       const watched = watchSamples(ctx);
-      let out = verified(await def.run(watched.ctx), watched.cut);
+      // `linked-pages-load` judges how links answered, not what the pages hold.
+      let out =
+        def.id === 'linked-pages-load'
+          ? await def.run(ctx)
+          : verified(await def.run(watched.ctx), watched.cut);
       // Judging something that was never requested would report it as missing.
       // A challenge the browser itself saw stays a failure without the plain HTTP copy.
       if (watched.skippedProbe() && !(def.id === 'challenge-or-bot-wall' && out.status === 'fail'))

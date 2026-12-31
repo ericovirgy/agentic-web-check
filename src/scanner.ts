@@ -163,11 +163,13 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
       // A linked page that redirects to another origin (SSO, external login) is not part of the site.
       if (!loaded.error && !sameSite(loaded.finalUrl)) {
         loaded.error = `redirected off-origin to ${loaded.finalUrl}`;
+        loaded.movedAway = true;
         loaded.summary.error = loaded.error;
         loaded.skipped = !servedOwn;
         log(`skipping ${extraUrl}: ${loaded.error}`);
       } else if (!loaded.error && forbidden()) {
         loaded.error = `redirected to a path robots.txt disallows: ${forbidden()}`;
+        loaded.movedAway = true;
         loaded.summary.error = loaded.error;
         loaded.skipped = !servedOwn;
         log(`skipping ${extraUrl}: ${loaded.error}`);

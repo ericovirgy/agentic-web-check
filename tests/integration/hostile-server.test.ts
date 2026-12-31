@@ -51,6 +51,8 @@ const PAGES: Record<string, string> = {
   '/to-chain': '<a href="/chain">Products</a>',
   '/to-broken-file': '<a href="/broken-file">Products</a>',
   '/to-gone-file': '<a href="/gone-file">Products</a>',
+  '/to-members-then-idp': '<a href="/members-then-idp">Products</a>',
+  '/to-members-then-private': '<a href="/members-then-private">Products</a>',
   '/to-members-then-spin': '<a href="/members-then-spin">Products</a>',
   '/to-members-then-dead': '<a href="/members-then-dead">Products</a>',
   '/to-members-then-hanging': '<a href="/members-then-hanging">Products</a>',
@@ -220,6 +222,14 @@ beforeAll(async () => {
           .end(html(`<script>location.replace('/hanging')</script>`));
       if (req.url === '/members-then-spin' || req.url === '/members-then-dead') {
         const next = req.url === '/members-then-spin' ? '/busy-now' : '/dead';
+        return void res
+          .writeHead(401, { 'content-type': 'text/html' })
+          .end(
+            html(`<script>onload = () => setTimeout(() => location.replace('${next}'))</script>`),
+          );
+      }
+      if (req.url === '/members-then-idp' || req.url === '/members-then-private') {
+        const next = req.url === '/members-then-idp' ? away : '/private/page';
         return void res
           .writeHead(401, { 'content-type': 'text/html' })
           .end(
@@ -486,6 +496,16 @@ describe('a page that moves on to an HTTP error', () => {
       const result = await run(path, 2);
       const link = result.checks.find((c) => c.id === 'linked-pages-load');
       expect(link?.metrics?.warnedLinks).toBe(1);
+    },
+    60_000,
+  );
+
+  it.each(['/to-members-then-idp', '/to-members-then-private'])(
+    '%s: a login page that sends the visitor elsewhere is not a broken link',
+    async (path) => {
+      const result = await run(path, 2);
+      expect(result.pages[1]?.error).toContain('redirected');
+      expect(status(result, 'linked-pages-load')).toBe('pass');
     },
     60_000,
   );

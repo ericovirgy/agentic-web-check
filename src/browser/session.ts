@@ -137,6 +137,8 @@ export interface LoadedPage {
   documentUrls?: string[];
   /** HTTP error status the page moved on to after its first answer. */
   movedTo?: number;
+  /** Loaded, then found to have gone off-origin or to a path robots.txt disallows. */
+  movedAway?: boolean;
   /** Loaded, then left out on purpose (off-origin or disallowed redirect). */
   skipped?: boolean;
 }
