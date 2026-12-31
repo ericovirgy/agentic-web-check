@@ -52,6 +52,7 @@ const PAGES: Record<string, string> = {
   '/to-gone-with-content': '<a href="/gone-with-content">Products</a>',
   '/to-gone-busy': '<a href="/gone-busy">Products</a>',
   '/to-html-file': '<a href="/html-file">Products</a>',
+  '/to-untyped-file': '<a href="/untyped-file">Products</a>',
 };
 
 let site: string;
@@ -73,7 +74,14 @@ beforeAll(async () => {
           .writeHead(200, { 'content-type': 'text/html', 'content-disposition': 'attachment' })
           .end(html(HIDDEN));
       if (req.url === '/file')
-        return void res.writeHead(200, { 'content-disposition': 'attachment' }).end('x');
+        return void res
+          .writeHead(200, {
+            'content-type': 'application/octet-stream',
+            'content-disposition': 'attachment',
+          })
+          .end('x');
+      if (req.url === '/untyped-file')
+        return void res.writeHead(200, { 'content-disposition': 'attachment' }).end(html(HIDDEN));
       if (req.url === '/away') return void res.writeHead(302, { location: away }).end();
       const body = PAGES[req.url ?? ''];
       res.statusCode = body === undefined ? 404 : 200;
@@ -198,7 +206,7 @@ describe('linked pages', () => {
     expect(result.checks.find((c) => c.id === 'hidden-instructions')?.status).toBe('fail');
   }, 60_000);
 
-  it.each(['/to-gone-busy', '/to-html-file'])(
+  it.each(['/to-gone-busy', '/to-html-file', '/to-untyped-file'])(
     '%s: a document that exists and was not read counts as unread',
     async (path) => {
       const result = await run(path, 2);

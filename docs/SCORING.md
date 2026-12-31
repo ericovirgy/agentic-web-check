@@ -52,7 +52,7 @@ A linked page that fails to load or answers 403, 429 or 5xx, or a start page who
 when more than one page was asked for, is missing evidence too: every check that reads the page list
 and would report `pass` reports `warn`; `na` stays `na`. One such link can therefore lower the score
 considerably. A linked page that answers 401, 404 or 410 (and is not left half loaded), starts a
-download of something other than HTML, or is left out for redirecting off-origin or to a
+download declared as something other than HTML, or is left out for redirecting off-origin or to a
 disallowed path does not count.
 
 ## 2. Dimensions and overall

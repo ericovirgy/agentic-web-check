@@ -322,7 +322,8 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
   if (error) error = refused() ?? error;
   if (error && documentStatus >= 400) status = documentStatus;
   // A plain HTTP agent ignores "attachment" and reads the document.
-  if (error?.includes('Download is starting') && /html/i.test(documentType))
+  // With no type at all a client guesses, so it counts as a document too.
+  if (error?.includes('Download is starting') && (!documentType || /html/i.test(documentType)))
     error = 'an HTML document was served as a download';
 
   // A page that stops answering counts as not loaded: nothing on it can be read or used.

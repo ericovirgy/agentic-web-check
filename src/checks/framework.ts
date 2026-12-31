@@ -177,7 +177,8 @@ function watchSamples(ctx: CheckContext): { ctx: CheckContext; cut: Set<string> 
 function isUnread(page: Pick<LoadedPage, 'error' | 'status'>): boolean {
   const status = page.status ?? 0;
   // Chromium's error for an error status with an empty body: there was nothing to read.
-  const complete = !page.error || page.error.includes('ERR_HTTP_RESPONSE_CODE_FAILURE');
+  const complete =
+    !page.error || page.error.startsWith('page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE');
   if (complete && (status === 401 || status === 404 || status === 410)) return false;
   return !!page.error || status === 403 || status === 429 || status >= 500;
 }
