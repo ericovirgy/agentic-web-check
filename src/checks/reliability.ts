@@ -77,7 +77,8 @@ export const reliabilityChecks: CheckDefinition[] = [
         const status = worstError([p.status ?? 0, p.movedTo ?? 0]) ?? p.status ?? 0;
         // A 401 that loads is the authentication boundary, not a broken link, also when it goes on
         // to a login elsewhere. One that then fails to load is not.
-        const error = status === 401 && p.movedAway ? undefined : p.error;
+        // The 401 must be the linked page's own answer, not one it was sent on to.
+        const error = status === 401 && p.status === 401 && p.movedAway ? undefined : p.error;
         const level =
           status >= 500 ? 'fail' : error || (status >= 400 && status !== 401) ? 'warn' : undefined;
         if (level === 'fail') failed++;

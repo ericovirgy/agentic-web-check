@@ -51,6 +51,7 @@ const PAGES: Record<string, string> = {
   '/to-chain': '<a href="/chain">Products</a>',
   '/to-broken-file': '<a href="/broken-file">Products</a>',
   '/to-gone-file': '<a href="/gone-file">Products</a>',
+  '/to-moves-to-foreign-login': '<a href="/moves-to-foreign-login">Products</a>',
   '/to-members-then-idp': '<a href="/members-then-idp">Products</a>',
   '/to-members-then-private': '<a href="/members-then-private">Products</a>',
   '/to-members-then-spin': '<a href="/members-then-spin">Products</a>',
@@ -87,7 +88,13 @@ const PAGES: Record<string, string> = {
 let site: string;
 let away: string;
 beforeAll(async () => {
-  away = await listen(createServer((_q, res) => res.end(html('elsewhere'))));
+  away = await listen(
+    createServer((q, res) => {
+      res.statusCode = q.url === '/login' ? 401 : 200;
+      res.setHeader('content-type', 'text/html');
+      res.end(html('elsewhere'));
+    }),
+  );
   site = await listen(
     createServer((req, res) => {
       if (req.url === '/robots.txt') return void res.end('User-agent: *\nDisallow: /private');
@@ -236,6 +243,14 @@ beforeAll(async () => {
             html(`<script>onload = () => setTimeout(() => location.replace('${next}'))</script>`),
           );
       }
+      if (req.url === '/moves-to-foreign-login')
+        return void res
+          .writeHead(200, { 'content-type': 'text/html' })
+          .end(
+            html(
+              `<script>onload = () => setTimeout(() => location.replace('${away}/login'))</script>`,
+            ),
+          );
       if (req.url === '/hanging')
         return void res
           .writeHead(200, { 'content-type': 'text/html' })
@@ -509,6 +524,11 @@ describe('a page that moves on to an HTTP error', () => {
     },
     60_000,
   );
+
+  it('the 401 of another site does not excuse the link that led there', async () => {
+    const result = await run('/to-moves-to-foreign-login', 2);
+    expect(status(result, 'linked-pages-load')).toBe('warn');
+  }, 60_000);
 
   it.each([
     ['/to-broken-file', 'fail'],
