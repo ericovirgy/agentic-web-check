@@ -12,6 +12,7 @@ import {
 import { chromium } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type BrowserSession, launchBrowser, loadPage } from '../../src/browser/session.js';
+import { safeFetch } from '../../src/net/fetch.js';
 import { createNetworkPolicy } from '../../src/net/policy.js';
 import { startGuardProxy } from '../../src/net/proxy.js';
 import { scan } from '../../src/scanner.js';
@@ -69,7 +70,8 @@ beforeAll(async () => {
   go(() => navigator.sendBeacon('http://${internal}/beacon', 'x'));
   go(() => new EventSource('http://${internal}/sse'));
   go(() => navigator.serviceWorker.register('/sw.js'));
-  go(() => new Worker(URL.createObjectURL(new Blob(["fetch('http://${internal}/worker',{mode:'no-cors'})"]))));
+  go(() => new Worker(URL.createObjectURL(new Blob(["fetch('http://${internal}/worker',{mode:'no-cors'});new WebSocket('ws://${internal}/worker-ws')"]))));
+  go(() => new SharedWorker(URL.createObjectURL(new Blob(["new WebSocket('ws://${internal}/shared-ws')"]))));
   go(async () => {
     const pc = new RTCPeerConnection({ iceServers: [
       { urls: 'stun:${INTERNAL}:${udp}' },
@@ -206,6 +208,58 @@ describe('browser network isolation', () => {
     } finally {
       await session.close();
     }
+  }, 60_000);
+});
+
+describe('DNS rebinding', () => {
+  it('a name that turns private after the first answer still reaches only that answer', async () => {
+    const hits: string[] = [];
+    const port = await http((req, res) => {
+      hits.push(req.url ?? '');
+      res.setHeader('content-type', 'text/html');
+      res.end(
+        `<title>first</title><script>fetch('/again'); new WebSocket('ws://rebind.test:' + location.port + '/ws')</script>`,
+      );
+    });
+    const rebound: string[] = [];
+    await listen(
+      createServer((req, res) => {
+        rebound.push(req.url ?? '');
+        res.end('<title>SECRET-internal</title>');
+      }),
+      INTERNAL,
+    ).then(() => {});
+    let answers = 0;
+    const policy = createNetworkPolicy({
+      startUrl: `http://rebind.test:${port}/`,
+      allowPrivateNetwork: true,
+      resolver: async () => [{ address: answers++ ? INTERNAL : '127.0.0.1', family: 4 }],
+    });
+    const session = await launchBrowser({
+      version: 'test',
+      network: policy,
+      browserPath: process.env.AWC_BROWSER_PATH,
+    });
+    try {
+      const page = await session.newPage();
+      for (let i = 0; i < 2; i++) {
+        const loaded = await loadPage(page, `http://rebind.test:${port}/`, {
+          timeoutMs: 15_000,
+          axe: false,
+        });
+        expect(loaded.data.title).toBe('first');
+      }
+      await safeFetch(`http://rebind.test:${port}/probe`, {
+        policy,
+        maxBytes: 100,
+        timeoutMs: 5000,
+      });
+    } finally {
+      await session.close();
+    }
+    expect(answers).toBe(1);
+    expect(hits).toEqual(expect.arrayContaining(['/', '/again', '/probe']));
+    expect(rebound).toEqual([]);
   }, 60_000);
 });
 
