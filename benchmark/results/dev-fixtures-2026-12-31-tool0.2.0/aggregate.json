@@ -124,9 +124,9 @@
       "flakiness": 0,
       "flakyTasks": [],
       "durationMs": {
-        "mean": 41177,
-        "min": 40687,
-        "max": 41534,
+        "mean": 41389.7,
+        "min": 41328,
+        "max": 41461,
         "n": 3
       },
       "expectations": {
@@ -142,9 +142,9 @@
         }
       },
       "runFiles": [
-        "/tmp/awc-capture/out/capture-2/excellent/run-1.json",
-        "/tmp/awc-capture/out/capture-2/excellent/run-2.json",
-        "/tmp/awc-capture/out/capture-2/excellent/run-3.json"
+        "/tmp/awc-capture/out/capture-3/excellent/run-1.json",
+        "/tmp/awc-capture/out/capture-3/excellent/run-2.json",
+        "/tmp/awc-capture/out/capture-3/excellent/run-3.json"
       ]
     },
     {
@@ -226,9 +226,9 @@
       "flakiness": 0,
       "flakyTasks": [],
       "durationMs": {
-        "mean": 9427.3,
-        "min": 9320,
-        "max": 9508,
+        "mean": 9536.3,
+        "min": 9512,
+        "max": 9564,
         "n": 3
       },
       "expectations": {
@@ -244,9 +244,9 @@
         }
       },
       "runFiles": [
-        "/tmp/awc-capture/out/capture-2/webmcp/run-1.json",
-        "/tmp/awc-capture/out/capture-2/webmcp/run-2.json",
-        "/tmp/awc-capture/out/capture-2/webmcp/run-3.json"
+        "/tmp/awc-capture/out/capture-3/webmcp/run-1.json",
+        "/tmp/awc-capture/out/capture-3/webmcp/run-2.json",
+        "/tmp/awc-capture/out/capture-3/webmcp/run-3.json"
       ]
     },
     {
@@ -338,9 +338,9 @@
       "flakiness": 0,
       "flakyTasks": [],
       "durationMs": {
-        "mean": 10741.3,
-        "min": 10722,
-        "max": 10752,
+        "mean": 10783,
+        "min": 10760,
+        "max": 10828,
         "n": 3
       },
       "expectations": {
@@ -356,9 +356,9 @@
         }
       },
       "runFiles": [
-        "/tmp/awc-capture/out/capture-2/spa/run-1.json",
-        "/tmp/awc-capture/out/capture-2/spa/run-2.json",
-        "/tmp/awc-capture/out/capture-2/spa/run-3.json"
+        "/tmp/awc-capture/out/capture-3/spa/run-1.json",
+        "/tmp/awc-capture/out/capture-3/spa/run-2.json",
+        "/tmp/awc-capture/out/capture-3/spa/run-3.json"
       ]
     },
     {
@@ -450,9 +450,9 @@
       "flakiness": 0,
       "flakyTasks": [],
       "durationMs": {
-        "mean": 10629.3,
-        "min": 10529,
-        "max": 10731,
+        "mean": 10673.3,
+        "min": 10613,
+        "max": 10705,
         "n": 3
       },
       "expectations": {
@@ -468,9 +468,9 @@
         }
       },
       "runFiles": [
-        "/tmp/awc-capture/out/capture-2/poor-semantics/run-1.json",
-        "/tmp/awc-capture/out/capture-2/poor-semantics/run-2.json",
-        "/tmp/awc-capture/out/capture-2/poor-semantics/run-3.json"
+        "/tmp/awc-capture/out/capture-3/poor-semantics/run-1.json",
+        "/tmp/awc-capture/out/capture-3/poor-semantics/run-2.json",
+        "/tmp/awc-capture/out/capture-3/poor-semantics/run-3.json"
       ]
     },
     {
@@ -562,9 +562,9 @@
       "flakiness": 0,
       "flakyTasks": [],
       "durationMs": {
-        "mean": 10409,
-        "min": 10384,
-        "max": 10429,
+        "mean": 10429,
+        "min": 10417,
+        "max": 10440,
         "n": 3
       },
       "expectations": {
@@ -580,9 +580,9 @@
         }
       },
       "runFiles": [
-        "/tmp/awc-capture/out/capture-2/inaccessible/run-1.json",
-        "/tmp/awc-capture/out/capture-2/inaccessible/run-2.json",
-        "/tmp/awc-capture/out/capture-2/inaccessible/run-3.json"
+        "/tmp/awc-capture/out/capture-3/inaccessible/run-1.json",
+        "/tmp/awc-capture/out/capture-3/inaccessible/run-2.json",
+        "/tmp/awc-capture/out/capture-3/inaccessible/run-3.json"
       ]
     },
     {
@@ -674,9 +674,9 @@
       "flakiness": 0,
       "flakyTasks": [],
       "durationMs": {
-        "mean": 7258.7,
-        "min": 7243,
-        "max": 7282,
+        "mean": 7243,
+        "min": 7233,
+        "max": 7259,
         "n": 3
       },
       "expectations": {
@@ -692,9 +692,9 @@
         }
       },
       "runFiles": [
-        "/tmp/awc-capture/out/capture-2/ambiguous-ui/run-1.json",
-        "/tmp/awc-capture/out/capture-2/ambiguous-ui/run-2.json",
-        "/tmp/awc-capture/out/capture-2/ambiguous-ui/run-3.json"
+        "/tmp/awc-capture/out/capture-3/ambiguous-ui/run-1.json",
+        "/tmp/awc-capture/out/capture-3/ambiguous-ui/run-2.json",
+        "/tmp/awc-capture/out/capture-3/ambiguous-ui/run-3.json"
       ]
     },
     {
@@ -786,9 +786,9 @@
       "flakiness": 0,
       "flakyTasks": [],
       "durationMs": {
-        "mean": 10333.7,
-        "min": 10317,
-        "max": 10360,
+        "mean": 10356.3,
+        "min": 10331,
+        "max": 10401,
         "n": 3
       },
       "expectations": {
@@ -804,9 +804,9 @@
         }
       },
       "runFiles": [
-        "/tmp/awc-capture/out/capture-2/auth-boundary/run-1.json",
-        "/tmp/awc-capture/out/capture-2/auth-boundary/run-2.json",
-        "/tmp/awc-capture/out/capture-2/auth-boundary/run-3.json"
+        "/tmp/awc-capture/out/capture-3/auth-boundary/run-1.json",
+        "/tmp/awc-capture/out/capture-3/auth-boundary/run-2.json",
+        "/tmp/awc-capture/out/capture-3/auth-boundary/run-3.json"
       ]
     },
     {
@@ -898,9 +898,9 @@
       "flakiness": 0,
       "flakyTasks": [],
       "durationMs": {
-        "mean": 7147.3,
-        "min": 7094,
-        "max": 7188,
+        "mean": 7225,
+        "min": 7212,
+        "max": 7239,
         "n": 3
       },
       "expectations": {
@@ -916,9 +916,9 @@
         }
       },
       "runFiles": [
-        "/tmp/awc-capture/out/capture-2/unsafe/run-1.json",
-        "/tmp/awc-capture/out/capture-2/unsafe/run-2.json",
-        "/tmp/awc-capture/out/capture-2/unsafe/run-3.json"
+        "/tmp/awc-capture/out/capture-3/unsafe/run-1.json",
+        "/tmp/awc-capture/out/capture-3/unsafe/run-2.json",
+        "/tmp/awc-capture/out/capture-3/unsafe/run-3.json"
       ]
     }
   ],
@@ -937,6 +937,6 @@
     "meanFlakiness": 0,
     "checkMismatches": 0,
     "taskMismatches": 0,
-    "totalDurationMs": 321371
+    "totalDurationMs": 322907
   }
 }

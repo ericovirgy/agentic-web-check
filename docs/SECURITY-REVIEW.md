@@ -395,7 +395,8 @@ reuse could have led the supervisor to kill unrelated processes; the robots.txt 
 wall failure with `na`. A last round found, and fixes: a broken linked page hidden by a later 401
 or by serving the error as a download, and a `--timeout` or `--pages` that was not a number
 disabling the default time limit; and, on linked pages that never finished loading, the worst
-status of the redirect chain being lost. The last review of that change reported nothing.
+status of the redirect chain being lost; and a 401 followed by a page that failed to load being
+counted as reachable.
 
 Open: Chromium runs without its sandbox and with the operator's environment; the process limits are
 resource limits, not a security boundary; see `docs/SECURITY-MODEL.md`.
