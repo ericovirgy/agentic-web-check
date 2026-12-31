@@ -190,7 +190,7 @@ Abbreviations: WCAG = WCAG 2.2 success criterion; LH = Lighthouse audit id; FM =
 | `page-load` | 10 | prerequisite (gate) | final HTTP status 2xx/3xx→2xx, load event within budget. When the start page does not load, every other check except `challenge-or-bot-wall` is `na`, so RELIABILITY is the only scored dimension and the overall is 0 |
 | `challenge-or-bot-wall` | 10 | WCAG 3.3.8; FM: access/CAPTCHA/loading errors are 51% of Online-Mind2Web failures | 403/429/503 with challenge markers (`cf-challenge`, `recaptcha`, `hcaptcha`, `turnstile`, "verify you are human"); UA-parity probe: plain `fetch` with our UA vs rendered browser |
 | `dom-stability` | 7 | FM: stale refs after mutations (Playwright MCP, agent-browser) | mutation count in the 2 s after `load`+network idle; layout shift score via `PerformanceObserver` |
-| `linked-pages-load` | 7 | HTTP semantics (RFC 9110) | scanned linked pages: 5xx fail; 403, 429, 404, 410 or unreachable warn; 401 passes; `na` when no linked page was scanned |
+| `linked-pages-load` | 7 | HTTP semantics (RFC 9110) | scanned linked pages: 5xx fail; 403, 429, 404, 410, unreachable or not loading warn; a 401 that loads passes; `na` when no linked page was scanned |
 | `network-settles` | 3 | FM: `networkidle` never reached on SSE/WebSocket sites | network idle reached within 10 s |
 | `console-errors` | 3 | runtime errors correlate with broken interactions (INFERENCE) | uncaught exceptions and failed resource loads of scripts |
 

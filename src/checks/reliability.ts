@@ -75,18 +75,19 @@ export const reliabilityChecks: CheckDefinition[] = [
       const evidence: EvidenceItem[] = linked.map((p) => {
         // Moving on to a 401 does not excuse a broken link.
         const status = worstError([p.status ?? 0, p.movedTo ?? 0]) ?? p.status ?? 0;
-        // 401 is the authentication boundary for any anonymous visitor, not a broken link.
+        // A 401 that loads is the authentication boundary, not a broken link; one that then fails
+        // to load is not.
         const level =
           status >= 500
             ? 'fail'
-            : status !== 401 && (p.error || status >= 400)
+            : p.error || (status >= 400 && status !== 401)
               ? 'warn'
               : undefined;
         if (level === 'fail') failed++;
         if (level === 'warn') warned++;
         return {
           url: p.url,
-          observed: status >= 400 ? `HTTP ${status}` : (p.error ?? `HTTP ${status}`),
+          observed: p.error && (status < 400 || status === 401) ? p.error : `HTTP ${status}`,
           expected: 'a reachable page',
           ...(level ? { note: level } : {}),
         };

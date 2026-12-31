@@ -51,6 +51,8 @@ const PAGES: Record<string, string> = {
   '/to-chain': '<a href="/chain">Products</a>',
   '/to-broken-file': '<a href="/broken-file">Products</a>',
   '/to-gone-file': '<a href="/gone-file">Products</a>',
+  '/to-members-then-spin': '<a href="/members-then-spin">Products</a>',
+  '/to-members-then-dead': '<a href="/members-then-dead">Products</a>',
   '/to-members-then-hanging': '<a href="/members-then-hanging">Products</a>',
   '/to-broken-then-hanging': '<a href="/broken-then-hanging">Products</a>',
   '/to-broken-then-members': '<a href="/broken-then-members">Products</a>',
@@ -216,6 +218,14 @@ beforeAll(async () => {
         return void res
           .writeHead(401, { 'content-type': 'text/html' })
           .end(html(`<script>location.replace('/hanging')</script>`));
+      if (req.url === '/members-then-spin' || req.url === '/members-then-dead') {
+        const next = req.url === '/members-then-spin' ? '/busy-now' : '/dead';
+        return void res
+          .writeHead(401, { 'content-type': 'text/html' })
+          .end(
+            html(`<script>onload = () => setTimeout(() => location.replace('${next}'))</script>`),
+          );
+      }
       if (req.url === '/hanging')
         return void res
           .writeHead(200, { 'content-type': 'text/html' })
@@ -460,12 +470,22 @@ describe('a page that moves on to an HTTP error', () => {
     ['/to-bad-then-members', 'warn'],
     ['/to-chain', 'fail'],
     ['/to-broken-then-hanging', 'fail'],
-    ['/to-members-then-hanging', 'warn'],
   ])(
     '%s: moving on to a 401 does not hide a broken link',
     async (path, link) => {
       const result = await run(path, 2);
       expect(status(result, 'linked-pages-load')).toBe(link);
+    },
+    60_000,
+  );
+
+  // The status of the check alone would also be `warn` for an unverified sample.
+  it.each(['/to-members-then-hanging', '/to-members-then-spin', '/to-members-then-dead'])(
+    '%s: a 401 that then fails to load is a link that cannot be used',
+    async (path) => {
+      const result = await run(path, 2);
+      const link = result.checks.find((c) => c.id === 'linked-pages-load');
+      expect(link?.metrics?.warnedLinks).toBe(1);
     },
     60_000,
   );

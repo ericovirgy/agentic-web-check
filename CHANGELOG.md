@@ -28,7 +28,7 @@ its changes are included here.
   (`challenge-or-bot-wall`, `hidden-instructions`, `exposed-secrets`, link, form, heading and
   control checks).
 - New check `linked-pages-load` (44 checks): 5xx fails; 403, 429, 404, 410 and unreachable links
-  warn; 401 is the authentication boundary and passes. An inaccessible link changes no other check.
+  warn; a 401 that loads is the authentication boundary and passes. An inaccessible link changes no other check.
 - A linked page that was served but not inspected (hang, crash, HTML download, script or meta
   refresh elsewhere), or a start page whose snapshot failed, is missing evidence: `pass` becomes
   `warn` in the checks that read the page list. A page that moves on to an HTTP error is inspected

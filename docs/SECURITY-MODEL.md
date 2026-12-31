@@ -180,8 +180,9 @@ Fetched content is attacker-controlled input to code that runs in the scanner pr
 - **Sampled page data.** The in-page script inspects up to fixed limits (50,000 elements with an
   id or class, 20,000 text blocks and comments, 2,000,000 characters of visible text, 5,000,000 of
   source, 2,000 links and so on). A check that reads a sample that was cut, or a snapshot or axe
-  run that failed, reports `warn` instead of `pass` or `na`. The same applies to a page that was
-  served but could not be inspected (hang, crash, HTML download) or that moved on to an HTTP error.
+  run that failed, reports `warn` instead of `pass` or `na`; so does the same check on a page that
+  moved on to an HTTP error. A linked page that was served but could not be inspected (hang, crash,
+  HTML download) turns a `pass` into `warn` in the checks that read the page list (`na` stays).
   An error answer whose content arrives but cannot be inspected (a body that never ends, a script
   that never yields) is in this group too.
   A link that was merely inaccessible does not do this, so a safety `pass` refers only to the pages

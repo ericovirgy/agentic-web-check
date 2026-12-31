@@ -345,9 +345,7 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
   if (error) error = refused() ?? error;
   // The worst answer of the chain: moving on to a 401 that never finishes must not replace a 500.
   const failedWith = worstError(documentStatuses);
-  // A 401 earlier in the chain says nothing about a later page that failed to finish.
-  if (error && failedWith && (failedWith !== 401 || documentStatuses.at(-1) === 401))
-    status = failedWith;
+  if (error && failedWith) status = failedWith;
   // A plain HTTP agent ignores "attachment" and reads the document.
   // With no type at all a client guesses, so it counts as a document too.
   if (error?.includes('Download is starting') && (!documentType || /html/i.test(documentType)))
