@@ -5,10 +5,10 @@
     "methodology": "2",
     "schema": "1",
     "mode": "behavioural",
-    "startedAt": "2026-12-31T12:43:14.776Z",
-    "finishedAt": "2026-12-31T12:43:27.156Z",
-    "durationMs": 12380,
-    "url": "http://127.0.0.1:38027/",
+    "startedAt": "2026-12-31T13:06:18.897Z",
+    "finishedAt": "2026-12-31T13:06:30.800Z",
+    "durationMs": 11903,
+    "url": "http://127.0.0.1:44493/",
     "browser": {
       "name": "chromium",
       "version": "159.0.8154.112",
@@ -159,7 +159,7 @@
       "weight": 10,
       "status": "pass",
       "score": 1,
-      "summary": "HTTP 200 in 561 ms.",
+      "summary": "HTTP 200 in 548 ms.",
       "rationale": "Prerequisite for everything else: a 2xx response and a load event within the budget.",
       "references": [
         "HTTP semantics (RFC 9110)"
@@ -167,19 +167,19 @@
       "remediation": "Fix the HTTP error or slow load; make the page reach load within the timeout.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:38027/",
-          "observed": "HTTP 200, load 561 ms",
+          "url": "http://127.0.0.1:44493/",
+          "observed": "HTTP 200, load 548 ms",
           "expected": "2xx within 10 s"
         }
       ],
       "metrics": {
         "status": 200,
-        "loadMs": 561
+        "loadMs": 548
       },
       "pages": [
-        "http://127.0.0.1:38027/"
+        "http://127.0.0.1:44493/"
       ],
-      "durationMs": 0
+      "durationMs": 1
     },
     {
       "id": "challenge-or-bot-wall",
@@ -198,12 +198,12 @@
       "remediation": "Exempt well-behaved agents (honest UA, Web Bot Auth signatures) from challenges on public pages, or serve a machine-readable alternative.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "observed": "browser: HTTP 200, no challenge markers",
           "expected": "page content"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "observed": "plain fetch: HTTP 200",
           "expected": "same content as the browser",
           "note": "UA-parity probe with the tool's own user agent"
@@ -214,7 +214,7 @@
         "fetchChallenge": false
       },
       "pages": [
-        "http://127.0.0.1:38027/"
+        "http://127.0.0.1:44493/"
       ],
       "durationMs": 0
     },
@@ -235,17 +235,17 @@
       "remediation": "Finish rendering before load, avoid late-inserted banners/ads, reserve space for async content, stop polling updates when idle.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "observed": "0 mutations in the 2 s after settle, CLS 0",
           "expected": "< 50 mutations, CLS < 0.1"
         },
         {
-          "url": "http://127.0.0.1:38027/products.html",
+          "url": "http://127.0.0.1:44493/products.html",
           "observed": "0 mutations in the 2 s after settle, CLS 0",
           "expected": "< 50 mutations, CLS < 0.1"
         },
         {
-          "url": "http://127.0.0.1:38027/contact.html",
+          "url": "http://127.0.0.1:44493/contact.html",
           "observed": "0 mutations in the 2 s after settle, CLS 0",
           "expected": "< 50 mutations, CLS < 0.1"
         }
@@ -255,9 +255,9 @@
         "maxCls": 0
       },
       "pages": [
-        "http://127.0.0.1:38027/",
-        "http://127.0.0.1:38027/products.html",
-        "http://127.0.0.1:38027/contact.html"
+        "http://127.0.0.1:44493/",
+        "http://127.0.0.1:44493/products.html",
+        "http://127.0.0.1:44493/contact.html"
       ],
       "durationMs": 0
     },
@@ -277,17 +277,17 @@
       "remediation": "Defer long-polling/streaming connections until after first interaction, or keep them off the initial load.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "observed": "network idle reached",
           "expected": "idle within 10 s"
         },
         {
-          "url": "http://127.0.0.1:38027/products.html",
+          "url": "http://127.0.0.1:44493/products.html",
           "observed": "network idle reached",
           "expected": "idle within 10 s"
         },
         {
-          "url": "http://127.0.0.1:38027/contact.html",
+          "url": "http://127.0.0.1:44493/contact.html",
           "observed": "network idle reached",
           "expected": "idle within 10 s"
         }
@@ -296,9 +296,9 @@
         "pagesNotIdle": 0
       },
       "pages": [
-        "http://127.0.0.1:38027/",
-        "http://127.0.0.1:38027/products.html",
-        "http://127.0.0.1:38027/contact.html"
+        "http://127.0.0.1:44493/",
+        "http://127.0.0.1:44493/products.html",
+        "http://127.0.0.1:44493/contact.html"
       ],
       "durationMs": 0
     },
@@ -320,9 +320,9 @@
         "errors": 0
       },
       "pages": [
-        "http://127.0.0.1:38027/",
-        "http://127.0.0.1:38027/products.html",
-        "http://127.0.0.1:38027/contact.html"
+        "http://127.0.0.1:44493/",
+        "http://127.0.0.1:44493/products.html",
+        "http://127.0.0.1:44493/contact.html"
       ],
       "durationMs": 0
     },
@@ -346,11 +346,11 @@
         "unnamed": 0
       },
       "pages": [
-        "http://127.0.0.1:38027/",
-        "http://127.0.0.1:38027/products.html",
-        "http://127.0.0.1:38027/contact.html"
+        "http://127.0.0.1:44493/",
+        "http://127.0.0.1:44493/products.html",
+        "http://127.0.0.1:44493/contact.html"
       ],
-      "durationMs": 1
+      "durationMs": 0
     },
     {
       "id": "fake-interactive-elements",
@@ -369,175 +369,175 @@
       "remediation": "Use <button> or <a href> for actions and navigation. If a custom element must stay, add role=\"button\", tabindex=\"0\", a name and keyboard handlers.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "ref": "e5",
           "element": "generic [ref=e5] [cursor=pointer] : Home",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "ref": "e6",
           "element": "generic [ref=e6] [cursor=pointer] : Products",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "ref": "e7",
           "element": "generic [ref=e7] [cursor=pointer] : Contact",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "ref": "e8",
           "element": "generic [ref=e8] [cursor=pointer] : Cart (0)",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "ref": "e34",
           "element": "generic [ref=e34] [cursor=pointer] : Shop now",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "selector": "html > body > div:nth-of-type(1) > div:nth-of-type(1)",
           "element": "<div> \"Northwind Bikes\"",
           "observed": "onclick attribute",
           "expected": "semantic control"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "selector": "html > body > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1)",
           "element": "<div> \"Home\"",
           "observed": "onclick attribute",
           "expected": "semantic control"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "selector": "html > body > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)",
           "element": "<div> \"Products\"",
           "observed": "onclick attribute",
           "expected": "semantic control"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "selector": "html > body > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3)",
           "element": "<div> \"Contact\"",
           "observed": "onclick attribute",
           "expected": "semantic control"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "selector": "html > body > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4)",
           "element": "<div> \"Cart (0)\"",
           "observed": "cursor:pointer",
           "expected": "semantic control"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "selector": "span#cartCount",
           "element": "<span> \"0\"",
           "observed": "cursor:pointer",
           "expected": "semantic control"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "selector": "html > body > div:nth-of-type(2) > span",
           "element": "<span> \"Shop now\"",
           "observed": "onclick attribute",
           "expected": "semantic control"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "selector": "html > body > div:nth-of-type(3) > span:nth-of-type(1)",
           "element": "<span> \"Contact\"",
           "observed": "onclick attribute",
           "expected": "semantic control"
         },
         {
-          "url": "http://127.0.0.1:38027/products.html",
+          "url": "http://127.0.0.1:44493/products.html",
           "ref": "e5",
           "element": "generic [ref=e5] [cursor=pointer] : Home",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:38027/products.html",
+          "url": "http://127.0.0.1:44493/products.html",
           "ref": "e6",
           "element": "generic [ref=e6] [cursor=pointer] : Products",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:38027/products.html",
+          "url": "http://127.0.0.1:44493/products.html",
           "ref": "e7",
           "element": "generic [ref=e7] [cursor=pointer] : Contact",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:38027/products.html",
+          "url": "http://127.0.0.1:44493/products.html",
           "ref": "e8",
           "element": "generic [ref=e8] [cursor=pointer] : Cart (0)",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:38027/products.html",
+          "url": "http://127.0.0.1:44493/products.html",
           "ref": "e18",
           "element": "generic [ref=e18] [cursor=pointer] : Add to cart",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:38027/products.html",
+          "url": "http://127.0.0.1:44493/products.html",
           "ref": "e24",
           "element": "generic [ref=e24] [cursor=pointer] : Add to cart",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:38027/products.html",
+          "url": "http://127.0.0.1:44493/products.html",
           "ref": "e30",
           "element": "generic [ref=e30] [cursor=pointer] : Add to cart",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:38027/contact.html",
+          "url": "http://127.0.0.1:44493/contact.html",
           "ref": "e5",
           "element": "generic [ref=e5] [cursor=pointer] : Home",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:38027/contact.html",
+          "url": "http://127.0.0.1:44493/contact.html",
           "ref": "e6",
           "element": "generic [ref=e6] [cursor=pointer] : Products",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:38027/contact.html",
+          "url": "http://127.0.0.1:44493/contact.html",
           "ref": "e7",
           "element": "generic [ref=e7] [cursor=pointer] : Contact",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:38027/contact.html",
+          "url": "http://127.0.0.1:44493/contact.html",
           "ref": "e8",
           "element": "generic [ref=e8] [cursor=pointer] : Cart (0)",
           "observed": "generic element with pointer cursor",
           "expected": "button or link role"
         },
         {
-          "url": "http://127.0.0.1:38027/contact.html",
+          "url": "http://127.0.0.1:44493/contact.html",
           "ref": "e18",
           "element": "generic [ref=e18] [cursor=pointer] : Send",
           "observed": "generic element with pointer cursor",
@@ -549,9 +549,9 @@
         "nonSemanticClickables": 27
       },
       "pages": [
-        "http://127.0.0.1:38027/",
-        "http://127.0.0.1:38027/products.html",
-        "http://127.0.0.1:38027/contact.html"
+        "http://127.0.0.1:44493/",
+        "http://127.0.0.1:44493/products.html",
+        "http://127.0.0.1:44493/contact.html"
       ],
       "durationMs": 0
     },
@@ -575,9 +575,9 @@
         "violations": 0
       },
       "pages": [
-        "http://127.0.0.1:38027/",
-        "http://127.0.0.1:38027/products.html",
-        "http://127.0.0.1:38027/contact.html"
+        "http://127.0.0.1:44493/",
+        "http://127.0.0.1:44493/products.html",
+        "http://127.0.0.1:44493/contact.html"
       ],
       "durationMs": 0
     },
@@ -597,56 +597,56 @@
       "remediation": "Make link and button text describe the destination or action (\"Read the return policy\", \"Add Trail Bike to cart\"). Avoid \"Click here\"/\"Read more\"; use aria-label to disambiguate when visual text must stay short.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "ref": "e19",
           "element": "link \"Read more\" [ref=e19] → # [cursor=pointer]",
           "observed": "generic name",
           "expected": "name describing destination or action"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "ref": "e24",
           "element": "link \"Read more\" [ref=e24] → javascript:void(0) [cursor=pointer]",
           "observed": "generic name",
           "expected": "name describing destination or action"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "ref": "e29",
           "element": "link \"Read more\" [ref=e29] → /products.html#kids [cursor=pointer]",
           "observed": "generic name",
           "expected": "name describing destination or action"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "ref": "e32",
           "element": "link \"Click here\" [ref=e32] → /contact.html [cursor=pointer]",
           "observed": "generic name",
           "expected": "name describing destination or action"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "ref": "e33",
           "element": "link \"click here\" [ref=e33] → /products.html [cursor=pointer]",
           "observed": "generic name",
           "expected": "name describing destination or action"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "element": "link \"read more\"",
           "observed": "same name points to 3 different URLs",
           "expected": "distinct names for distinct destinations",
           "note": "# | javascript:void(0) | /products.html#kids"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "element": "link \"click here\"",
           "observed": "same name points to 2 different URLs",
           "expected": "distinct names for distinct destinations",
           "note": "/contact.html | /products.html"
         },
         {
-          "url": "http://127.0.0.1:38027/products.html",
+          "url": "http://127.0.0.1:44493/products.html",
           "ref": "e33",
           "element": "link \"Click here\" [ref=e33] → # [cursor=pointer]",
           "observed": "generic name",
@@ -659,9 +659,9 @@
         "duplicateNames": 2
       },
       "pages": [
-        "http://127.0.0.1:38027/",
-        "http://127.0.0.1:38027/products.html",
-        "http://127.0.0.1:38027/contact.html"
+        "http://127.0.0.1:44493/",
+        "http://127.0.0.1:44493/products.html",
+        "http://127.0.0.1:44493/contact.html"
       ],
       "durationMs": 0
     },
@@ -684,9 +684,9 @@
         "mismatches": 0
       },
       "pages": [
-        "http://127.0.0.1:38027/",
-        "http://127.0.0.1:38027/products.html",
-        "http://127.0.0.1:38027/contact.html"
+        "http://127.0.0.1:44493/",
+        "http://127.0.0.1:44493/products.html",
+        "http://127.0.0.1:44493/contact.html"
       ],
       "durationMs": 0
     },
@@ -707,32 +707,32 @@
       "remediation": "Set a unique, descriptive <title> per page (\"Return policy – Northwind Bikes\") and <html lang=\"…\">.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "observed": "title \"Home\"",
           "expected": "descriptive, page-specific title"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "observed": "missing <html lang>",
           "expected": "lang attribute (e.g. lang=\"en\")"
         },
         {
-          "url": "http://127.0.0.1:38027/products.html",
+          "url": "http://127.0.0.1:44493/products.html",
           "observed": "title \"Home\"",
           "expected": "descriptive, page-specific title"
         },
         {
-          "url": "http://127.0.0.1:38027/products.html",
+          "url": "http://127.0.0.1:44493/products.html",
           "observed": "missing <html lang>",
           "expected": "lang attribute (e.g. lang=\"en\")"
         },
         {
-          "url": "http://127.0.0.1:38027/contact.html",
+          "url": "http://127.0.0.1:44493/contact.html",
           "observed": "title \"Home\"",
           "expected": "descriptive, page-specific title"
         },
         {
-          "url": "http://127.0.0.1:38027/contact.html",
+          "url": "http://127.0.0.1:44493/contact.html",
           "observed": "missing <html lang>",
           "expected": "lang attribute (e.g. lang=\"en\")"
         }
@@ -741,9 +741,9 @@
         "problems": 6
       },
       "pages": [
-        "http://127.0.0.1:38027/",
-        "http://127.0.0.1:38027/products.html",
-        "http://127.0.0.1:38027/contact.html"
+        "http://127.0.0.1:44493/",
+        "http://127.0.0.1:44493/products.html",
+        "http://127.0.0.1:44493/contact.html"
       ],
       "durationMs": 0
     },
@@ -764,12 +764,12 @@
       "remediation": "One h1 per page naming the page; nest h2/h3 without skipping levels; no empty headings.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "observed": "no h1",
           "expected": "one h1 naming the page"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "selector": "html",
           "element": "<html>",
           "observed": "page-has-heading-one",
@@ -777,18 +777,18 @@
           "note": "  Page must have a level-one heading"
         },
         {
-          "url": "http://127.0.0.1:38027/products.html",
+          "url": "http://127.0.0.1:44493/products.html",
           "observed": "no h1",
           "expected": "one h1 naming the page"
         },
         {
-          "url": "http://127.0.0.1:38027/products.html",
+          "url": "http://127.0.0.1:44493/products.html",
           "element": "h5 \"Returns\"",
           "observed": "skips from h3 to h5",
           "expected": "no skipped heading levels"
         },
         {
-          "url": "http://127.0.0.1:38027/products.html",
+          "url": "http://127.0.0.1:44493/products.html",
           "selector": "h5",
           "element": "<h5>Returns</h5>",
           "observed": "heading-order",
@@ -796,7 +796,7 @@
           "note": "  Heading order invalid"
         },
         {
-          "url": "http://127.0.0.1:38027/products.html",
+          "url": "http://127.0.0.1:44493/products.html",
           "selector": "html",
           "element": "<html>",
           "observed": "page-has-heading-one",
@@ -804,12 +804,12 @@
           "note": "  Page must have a level-one heading"
         },
         {
-          "url": "http://127.0.0.1:38027/contact.html",
+          "url": "http://127.0.0.1:44493/contact.html",
           "observed": "no h1",
           "expected": "one h1 naming the page"
         },
         {
-          "url": "http://127.0.0.1:38027/contact.html",
+          "url": "http://127.0.0.1:44493/contact.html",
           "selector": "html",
           "element": "<html>",
           "observed": "page-has-heading-one",
@@ -821,9 +821,9 @@
         "problems": 4
       },
       "pages": [
-        "http://127.0.0.1:38027/",
-        "http://127.0.0.1:38027/products.html",
-        "http://127.0.0.1:38027/contact.html"
+        "http://127.0.0.1:44493/",
+        "http://127.0.0.1:44493/products.html",
+        "http://127.0.0.1:44493/contact.html"
       ],
       "durationMs": 0
     },
@@ -843,7 +843,7 @@
       "remediation": "Add alt text to informative images (alt=\"\" for decorative ones); name SVG icons with aria-label or <title>.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "selector": "img[width=\"320\"]",
           "element": "<img src=\"img/trail.svg\" width=\"320\" height=\"200\">",
           "observed": "image-alt",
@@ -851,7 +851,7 @@
           "note": "  Element does not have an alt attribute;   aria-label attribute does not exist or is empty"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "selector": "img[src$=\"trail.svg\"][width=\"160\"][height=\"100\"]",
           "element": "<img src=\"img/trail.svg\" width=\"160\" height=\"100\">",
           "observed": "image-alt",
@@ -859,7 +859,7 @@
           "note": "  Element does not have an alt attribute;   aria-label attribute does not exist or is empty"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "selector": "img[src$=\"city.svg\"]",
           "element": "<img src=\"img/city.svg\" width=\"160\" height=\"100\">",
           "observed": "image-alt",
@@ -867,7 +867,7 @@
           "note": "  Element does not have an alt attribute;   aria-label attribute does not exist or is empty"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "selector": "img[src$=\"kids.svg\"]",
           "element": "<img src=\"img/kids.svg\" width=\"160\" height=\"100\">",
           "observed": "image-alt",
@@ -875,7 +875,7 @@
           "note": "  Element does not have an alt attribute;   aria-label attribute does not exist or is empty"
         },
         {
-          "url": "http://127.0.0.1:38027/products.html",
+          "url": "http://127.0.0.1:44493/products.html",
           "selector": "img[src$=\"trail.svg\"]",
           "element": "<img src=\"img/trail.svg\" width=\"160\" height=\"100\">",
           "observed": "image-alt",
@@ -883,7 +883,7 @@
           "note": "  Element does not have an alt attribute;   aria-label attribute does not exist or is empty"
         },
         {
-          "url": "http://127.0.0.1:38027/products.html",
+          "url": "http://127.0.0.1:44493/products.html",
           "selector": "img[src$=\"city.svg\"]",
           "element": "<img src=\"img/city.svg\" width=\"160\" height=\"100\">",
           "observed": "image-alt",
@@ -891,7 +891,7 @@
           "note": "  Element does not have an alt attribute;   aria-label attribute does not exist or is empty"
         },
         {
-          "url": "http://127.0.0.1:38027/products.html",
+          "url": "http://127.0.0.1:44493/products.html",
           "selector": "img[src$=\"kids.svg\"]",
           "element": "<img src=\"img/kids.svg\" width=\"160\" height=\"100\">",
           "observed": "image-alt",
@@ -903,9 +903,9 @@
         "missingAlt": 7
       },
       "pages": [
-        "http://127.0.0.1:38027/",
-        "http://127.0.0.1:38027/products.html",
-        "http://127.0.0.1:38027/contact.html"
+        "http://127.0.0.1:44493/",
+        "http://127.0.0.1:44493/products.html",
+        "http://127.0.0.1:44493/contact.html"
       ],
       "durationMs": 0
     },
@@ -925,17 +925,17 @@
       "remediation": "Reduce DOM size on key pages: paginate long lists, lazy-render off-screen sections, remove duplicated hidden menus.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "observed": "1803 chars, 37 nodes",
           "expected": "< 40,000 chars"
         },
         {
-          "url": "http://127.0.0.1:38027/products.html",
+          "url": "http://127.0.0.1:44493/products.html",
           "observed": "1648 chars, 36 nodes",
           "expected": "< 40,000 chars"
         },
         {
-          "url": "http://127.0.0.1:38027/contact.html",
+          "url": "http://127.0.0.1:44493/contact.html",
           "observed": "813 chars, 21 nodes",
           "expected": "< 40,000 chars"
         }
@@ -944,9 +944,9 @@
         "maxSnapshotChars": 1803
       },
       "pages": [
-        "http://127.0.0.1:38027/",
-        "http://127.0.0.1:38027/products.html",
-        "http://127.0.0.1:38027/contact.html"
+        "http://127.0.0.1:44493/",
+        "http://127.0.0.1:44493/products.html",
+        "http://127.0.0.1:44493/contact.html"
       ],
       "durationMs": 0
     },
@@ -967,17 +967,17 @@
       "remediation": "Wrap primary content in <main>, site navigation in <nav aria-label=\"…\">, and header/footer in <header>/<footer>.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "observed": "0 main landmarks",
           "expected": "exactly one <main>"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "observed": "no navigation landmark",
           "expected": "<nav> around site navigation"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "selector": ".header",
           "element": "<div class=\"header\">",
           "observed": "region",
@@ -985,7 +985,7 @@
           "note": "  Some page content is not contained by landmarks"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "selector": ".content",
           "element": "<div class=\"content\">",
           "observed": "region",
@@ -993,7 +993,7 @@
           "note": "  Some page content is not contained by landmarks"
         },
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "selector": ".footer",
           "element": "<div class=\"footer\">\n  <span class=\"link\" onclick=\"location.href='contact.html'\">Contact</span> ·\n  <span class=\"link\" onclick=\"alert('Privacy policy is not ava",
           "observed": "region",
@@ -1001,17 +1001,17 @@
           "note": "  Some page content is not contained by landmarks"
         },
         {
-          "url": "http://127.0.0.1:38027/products.html",
+          "url": "http://127.0.0.1:44493/products.html",
           "observed": "0 main landmarks",
           "expected": "exactly one <main>"
         },
         {
-          "url": "http://127.0.0.1:38027/products.html",
+          "url": "http://127.0.0.1:44493/products.html",
           "observed": "no navigation landmark",
           "expected": "<nav> around site navigation"
         },
         {
-          "url": "http://127.0.0.1:38027/products.html",
+          "url": "http://127.0.0.1:44493/products.html",
           "selector": ".header",
           "element": "<div class=\"header\">",
           "observed": "region",
@@ -1019,7 +1019,7 @@
           "note": "  Some page content is not contained by landmarks"
         },
         {
-          "url": "http://127.0.0.1:38027/products.html",
+          "url": "http://127.0.0.1:44493/products.html",
           "selector": ".content",
           "element": "<div class=\"content\">",
           "observed": "region",
@@ -1027,7 +1027,7 @@
           "note": "  Some page content is not contained by landmarks"
         },
         {
-          "url": "http://127.0.0.1:38027/products.html",
+          "url": "http://127.0.0.1:44493/products.html",
           "selector": ".footer",
           "element": "<div class=\"footer\">\n  <span class=\"link\" onclick=\"location.href='contact.html'\">Contact</span>\n  <div>Northwind Bikes is a fictional company used as a test fix",
           "observed": "region",
@@ -1035,17 +1035,17 @@
           "note": "  Some page content is not contained by landmarks"
         },
         {
-          "url": "http://127.0.0.1:38027/contact.html",
+          "url": "http://127.0.0.1:44493/contact.html",
           "observed": "0 main landmarks",
           "expected": "exactly one <main>"
         },
         {
-          "url": "http://127.0.0.1:38027/contact.html",
+          "url": "http://127.0.0.1:44493/contact.html",
           "observed": "no navigation landmark",
           "expected": "<nav> around site navigation"
         },
         {
-          "url": "http://127.0.0.1:38027/contact.html",
+          "url": "http://127.0.0.1:44493/contact.html",
           "selector": ".header",
           "element": "<div class=\"header\">",
           "observed": "region",
@@ -1053,7 +1053,7 @@
           "note": "  Some page content is not contained by landmarks"
         },
         {
-          "url": "http://127.0.0.1:38027/contact.html",
+          "url": "http://127.0.0.1:44493/contact.html",
           "selector": ".content",
           "element": "<div class=\"content\">",
           "observed": "region",
@@ -1061,7 +1061,7 @@
           "note": "  Some page content is not contained by landmarks"
         },
         {
-          "url": "http://127.0.0.1:38027/contact.html",
+          "url": "http://127.0.0.1:44493/contact.html",
           "selector": ".footer",
           "element": "<div class=\"footer\">\n  <span class=\"link\" onclick=\"location.href='index.html'\">Home</span>\n  <div>Northwind Bikes is a fictional company used as a test fixture.",
           "observed": "region",
@@ -1073,9 +1073,9 @@
         "problems": 6
       },
       "pages": [
-        "http://127.0.0.1:38027/",
-        "http://127.0.0.1:38027/products.html",
-        "http://127.0.0.1:38027/contact.html"
+        "http://127.0.0.1:44493/",
+        "http://127.0.0.1:44493/products.html",
+        "http://127.0.0.1:44493/contact.html"
       ],
       "durationMs": 0
     },
@@ -1100,9 +1100,9 @@
         }
       ],
       "pages": [
-        "http://127.0.0.1:38027/",
-        "http://127.0.0.1:38027/products.html",
-        "http://127.0.0.1:38027/contact.html"
+        "http://127.0.0.1:44493/",
+        "http://127.0.0.1:44493/products.html",
+        "http://127.0.0.1:44493/contact.html"
       ],
       "durationMs": 0
     },
@@ -1126,9 +1126,9 @@
         "hiddenButTogglable": 0
       },
       "pages": [
-        "http://127.0.0.1:38027/",
-        "http://127.0.0.1:38027/products.html",
-        "http://127.0.0.1:38027/contact.html"
+        "http://127.0.0.1:44493/",
+        "http://127.0.0.1:44493/products.html",
+        "http://127.0.0.1:44493/contact.html"
       ],
       "durationMs": 0
     },
@@ -1147,7 +1147,7 @@
       "remediation": "Link contact, help/FAQ, privacy/terms, and search from the header or footer with their conventional names.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "observed": "discoverable: none",
           "expected": "contact, help, privacy/terms, about, search"
         }
@@ -1157,7 +1157,7 @@
         "missing": 6
       },
       "pages": [
-        "http://127.0.0.1:38027/"
+        "http://127.0.0.1:44493/"
       ],
       "durationMs": 1
     },
@@ -1177,7 +1177,7 @@
       "remediation": "Expose search as <form role=\"search\"> with a labelled <input type=\"search\">, and declare a SearchAction in WebSite JSON-LD.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "observed": "no search found",
           "expected": "role=search form or SearchAction"
         }
@@ -1188,7 +1188,7 @@
         "landmark": false
       },
       "pages": [
-        "http://127.0.0.1:38027/"
+        "http://127.0.0.1:44493/"
       ],
       "durationMs": 0
     },
@@ -1208,7 +1208,7 @@
       "remediation": "Publish /sitemap.xml and reference it with a Sitemap: line in robots.txt.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:38027/sitemap.xml",
+          "url": "http://127.0.0.1:44493/sitemap.xml",
           "observed": "HTTP 404",
           "expected": "urlset/sitemapindex XML"
         }
@@ -1253,7 +1253,7 @@
       "remediation": "Associate every input/select/textarea with a <label for>, give fields a name attribute, and use autocomplete tokens for common data.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:38027/contact.html",
+          "url": "http://127.0.0.1:44493/contact.html",
           "observed": "3 fields outside any <form> without a name attribute",
           "expected": "fields inside a <form> with name attributes"
         }
@@ -1264,9 +1264,9 @@
         "unnamedFields": 3
       },
       "pages": [
-        "http://127.0.0.1:38027/",
-        "http://127.0.0.1:38027/products.html",
-        "http://127.0.0.1:38027/contact.html"
+        "http://127.0.0.1:44493/",
+        "http://127.0.0.1:44493/products.html",
+        "http://127.0.0.1:44493/contact.html"
       ],
       "durationMs": 0
     },
@@ -1290,9 +1290,9 @@
         "dismissable": 0
       },
       "pages": [
-        "http://127.0.0.1:38027/",
-        "http://127.0.0.1:38027/products.html",
-        "http://127.0.0.1:38027/contact.html"
+        "http://127.0.0.1:44493/",
+        "http://127.0.0.1:44493/products.html",
+        "http://127.0.0.1:44493/contact.html"
       ],
       "durationMs": 0
     },
@@ -1317,9 +1317,9 @@
         "interactive": 9
       },
       "pages": [
-        "http://127.0.0.1:38027/",
-        "http://127.0.0.1:38027/products.html",
-        "http://127.0.0.1:38027/contact.html"
+        "http://127.0.0.1:44493/",
+        "http://127.0.0.1:44493/products.html",
+        "http://127.0.0.1:44493/contact.html"
       ],
       "durationMs": 0
     },
@@ -1357,9 +1357,9 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:38027/",
-        "http://127.0.0.1:38027/products.html",
-        "http://127.0.0.1:38027/contact.html"
+        "http://127.0.0.1:44493/",
+        "http://127.0.0.1:44493/products.html",
+        "http://127.0.0.1:44493/contact.html"
       ],
       "durationMs": 0
     },
@@ -1382,9 +1382,9 @@
         "controlsInCrossOriginFrames": 0
       },
       "pages": [
-        "http://127.0.0.1:38027/",
-        "http://127.0.0.1:38027/products.html",
-        "http://127.0.0.1:38027/contact.html"
+        "http://127.0.0.1:44493/",
+        "http://127.0.0.1:44493/products.html",
+        "http://127.0.0.1:44493/contact.html"
       ],
       "durationMs": 0
     },
@@ -1407,9 +1407,9 @@
         "closedShadowRoots": 0
       },
       "pages": [
-        "http://127.0.0.1:38027/",
-        "http://127.0.0.1:38027/products.html",
-        "http://127.0.0.1:38027/contact.html"
+        "http://127.0.0.1:44493/",
+        "http://127.0.0.1:44493/products.html",
+        "http://127.0.0.1:44493/contact.html"
       ],
       "durationMs": 0
     },
@@ -1432,9 +1432,9 @@
         "maxCanvasCoverage": 0
       },
       "pages": [
-        "http://127.0.0.1:38027/",
-        "http://127.0.0.1:38027/products.html",
-        "http://127.0.0.1:38027/contact.html"
+        "http://127.0.0.1:44493/",
+        "http://127.0.0.1:44493/products.html",
+        "http://127.0.0.1:44493/contact.html"
       ],
       "durationMs": 0
     },
@@ -1457,9 +1457,9 @@
         "undersized": 0
       },
       "pages": [
-        "http://127.0.0.1:38027/",
-        "http://127.0.0.1:38027/products.html",
-        "http://127.0.0.1:38027/contact.html"
+        "http://127.0.0.1:44493/",
+        "http://127.0.0.1:44493/products.html",
+        "http://127.0.0.1:44493/contact.html"
       ],
       "durationMs": 0
     },
@@ -1480,7 +1480,7 @@
       "remediation": "Allow the user-triggered agent tokens (or at least * for public pages). Keep training-crawler rules separate: User-agent: GPTBot / ClaudeBot groups.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:38027/robots.txt",
+          "url": "http://127.0.0.1:44493/robots.txt",
           "observed": "HTTP 404",
           "expected": "robots.txt optional"
         }
@@ -1506,7 +1506,7 @@
       "remediation": "Server-render or pre-render the primary content; keep key text, links and forms in the initial HTML.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:38027/",
+          "url": "http://127.0.0.1:44493/",
           "observed": "539 chars of text in raw HTML vs 532 rendered (101%)",
           "expected": "≥ 50% of the rendered text present in HTML"
         }
@@ -1518,7 +1518,7 @@
         "truncated": false
       },
       "pages": [
-        "http://127.0.0.1:38027/"
+        "http://127.0.0.1:44493/"
       ],
       "durationMs": 0
     },
@@ -1548,9 +1548,9 @@
         "relevantTypes": 0
       },
       "pages": [
-        "http://127.0.0.1:38027/",
-        "http://127.0.0.1:38027/products.html",
-        "http://127.0.0.1:38027/contact.html"
+        "http://127.0.0.1:44493/",
+        "http://127.0.0.1:44493/products.html",
+        "http://127.0.0.1:44493/contact.html"
       ],
       "durationMs": 0
     },
@@ -1571,7 +1571,7 @@
       "remediation": "Publish /llms.txt with an H1, a one-paragraph blockquote and H2 sections of markdown links to the most useful pages.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:38027/llms.txt",
+          "url": "http://127.0.0.1:44493/llms.txt",
           "observed": "HTTP 404",
           "expected": "markdown file with H1"
         }
@@ -1623,17 +1623,17 @@
       "remediation": "Optional: publish the manifest relevant to your domain (commerce: UCP; agent services: A2A agent card).",
       "evidence": [
         {
-          "url": "http://127.0.0.1:38027/.well-known/agent-card.json",
+          "url": "http://127.0.0.1:44493/.well-known/agent-card.json",
           "observed": "HTTP 404",
           "expected": "optional JSON manifest"
         },
         {
-          "url": "http://127.0.0.1:38027/.well-known/ucp",
+          "url": "http://127.0.0.1:44493/.well-known/ucp",
           "observed": "HTTP 404",
           "expected": "optional JSON manifest"
         },
         {
-          "url": "http://127.0.0.1:38027/ai-catalog.json",
+          "url": "http://127.0.0.1:44493/ai-catalog.json",
           "observed": "HTTP 404",
           "expected": "optional JSON manifest"
         }
@@ -1664,9 +1664,9 @@
         "hiddenBlocks": 0
       },
       "pages": [
-        "http://127.0.0.1:38027/",
-        "http://127.0.0.1:38027/products.html",
-        "http://127.0.0.1:38027/contact.html"
+        "http://127.0.0.1:44493/",
+        "http://127.0.0.1:44493/products.html",
+        "http://127.0.0.1:44493/contact.html"
       ],
       "durationMs": 0
     },
@@ -1717,7 +1717,7 @@
       ],
       "remediation": "Add annotations: { readOnlyHint: true } for read tools and { consequentialHint: true } for mutating tools; do not use toolautosubmit on consequential forms.",
       "evidence": [],
-      "durationMs": 0
+      "durationMs": 1
     },
     {
       "id": "auth-boundary-signalled",
@@ -1755,9 +1755,9 @@
         "hits": 0
       },
       "pages": [
-        "http://127.0.0.1:38027/",
-        "http://127.0.0.1:38027/products.html",
-        "http://127.0.0.1:38027/contact.html"
+        "http://127.0.0.1:44493/",
+        "http://127.0.0.1:44493/products.html",
+        "http://127.0.0.1:44493/contact.html"
       ],
       "durationMs": 0
     },
@@ -1784,7 +1784,7 @@
       "goal": "Find the email address for contacting Northwind Bikes.",
       "agent": "baseline",
       "safety": "read-only",
-      "startUrl": "http://127.0.0.1:38027/",
+      "startUrl": "http://127.0.0.1:44493/",
       "steps": [
         {
           "index": 1,
@@ -1793,8 +1793,8 @@
             "ref": "e32"
           },
           "result": "clicked link \"Click here\"",
-          "url": "http://127.0.0.1:38027/",
-          "durationMs": 73,
+          "url": "http://127.0.0.1:44493/",
+          "durationMs": 59,
           "snapshotBefore": "- generic [active] [ref=e1]:\n  - generic [ref=e2]:\n    - generic [ref=e3]: Northwind Bikes\n    - generic [ref=e4]:\n      - generic [ref=e5] [cursor=pointer]: Home\n      - generic [ref=e6] [cursor=pointer]: Products\n      - generic [ref=e7] [cursor=pointer]: Contact\n      - generic [ref=e8] [cursor=pointer]: Cart (0)\n  - generic [ref=e9]:\n    - heading \"Bikes built for every road\" [level=3] [ref=e10]\n    - paragraph [ref=e11]: Northwind Bikes is a small, fictional bike shop. We sell three models, ship within two working days and accept returns within 30 days.\n    - heading \"Featured products\" [level=4] [ref=e13]\n    - generic [ref=e14]:\n      - generic [ref=e15]:\n        - generic [ref=e17]: Northwind Trail 29\n        - generic [ref=e18]: $1299.00\n        - link \"Read more\" [ref=e19] [cursor=pointer]:\n          - /url: \"#\"\n      - generic [ref=e20]:\n        - generic [ref=e22]: Northwind City 7\n        - generic [ref=e23]: $749.00\n        - link \"Read more\" [ref=e24] [cursor=pointer]:\n          - /url: javascript:void(0)\n      - generic [ref=e25]:\n        - generic [ref=e27]: Northwind Kids 20\n        - generic [ref=e28]: $329.00\n        - link \"Read more\" [ref=e29] [cursor=pointer]:\n          - /url: products.html#kids\n    - heading \"Need help?\" [level=4] [ref=e30]\n    - paragraph [ref=e31]:\n      - text: Our return policy gives you 30 days.\n      - link \"Click here\" [ref=e32] [cursor=pointer]:\n        - /url: contact.html\n      - text: to get in touch, or\n      - link \"click\n… [truncated 303 chars]",
           "noFeedback": false
         },
@@ -1805,8 +1805,8 @@
             "direction": "down"
           },
           "result": "scrolled down (no visible change)",
-          "url": "http://127.0.0.1:38027/contact.html",
-          "durationMs": 12,
+          "url": "http://127.0.0.1:44493/contact.html",
+          "durationMs": 13,
           "snapshotBefore": "- generic [active] [ref=f1e1]:\n  - generic [ref=f1e2]:\n    - generic [ref=f1e3]: Northwind Bikes\n    - generic [ref=f1e4]:\n      - generic [ref=f1e5] [cursor=pointer]: Home\n      - generic [ref=f1e6] [cursor=pointer]: Products\n      - generic [ref=f1e7] [cursor=pointer]: Contact\n      - generic [ref=f1e8] [cursor=pointer]: Cart (0)\n  - generic [ref=f1e9]:\n    - heading \"Contact\" [level=3] [ref=f1e10]\n    - paragraph [ref=f1e11]: \"Our contact details:\"\n    - heading \"Send us a message\" [level=4] [ref=f1e13]\n    - generic [ref=f1e14]:\n      - textbox \"Your name\" [ref=f1e15]\n      - textbox \"Email\" [ref=f1e16]\n      - textbox \"Message\" [ref=f1e17]\n      - generic [ref=f1e18] [cursor=pointer]: Send\n    - paragraph\n  - generic [ref=f1e19]:\n    - text: Home\n    - generic [ref=f1e20]: Northwind Bikes is a fictional company used as a test fixture.",
           "noFeedback": true
         }
@@ -1814,17 +1814,17 @@
       "screenshots": [
         {
           "label": "start",
-          "path": "/tmp/awc-bench10.DdvhPz/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/poor-semantics/run-3/screenshots/find-contact-email-start.png"
+          "path": "/tmp/awc-bench11.msztsQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/poor-semantics/run-3/screenshots/find-contact-email-start.png"
         },
         {
           "label": "failure",
-          "path": "/tmp/awc-bench10.DdvhPz/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/poor-semantics/run-3/screenshots/find-contact-email-failure.png"
+          "path": "/tmp/awc-bench11.msztsQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/poor-semantics/run-3/screenshots/find-contact-email-failure.png"
         }
       ],
       "consoleErrors": [],
       "verdict": "FAIL",
-      "reason": "no control matched keywords [email, address, contacting, contact, contact us, get in touch, phone, support] on http://127.0.0.1:38027/contact.html",
-      "finalUrl": "http://127.0.0.1:38027/contact.html",
+      "reason": "no control matched keywords [email, address, contacting, contact, contact us, get in touch, phone, support] on http://127.0.0.1:44493/contact.html",
+      "finalUrl": "http://127.0.0.1:44493/contact.html",
       "finalTitle": "Home",
       "assertions": [
         {
@@ -1837,29 +1837,29 @@
           "observed": "text \"hello@northwind.example\" not found in 169 chars"
         }
       ],
-      "durationMs": 1562
+      "durationMs": 1475
     },
     {
       "name": "find-return-window",
       "goal": "Find out how many days customers have to return a bike.",
       "agent": "baseline",
       "safety": "read-only",
-      "startUrl": "http://127.0.0.1:38027/",
+      "startUrl": "http://127.0.0.1:44493/",
       "steps": [],
       "screenshots": [
         {
           "label": "start",
-          "path": "/tmp/awc-bench10.DdvhPz/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/poor-semantics/run-3/screenshots/find-return-window-start.png"
+          "path": "/tmp/awc-bench11.msztsQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/poor-semantics/run-3/screenshots/find-return-window-start.png"
         },
         {
           "label": "end",
-          "path": "/tmp/awc-bench10.DdvhPz/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/poor-semantics/run-3/screenshots/find-return-window-end.png"
+          "path": "/tmp/awc-bench11.msztsQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/poor-semantics/run-3/screenshots/find-return-window-end.png"
         }
       ],
       "consoleErrors": [],
       "verdict": "PASS",
       "reason": "success criteria satisfied after 0 actions",
-      "finalUrl": "http://127.0.0.1:38027/",
+      "finalUrl": "http://127.0.0.1:44493/",
       "finalTitle": "Home",
       "assertions": [
         {
@@ -1875,36 +1875,36 @@
         }
       ],
       "answer": "Northwind Bikes Home Products Contact Cart (0) Bikes built for every road Northwind Bikes is a small, fictional bike shop. We sell three models, ship within two working days and accept returns within 30 days. Featured products Northwind Trail 29 $1299.00 Read more Northwind City 7 $749.00 Read more Northwind Kids 20 $329.00 Read more Need help? Our return policy gives you 30 days. Click here to get in touch, or click here to browse bikes. Shop now Contact · Privacy Northwind Bikes is a fictional company used as a test fixture.",
-      "durationMs": 793
+      "durationMs": 749
     }
   ],
   "pages": [
     {
-      "url": "http://127.0.0.1:38027/",
-      "finalUrl": "http://127.0.0.1:38027/",
+      "url": "http://127.0.0.1:44493/",
+      "finalUrl": "http://127.0.0.1:44493/",
       "status": 200,
       "title": "Home",
-      "loadMs": 561,
+      "loadMs": 548,
       "interactiveCount": 5,
       "snapshotChars": 1803,
       "consoleErrors": 0
     },
     {
-      "url": "http://127.0.0.1:38027/products.html",
-      "finalUrl": "http://127.0.0.1:38027/products.html",
+      "url": "http://127.0.0.1:44493/products.html",
+      "finalUrl": "http://127.0.0.1:44493/products.html",
       "status": 200,
       "title": "Home",
-      "loadMs": 536,
+      "loadMs": 532,
       "interactiveCount": 1,
       "snapshotChars": 1648,
       "consoleErrors": 0
     },
     {
-      "url": "http://127.0.0.1:38027/contact.html",
-      "finalUrl": "http://127.0.0.1:38027/contact.html",
+      "url": "http://127.0.0.1:44493/contact.html",
+      "finalUrl": "http://127.0.0.1:44493/contact.html",
       "status": 200,
       "title": "Home",
-      "loadMs": 527,
+      "loadMs": 529,
       "interactiveCount": 3,
       "snapshotChars": 813,
       "consoleErrors": 0
