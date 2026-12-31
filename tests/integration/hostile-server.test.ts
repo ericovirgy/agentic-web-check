@@ -47,6 +47,7 @@ const PAGES: Record<string, string> = {
   '/to-moves-to-error': '<a href="/moves-to-error">Products</a>',
   '/to-moves-to-error-page': '<a href="/moves-to-error-page">Products</a>',
   '/to-gone-then-empty': '<a href="/gone-then-empty">Products</a>',
+  '/to-broken-then-members': '<a href="/broken-then-members">Products</a>',
   '/to-limited': '<a href="/limited">Products</a>',
   '/to-broken': '<a href="/broken">Products</a>',
   '/to-away': '<a href="/away">Products</a>',
@@ -177,6 +178,10 @@ beforeAll(async () => {
         return void res
           .writeHead(200, { 'content-type': 'text/html' })
           .end(html(`<script>location.replace('/gone-with-content')</script>`));
+      if (req.url === '/broken-then-members')
+        return void res
+          .writeHead(500, { 'content-type': 'text/html' })
+          .end(html(`<script>location.replace('/members')</script>`));
       if (req.url === '/gone-then-empty')
         return void res
           .writeHead(404, { 'content-type': 'text/html' })
@@ -411,6 +416,11 @@ describe('a page that moves on to an HTTP error', () => {
     },
     60_000,
   );
+
+  it('moving on to a 401 does not hide a broken link', async () => {
+    const result = await run('/to-broken-then-members', 2);
+    expect(status(result, 'linked-pages-load')).toBe('fail');
+  }, 60_000);
 
   it('one with content is still inspected', async () => {
     const result = await run('/to-moves-to-error-page', 2);

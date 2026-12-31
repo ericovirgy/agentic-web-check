@@ -72,7 +72,8 @@ export const reliabilityChecks: CheckDefinition[] = [
       let failed = 0;
       let warned = 0;
       const evidence: EvidenceItem[] = linked.map((p) => {
-        const status = p.movedTo ?? p.status ?? 0;
+        // The worst answer of the two: moving on to a 401 does not excuse a broken link.
+        const status = Math.max(p.status ?? 0, p.movedTo ?? 0);
         // 401 is the authentication boundary for any anonymous visitor, not a broken link.
         const level =
           status >= 500
