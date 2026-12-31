@@ -3,7 +3,7 @@
   "dataset": {
     "name": "dev-fixtures",
     "version": "1",
-    "file": "/tmp/awc-bench4.7pMnjs/repo/benchmark/datasets/dev-fixtures.json",
+    "file": "/tmp/awc-bench5.TeCYbw/repo/benchmark/datasets/dev-fixtures.json",
     "description": "Development benchmark over the 8 local fixture sites under fixtures/sites. Each entry is served by fixtures/server.ts on 127.0.0.1 for the duration of its scan and uses the tasks declared in its fixture.json (\"tasks\": \"fixture\"). The fixture.json \"expect\" map (check id -> status) and per-task \"expect\" verdicts are compared against observed results in summary.md. Fully offline and deterministic by design; this is the regression dataset for the checks and the baseline agent, not a claim about real websites."
   },
   "tool": {
@@ -25,11 +25,11 @@
     "playwright": "1.63.0"
   },
   "git": {
-    "commit": "2bdcee46018a5c0bf0d7414cc4a8d5817fb4e096",
+    "commit": "bd5ba7db6f971ef2e65a7778e0801805189faa39",
     "dirty": false
   },
-  "startedAt": "2026-12-31T09:50:22.097Z",
-  "finishedAt": "2026-12-31T09:55:45.614Z",
-  "durationMs": 323517,
-  "outDir": "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0"
+  "startedAt": "2026-12-31T10:34:10.643Z",
+  "finishedAt": "2026-12-31T10:39:31.852Z",
+  "durationMs": 321209,
+  "outDir": "/tmp/awc-bench5.TeCYbw/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final"
 }

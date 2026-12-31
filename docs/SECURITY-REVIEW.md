@@ -374,3 +374,10 @@ sampling limit, robots.txt 5xx read as "no rules", and incorrect user-agent grou
 fixes and their tests are listed in `CHANGELOG.md` under 0.2.0; the statements above that predate
 it (for example that the scanner visits any address, or that redirects are followed freely) no
 longer describe the tool. Residual limits are in `docs/SECURITY-MODEL.md`.
+
+Reviews of the remediation itself then found, and 0.2.0 fixes: a process crash on an HTTP status
+below 100, hangs on `101 Switching Protocols` and on endless page scripts, a renderer crash that
+ended the whole scan, linked pages that were never inspected while the checks passed (HTTP errors,
+error pages with content, HTML served as a download), a long injection match cut by its stored
+window, and long JWT headers no longer detected. One finding is open: a page error message of about
+256 MB ends the process inside Playwright's transport.

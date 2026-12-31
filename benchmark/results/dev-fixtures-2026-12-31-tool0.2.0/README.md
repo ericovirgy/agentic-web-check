@@ -8,13 +8,13 @@ for methodology 2.
 |---|---|
 | Dataset | `dev-fixtures` v1 (8 local fixture sites, served on 127.0.0.1 by `fixtures/server.ts`) |
 | Tool / methodology / schema | agentic-web-check 0.2.0 / 2 / 1 |
-| Source | commit `2bdcee46018a5c0bf0d7414cc4a8d5817fb4e096`, clean clone (`git.dirty: false`), `pnpm install --frozen-lockfile` |
+| Source | commit `bd5ba7db6f971ef2e65a7778e0801805189faa39`, clean clone (`git.dirty: false`), `pnpm install --frozen-lockfile` |
 | Agent | baseline (no LLM) |
 | Runs, pages | 3 per entry, 3 pages |
 | Runtime | Node v26.15.1, linux-x64 |
 | Browser | system Chromium 159.0.8154.112 through `AWC_BROWSER_PATH`; Playwright 1.63.0 |
 | Result | 8 of 8 entries completed; mean overall 82.8; verdicts PASS 36, FAIL 3, BLOCKED 15, INCONCLUSIVE 0; task success 67; mean flakiness 0; 0 check and 0 task mismatches against the fixtures' `expect` maps |
-| Total scan time | 322.6 s |
+| Total scan time | 320.3 s |
 
 ## Regression reference
 
@@ -22,13 +22,13 @@ Methodology 2 results are not comparable as evaluation scores with methodology 1
 check only, against
 [`dev-fixtures-2026-12-31-tool0.1.1`](../dev-fixtures-2026-12-31-tool0.1.1/README.md): overall
 scores, all check statuses in the 24 runs and all task verdicts are equal; the differences in check
-metrics are `page-load` timings. Total scan time went from 357.8 s to 322.6 s on a shared desktop
+metrics are `page-load` timings. Total scan time went from 357.8 s to 320.3 s on a shared desktop
 machine, which is not a controlled performance measurement.
 
 ## Reproduce
 
 ```sh
-git checkout 2bdcee46018a5c0bf0d7414cc4a8d5817fb4e096
+git checkout bd5ba7db6f971ef2e65a7778e0801805189faa39
 pnpm install --frozen-lockfile                          # pnpm 10, Node >= 20
 AWC_BROWSER_PATH=/usr/bin/chromium \
   pnpm exec tsx benchmark/run.ts --dataset benchmark/datasets/dev-fixtures.json --runs 3 \
@@ -46,4 +46,5 @@ policy, and this run says nothing about robustness against hostile websites (see
 ## Omitted
 
 The per-run screenshot directories (`<entry>/run-<n>/screenshots/`) were left out to keep the
-repository small. Every result is in `<entry>/run-<n>.json`.
+repository small. Every result is in `<entry>/run-<n>.json`. `outDir` in `manifest.json` is the
+directory name used in the scratch clone (suffix `-final`).

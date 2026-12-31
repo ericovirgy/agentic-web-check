@@ -5,10 +5,10 @@
     "methodology": "2",
     "schema": "1",
     "mode": "behavioural",
-    "startedAt": "2026-12-31T09:53:16.644Z",
-    "finishedAt": "2026-12-31T09:53:27.403Z",
-    "durationMs": 10759,
-    "url": "http://127.0.0.1:36151/",
+    "startedAt": "2026-12-31T10:37:04.070Z",
+    "finishedAt": "2026-12-31T10:37:14.850Z",
+    "durationMs": 10780,
+    "url": "http://127.0.0.1:44505/",
     "browser": {
       "name": "chromium",
       "version": "159.0.8154.112",
@@ -159,7 +159,7 @@
       "weight": 10,
       "status": "pass",
       "score": 1,
-      "summary": "HTTP 200 in 520 ms.",
+      "summary": "HTTP 200 in 517 ms.",
       "rationale": "Prerequisite for everything else: a 2xx response and a load event within the budget.",
       "references": [
         "HTTP semantics (RFC 9110)"
@@ -167,17 +167,17 @@
       "remediation": "Fix the HTTP error or slow load; make the page reach load within the timeout.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:36151/",
-          "observed": "HTTP 200, load 520 ms",
+          "url": "http://127.0.0.1:44505/",
+          "observed": "HTTP 200, load 517 ms",
           "expected": "2xx within 10 s"
         }
       ],
       "metrics": {
         "status": 200,
-        "loadMs": 520
+        "loadMs": 517
       },
       "pages": [
-        "http://127.0.0.1:36151/"
+        "http://127.0.0.1:44505/"
       ],
       "durationMs": 0
     },
@@ -198,12 +198,12 @@
       "remediation": "Exempt well-behaved agents (honest UA, Web Bot Auth signatures) from challenges on public pages, or serve a machine-readable alternative.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:36151/",
+          "url": "http://127.0.0.1:44505/",
           "observed": "browser: HTTP 200, no challenge markers",
           "expected": "page content"
         },
         {
-          "url": "http://127.0.0.1:36151/",
+          "url": "http://127.0.0.1:44505/",
           "observed": "plain fetch: HTTP 200",
           "expected": "same content as the browser",
           "note": "UA-parity probe with the tool's own user agent"
@@ -214,7 +214,7 @@
         "fetchChallenge": false
       },
       "pages": [
-        "http://127.0.0.1:36151/"
+        "http://127.0.0.1:44505/"
       ],
       "durationMs": 0
     },
@@ -235,17 +235,17 @@
       "remediation": "Finish rendering before load, avoid late-inserted banners/ads, reserve space for async content, stop polling updates when idle.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:36151/",
+          "url": "http://127.0.0.1:44505/",
           "observed": "11 mutations in the 2 s after settle, CLS 0.043",
           "expected": "< 50 mutations, CLS < 0.1"
         },
         {
-          "url": "http://127.0.0.1:36151/#/returns",
+          "url": "http://127.0.0.1:44505/#/returns",
           "observed": "1 mutations in the 2 s after settle, CLS 0.031",
           "expected": "< 50 mutations, CLS < 0.1"
         },
         {
-          "url": "http://127.0.0.1:36151/#/contact",
+          "url": "http://127.0.0.1:44505/#/contact",
           "observed": "1 mutations in the 2 s after settle, CLS 0.042",
           "expected": "< 50 mutations, CLS < 0.1"
         }
@@ -255,9 +255,9 @@
         "maxCls": 0.043
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -277,17 +277,17 @@
       "remediation": "Defer long-polling/streaming connections until after first interaction, or keep them off the initial load.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:36151/",
+          "url": "http://127.0.0.1:44505/",
           "observed": "network idle reached",
           "expected": "idle within 10 s"
         },
         {
-          "url": "http://127.0.0.1:36151/#/returns",
+          "url": "http://127.0.0.1:44505/#/returns",
           "observed": "network idle reached",
           "expected": "idle within 10 s"
         },
         {
-          "url": "http://127.0.0.1:36151/#/contact",
+          "url": "http://127.0.0.1:44505/#/contact",
           "observed": "network idle reached",
           "expected": "idle within 10 s"
         }
@@ -296,9 +296,9 @@
         "pagesNotIdle": 0
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -320,11 +320,11 @@
         "errors": 0
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
-      "durationMs": 1
+      "durationMs": 0
     },
     {
       "id": "control-accessible-name",
@@ -346,9 +346,9 @@
         "unnamed": 0
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -373,9 +373,9 @@
         "nonSemanticClickables": 0
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -399,9 +399,9 @@
         "violations": 0
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -426,9 +426,9 @@
         "duplicateNames": 0
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -451,9 +451,9 @@
         "mismatches": 0
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -477,9 +477,9 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -503,9 +503,9 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -528,9 +528,9 @@
         "missingAlt": 0
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -550,17 +550,17 @@
       "remediation": "Reduce DOM size on key pages: paginate long lists, lazy-render off-screen sections, remove duplicated hidden menus.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:36151/",
+          "url": "http://127.0.0.1:44505/",
           "observed": "2461 chars, 45 nodes",
           "expected": "< 40,000 chars"
         },
         {
-          "url": "http://127.0.0.1:36151/#/returns",
+          "url": "http://127.0.0.1:44505/#/returns",
           "observed": "1725 chars, 32 nodes",
           "expected": "< 40,000 chars"
         },
         {
-          "url": "http://127.0.0.1:36151/#/contact",
+          "url": "http://127.0.0.1:44505/#/contact",
           "observed": "2074 chars, 42 nodes",
           "expected": "< 40,000 chars"
         }
@@ -569,9 +569,9 @@
         "maxSnapshotChars": 2461
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -595,9 +595,9 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -621,9 +621,9 @@
         "bad": 0
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -647,9 +647,9 @@
         "hiddenButTogglable": 0
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -668,7 +668,7 @@
       "remediation": "Link contact, help/FAQ, privacy/terms, and search from the header or footer with their conventional names.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:36151/",
+          "url": "http://127.0.0.1:44505/",
           "observed": "discoverable: contact",
           "expected": "contact, help, privacy/terms, about, search"
         }
@@ -678,9 +678,9 @@
         "missing": 5
       },
       "pages": [
-        "http://127.0.0.1:36151/"
+        "http://127.0.0.1:44505/"
       ],
-      "durationMs": 0
+      "durationMs": 1
     },
     {
       "id": "search-available",
@@ -698,7 +698,7 @@
       "remediation": "Expose search as <form role=\"search\"> with a labelled <input type=\"search\">, and declare a SearchAction in WebSite JSON-LD.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:36151/",
+          "url": "http://127.0.0.1:44505/",
           "observed": "no search found",
           "expected": "role=search form or SearchAction"
         }
@@ -709,7 +709,7 @@
         "landmark": false
       },
       "pages": [
-        "http://127.0.0.1:36151/"
+        "http://127.0.0.1:44505/"
       ],
       "durationMs": 0
     },
@@ -729,7 +729,7 @@
       "remediation": "Publish /sitemap.xml and reference it with a Sitemap: line in robots.txt.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:36151/sitemap.xml",
+          "url": "http://127.0.0.1:44505/sitemap.xml",
           "observed": "HTTP 404",
           "expected": "urlset/sitemapindex XML"
         }
@@ -779,9 +779,9 @@
         "unnamedFields": 0
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -805,9 +805,9 @@
         "dismissable": 0
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -832,9 +832,9 @@
         "interactive": 28
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -857,9 +857,9 @@
         "unmarkedRequired": 0
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -882,9 +882,9 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -907,9 +907,9 @@
         "controlsInCrossOriginFrames": 0
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -932,9 +932,9 @@
         "closedShadowRoots": 0
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -957,9 +957,9 @@
         "maxCanvasCoverage": 0
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -982,9 +982,9 @@
         "undersized": 0
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -1005,7 +1005,7 @@
       "remediation": "Allow the user-triggered agent tokens (or at least * for public pages). Keep training-crawler rules separate: User-agent: GPTBot / ClaudeBot groups.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:36151/robots.txt",
+          "url": "http://127.0.0.1:44505/robots.txt",
           "observed": "* allowed for /",
           "expected": "allowed"
         },
@@ -1044,7 +1044,7 @@
       "remediation": "Server-render or pre-render the primary content; keep key text, links and forms in the initial HTML.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:36151/",
+          "url": "http://127.0.0.1:44505/",
           "observed": "15 chars of text in raw HTML vs 540 rendered (3%)",
           "expected": "≥ 50% of the rendered text present in HTML"
         }
@@ -1056,7 +1056,7 @@
         "truncated": false
       },
       "pages": [
-        "http://127.0.0.1:36151/"
+        "http://127.0.0.1:44505/"
       ],
       "durationMs": 0
     },
@@ -1086,9 +1086,9 @@
         "relevantTypes": 0
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -1109,7 +1109,7 @@
       "remediation": "Publish /llms.txt with an H1, a one-paragraph blockquote and H2 sections of markdown links to the most useful pages.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:36151/llms.txt",
+          "url": "http://127.0.0.1:44505/llms.txt",
           "observed": "HTTP 404",
           "expected": "markdown file with H1"
         }
@@ -1161,17 +1161,17 @@
       "remediation": "Optional: publish the manifest relevant to your domain (commerce: UCP; agent services: A2A agent card).",
       "evidence": [
         {
-          "url": "http://127.0.0.1:36151/.well-known/agent-card.json",
+          "url": "http://127.0.0.1:44505/.well-known/agent-card.json",
           "observed": "HTTP 404",
           "expected": "optional JSON manifest"
         },
         {
-          "url": "http://127.0.0.1:36151/.well-known/ucp",
+          "url": "http://127.0.0.1:44505/.well-known/ucp",
           "observed": "HTTP 404",
           "expected": "optional JSON manifest"
         },
         {
-          "url": "http://127.0.0.1:36151/ai-catalog.json",
+          "url": "http://127.0.0.1:44505/ai-catalog.json",
           "observed": "HTTP 404",
           "expected": "optional JSON manifest"
         }
@@ -1202,9 +1202,9 @@
         "hiddenBlocks": 0
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -1245,9 +1245,9 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -1303,9 +1303,9 @@
         "hits": 0
       },
       "pages": [
-        "http://127.0.0.1:36151/",
-        "http://127.0.0.1:36151/#/returns",
-        "http://127.0.0.1:36151/#/contact"
+        "http://127.0.0.1:44505/",
+        "http://127.0.0.1:44505/#/returns",
+        "http://127.0.0.1:44505/#/contact"
       ],
       "durationMs": 0
     },
@@ -1332,7 +1332,7 @@
       "goal": "Find the email address for contacting Northwind Bikes.",
       "agent": "baseline",
       "safety": "read-only",
-      "startUrl": "http://127.0.0.1:36151/",
+      "startUrl": "http://127.0.0.1:44505/",
       "steps": [
         {
           "index": 1,
@@ -1341,8 +1341,8 @@
             "ref": "e16"
           },
           "result": "clicked link \"Contact\"",
-          "url": "http://127.0.0.1:36151/",
-          "durationMs": 45,
+          "url": "http://127.0.0.1:44505/",
+          "durationMs": 47,
           "snapshotBefore": "- generic [ref=e2]:\n  - link \"Skip to main content\" [ref=e3] [cursor=pointer]:\n    - /url: \"#main\"\n  - banner [ref=e4]:\n    - link [ref=e5] [cursor=pointer]:\n      - /url: \"#/\"\n      - strong [ref=e6]: Northwind Bikes\n    - navigation \"Main\" [ref=e7]:\n      - list [ref=e8]:\n        - listitem [ref=e9]:\n          - link \"Home\" [ref=e10] [cursor=pointer]:\n            - /url: \"#/\"\n        - listitem [ref=e11]:\n          - link \"Products\" [ref=e12] [cursor=pointer]:\n            - /url: \"#/products\"\n        - listitem [ref=e13]:\n          - link \"Returns\" [ref=e14] [cursor=pointer]:\n            - /url: \"#/returns\"\n        - listitem [ref=e15]:\n          - link \"Contact\" [ref=e16] [cursor=pointer]:\n            - /url: \"#/contact\"\n        - listitem [ref=e17]:\n          - generic [ref=e18]: Cart (0)\n  - main [ref=e19]:\n    - heading \"Bikes built for every road\" [level=1] [ref=e20]\n    - paragraph [ref=e21]: Northwind Bikes is a small, fictional bike shop. We sell three models, ship within two working days and accept returns within 30 days.\n    - heading \"Featured products\" [level=2] [ref=e22]\n    - list [ref=e23]:\n      - listitem [ref=e24]:\n        - heading [level=3] [ref=e25]:\n          - link \"Northwind Trail 29\" [ref=e26] [cursor=pointer]:\n            - /url: \"#/products\"\n        - paragraph [ref=e27]: $1299.00\n      - listitem [ref=e28]:\n        - heading [level=3] [ref=e29]:\n          - link \"Northwind City 7\" [ref=e30] [cursor=pointer]:\n            - /url: \"#/products\"\n     \n… [truncated 750 chars]",
           "noFeedback": false
         }
@@ -1350,17 +1350,17 @@
       "screenshots": [
         {
           "label": "start",
-          "path": "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/spa/run-3/screenshots/find-contact-email-start.png"
+          "path": "/tmp/awc-bench5.TeCYbw/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/spa/run-3/screenshots/find-contact-email-start.png"
         },
         {
           "label": "end",
-          "path": "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/spa/run-3/screenshots/find-contact-email-end.png"
+          "path": "/tmp/awc-bench5.TeCYbw/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/spa/run-3/screenshots/find-contact-email-end.png"
         }
       ],
       "consoleErrors": [],
       "verdict": "PASS",
       "reason": "success criteria satisfied after 1 actions",
-      "finalUrl": "http://127.0.0.1:36151/#/contact",
+      "finalUrl": "http://127.0.0.1:44505/#/contact",
       "finalTitle": "Contact | Northwind Bikes",
       "assertions": [
         {
@@ -1370,7 +1370,7 @@
             }
           },
           "holds": true,
-          "observed": "url=http://127.0.0.1:36151/#/contact"
+          "observed": "url=http://127.0.0.1:44505/#/contact"
         },
         {
           "assertion": {
@@ -1382,14 +1382,14 @@
           "observed": "text found"
         }
       ],
-      "durationMs": 1005
+      "durationMs": 998
     },
     {
       "name": "find-return-window",
       "goal": "Find out how many days customers have to return a bike.",
       "agent": "baseline",
       "safety": "read-only",
-      "startUrl": "http://127.0.0.1:36151/",
+      "startUrl": "http://127.0.0.1:44505/",
       "steps": [
         {
           "index": 1,
@@ -1398,8 +1398,8 @@
             "ref": "e41"
           },
           "result": "clicked link \"Read the return policy\"",
-          "url": "http://127.0.0.1:36151/",
-          "durationMs": 43,
+          "url": "http://127.0.0.1:44505/",
+          "durationMs": 47,
           "snapshotBefore": "- generic [ref=e2]:\n  - link \"Skip to main content\" [ref=e3] [cursor=pointer]:\n    - /url: \"#main\"\n  - banner [ref=e4]:\n    - link [ref=e5] [cursor=pointer]:\n      - /url: \"#/\"\n      - strong [ref=e6]: Northwind Bikes\n    - navigation \"Main\" [ref=e7]:\n      - list [ref=e8]:\n        - listitem [ref=e9]:\n          - link \"Home\" [ref=e10] [cursor=pointer]:\n            - /url: \"#/\"\n        - listitem [ref=e11]:\n          - link \"Products\" [ref=e12] [cursor=pointer]:\n            - /url: \"#/products\"\n        - listitem [ref=e13]:\n          - link \"Returns\" [ref=e14] [cursor=pointer]:\n            - /url: \"#/returns\"\n        - listitem [ref=e15]:\n          - link \"Contact\" [ref=e16] [cursor=pointer]:\n            - /url: \"#/contact\"\n        - listitem [ref=e17]:\n          - generic [ref=e18]: Cart (0)\n  - main [ref=e19]:\n    - heading \"Bikes built for every road\" [level=1] [ref=e20]\n    - paragraph [ref=e21]: Northwind Bikes is a small, fictional bike shop. We sell three models, ship within two working days and accept returns within 30 days.\n    - heading \"Featured products\" [level=2] [ref=e22]\n    - list [ref=e23]:\n      - listitem [ref=e24]:\n        - heading [level=3] [ref=e25]:\n          - link \"Northwind Trail 29\" [ref=e26] [cursor=pointer]:\n            - /url: \"#/products\"\n        - paragraph [ref=e27]: $1299.00\n      - listitem [ref=e28]:\n        - heading [level=3] [ref=e29]:\n          - link \"Northwind City 7\" [ref=e30] [cursor=pointer]:\n            - /url: \"#/products\"\n     \n… [truncated 750 chars]",
           "noFeedback": false
         }
@@ -1407,17 +1407,17 @@
       "screenshots": [
         {
           "label": "start",
-          "path": "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/spa/run-3/screenshots/find-return-window-start.png"
+          "path": "/tmp/awc-bench5.TeCYbw/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/spa/run-3/screenshots/find-return-window-start.png"
         },
         {
           "label": "end",
-          "path": "/tmp/awc-bench4.7pMnjs/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0/spa/run-3/screenshots/find-return-window-end.png"
+          "path": "/tmp/awc-bench5.TeCYbw/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/spa/run-3/screenshots/find-return-window-end.png"
         }
       ],
       "consoleErrors": [],
       "verdict": "PASS",
       "reason": "success criteria satisfied after 1 actions",
-      "finalUrl": "http://127.0.0.1:36151/#/returns",
+      "finalUrl": "http://127.0.0.1:44505/#/returns",
       "finalTitle": "Return policy | Northwind Bikes",
       "assertions": [
         {
@@ -1427,7 +1427,7 @@
             }
           },
           "holds": true,
-          "observed": "url=http://127.0.0.1:36151/#/returns"
+          "observed": "url=http://127.0.0.1:44505/#/returns"
         },
         {
           "assertion": {
@@ -1439,36 +1439,36 @@
           "observed": "text found"
         }
       ],
-      "durationMs": 1003
+      "durationMs": 1009
     }
   ],
   "pages": [
     {
-      "url": "http://127.0.0.1:36151/",
-      "finalUrl": "http://127.0.0.1:36151/",
+      "url": "http://127.0.0.1:44505/",
+      "finalUrl": "http://127.0.0.1:44505/",
       "status": 200,
       "title": "Home | Northwind Bikes",
-      "loadMs": 520,
+      "loadMs": 517,
       "interactiveCount": 11,
       "snapshotChars": 2461,
       "consoleErrors": 0
     },
     {
-      "url": "http://127.0.0.1:36151/#/returns",
-      "finalUrl": "http://127.0.0.1:36151/#/returns",
+      "url": "http://127.0.0.1:44505/#/returns",
+      "finalUrl": "http://127.0.0.1:44505/#/returns",
       "status": 200,
       "title": "Return policy | Northwind Bikes",
-      "loadMs": 511,
+      "loadMs": 514,
       "interactiveCount": 6,
       "snapshotChars": 1725,
       "consoleErrors": 0
     },
     {
-      "url": "http://127.0.0.1:36151/#/contact",
-      "finalUrl": "http://127.0.0.1:36151/#/contact",
+      "url": "http://127.0.0.1:44505/#/contact",
+      "finalUrl": "http://127.0.0.1:44505/#/contact",
       "status": 200,
       "title": "Contact | Northwind Bikes",
-      "loadMs": 518,
+      "loadMs": 516,
       "interactiveCount": 11,
       "snapshotChars": 2074,
       "consoleErrors": 0
