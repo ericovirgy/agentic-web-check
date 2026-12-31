@@ -111,7 +111,8 @@ export async function runChecks(
       continue;
     }
     try {
-      const out = await def.run(ctx);
+      const watched = watchSamples(ctx);
+      const out = verified(await def.run(watched.ctx), watched.cut);
       results.push(finalize(def, out, Date.now() - t));
     } catch (e) {
       ctx.log(`check ${def.id} crashed: ${String(e)}`);
@@ -119,6 +120,50 @@ export async function runChecks(
     }
   }
   return results;
+}
+
+/**
+ * The same context, recording which incomplete samples (`PageData.truncated`, a failed snapshot or
+ * axe run) a check reads.
+ */
+function watchSamples(ctx: CheckContext): { ctx: CheckContext; cut: Set<string> } {
+  const cut = new Set<string>();
+  const watch = (page: LoadedPage): LoadedPage => {
+    const missing = page.data?.truncated;
+    if (!missing?.length) return page;
+    const note = (field: string | symbol) => {
+      if (typeof field !== 'string' || field === 'truncated') return;
+      if (missing.includes(field) || (missing.includes('*') && field in page.data)) cut.add(field);
+    };
+    const data = new Proxy(page.data, {
+      get(target, field) {
+        note(field);
+        return Reflect.get(target, field);
+      },
+    });
+    return new Proxy(page, {
+      get(target, field) {
+        if (field === 'data') return data;
+        if ((field === 'snapshot' || field === 'axe') && missing.includes(field)) cut.add(field);
+        return Reflect.get(target, field);
+      },
+    });
+  };
+  const pages = ctx.pages.map(watch);
+  const start = pages[ctx.pages.indexOf(ctx.start)] ?? watch(ctx.start);
+  return { ctx: { ...ctx, pages, start }, cut };
+}
+
+/** "Nothing found" in a partial sample is not a result: `pass` and `na` become `warn`. */
+function verified(out: CheckOutcome, cut: Set<string>): CheckOutcome {
+  if (cut.size === 0 || (out.status !== 'pass' && out.status !== 'na')) return out;
+  const fields = [...cut].sort().join(', ');
+  return {
+    ...out,
+    status: 'warn',
+    summary: `Not verified: only part of the page was inspected (${fields}). In the part read: ${out.summary}`,
+    metrics: { ...out.metrics, truncated: true },
+  };
 }
 
 /** Why the start page counts as not loaded (navigation error or HTTP >= 400), or null. */

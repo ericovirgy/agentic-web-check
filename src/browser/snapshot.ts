@@ -77,6 +77,8 @@ export const NAME_REQUIRED_ROLES = new Set([
 ]);
 
 export interface Snapshot {
+  /** The accessibility tree could not be read; the snapshot is empty or partial. */
+  failed?: boolean;
   roots: SnapshotNode[];
   /** Pre-order list of all nodes. */
   nodes: SnapshotNode[];

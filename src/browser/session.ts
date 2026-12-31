@@ -180,11 +180,18 @@ export const AXE_RULES = [
 ];
 
 export async function snapshotPage(page: Page): Promise<Snapshot> {
+  let failed = false;
+  const orEmpty =
+    <T>(empty: T) =>
+    () => {
+      failed = true;
+      return empty;
+    };
   const [json, text] = await Promise.all([
-    page.ariaSnapshotJSON({ mode: 'ai', timeout: 10_000 }).catch(() => []),
-    page.ariaSnapshot({ mode: 'ai', timeout: 10_000 }).catch(() => ''),
+    page.ariaSnapshotJSON({ mode: 'ai', timeout: 10_000 }).catch(orEmpty([])),
+    page.ariaSnapshot({ mode: 'ai', timeout: 10_000 }).catch(orEmpty('')),
   ]);
-  return buildSnapshot(json, text, page.url());
+  return { ...buildSnapshot(json, text, page.url()), ...(failed ? { failed } : {}) };
 }
 
 export async function collectPageData(page: Page): Promise<PageData> {
@@ -299,9 +306,13 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
     ? emptyPageData()
     : await collectPageData(page).catch((e) => {
         opts.log?.(`page data collection failed: ${String(e)}`);
-        return emptyPageData();
+        return { ...emptyPageData(), truncated: ['*'] };
       });
   const axe = error || opts.axe === false ? null : await runAxe(page);
+  // The page runs in the same world as the script: an answer without the list is not trusted.
+  if (!Array.isArray(data.truncated)) data.truncated = ['*'];
+  if (snapshot.failed) data.truncated.push('snapshot');
+  if (!error && opts.axe !== false && !axe) data.truncated.push('axe');
 
   page.off('console', onConsole);
   page.off('pageerror', onPageError);
@@ -399,5 +410,6 @@ export function emptyPageData(): PageData {
     runtimeErrors: [],
     challengeMarkers: [],
     viewport: { width: 0, height: 0 },
+    truncated: [],
   };
 }

@@ -105,10 +105,12 @@ export const reliabilityChecks: CheckDefinition[] = [
             'Start page did not load; no challenge markers in the browser or the plain fetch.',
           evidence,
         };
+      // Without the whole plain-HTTP copy, "no marker" is not shown.
+      const unread = !p.error && (raw.status === null || Boolean(raw.truncatedAt));
       const status =
         browserHits.length || (p.error && fetchHits.length)
           ? 'fail'
-          : fetchHits.length
+          : fetchHits.length || unread
             ? 'warn'
             : 'pass';
       return {
@@ -119,7 +121,9 @@ export const reliabilityChecks: CheckDefinition[] = [
             ? 'The browser could not load the page and a plain HTTP fetch was challenged or denied.'
             : fetchHits.length
               ? 'The browser loaded the page but a plain HTTP fetch was challenged or denied.'
-              : 'No bot challenge detected.',
+              : unread
+                ? 'No bot challenge in the browser; the plain HTTP copy could not be read in full.'
+                : 'No bot challenge detected.',
         evidence,
         metrics: { browserChallenge: browserHits.length > 0, fetchChallenge: fetchHits.length > 0 },
         pages: [p.finalUrl],
