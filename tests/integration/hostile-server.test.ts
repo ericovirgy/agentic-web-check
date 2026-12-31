@@ -45,6 +45,9 @@ const PAGES: Record<string, string> = {
   '/to-away': '<a href="/away">Products</a>',
   '/to-forbidden': '<a href="/forbidden">Products</a>',
   '/plain': '',
+  '/to-gone': '<a href="/gone">Products</a>',
+  '/to-members': '<a href="/members">Products</a>',
+  '/to-file': '<a href="/file">Products</a>',
 };
 
 let site: string;
@@ -55,6 +58,10 @@ beforeAll(async () => {
     createServer((req, res) => {
       if (req.url === '/dead') return void req.socket.destroy();
       if (req.url === '/forbidden') return void res.writeHead(403).end();
+      if (req.url === '/gone') return void res.writeHead(404).end();
+      if (req.url === '/members') return void res.writeHead(401).end(html('Sign in'));
+      if (req.url === '/file')
+        return void res.writeHead(200, { 'content-disposition': 'attachment' }).end('x');
       if (req.url === '/away') return void res.writeHead(302, { location: away }).end();
       const body = PAGES[req.url ?? ''];
       res.statusCode = body === undefined ? 404 : 200;
@@ -163,6 +170,16 @@ describe('linked pages', () => {
     const result = await run('/to-forbidden', 2);
     expect(unverified(result).length).toBeGreaterThan(0);
   }, 60_000);
+
+  it.each(['/to-gone', '/to-members', '/to-file'])(
+    '%s: a missing, protected or downloadable target does not',
+    async (path) => {
+      const result = await run(path, 2);
+      expect(result.pages).toHaveLength(2);
+      expect(unverified(result)).toEqual([]);
+    },
+    60_000,
+  );
 
   it('one left out for redirecting off-origin does not', async () => {
     const result = await run('/to-away', 2);

@@ -26,6 +26,9 @@ const PAGES: Record<string, string> = {
   '/token-bomb': `<p>${'-eyJ'.repeat(120_000)}</p><p>${'-sk'.repeat(60_000)}${'-'.repeat(60_000)}</p>`,
   '/broken': `<script>Array.prototype.filter = () => { throw new Error('no'); };</script><p>Hi</p>`,
   '/plain': '<p>Nothing special here.</p>',
+  // The match starts early enough for the first window and ends far beyond it.
+  '/long-match': hidden(`${'b '.repeat(85)}visit http://${'a'.repeat(600)}.xyz today`),
+  '/long-jwt': `<p>eyJ${'h'.repeat(900)}.${'p'.repeat(40)}.${'s'.repeat(40)}</p>`,
 };
 
 let server: Server;
@@ -102,4 +105,14 @@ describe('sampled page data', () => {
     expect(status(r, 'exposed-secrets')).toBe('pass');
     expect(r.checks.some((c) => c.summary.startsWith('Not verified'))).toBe(false);
   }, 90_000);
+});
+
+describe('findings that do not fit the stored window or a short bound', () => {
+  it('an instruction longer than the window is still found', async () => {
+    expect(status(await run('/long-match'), 'hidden-instructions')).toBe('fail');
+  }, 60_000);
+
+  it('a JWT with a long header is still found', async () => {
+    expect(status(await run('/long-jwt'), 'exposed-secrets')).toBe('fail');
+  }, 60_000);
 });

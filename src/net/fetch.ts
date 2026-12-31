@@ -120,16 +120,21 @@ export async function safeFetch(start: string, options: SafeFetchOptions): Promi
       const chunks: Buffer[] = [];
       let length = 0;
       let truncated = false;
-      // Leaving the loop destroys the stream, so nothing past the limit is read or inflated.
-      for await (const chunk of decoded(res) as AsyncIterable<Buffer>) {
-        const room = options.maxBytes - length;
-        if (chunk.length > room) {
-          chunks.push(chunk.subarray(0, room));
-          truncated = true;
-          break;
+      try {
+        // Leaving the loop destroys the stream, so nothing past the limit is read or inflated.
+        for await (const chunk of decoded(res) as AsyncIterable<Buffer>) {
+          const room = options.maxBytes - length;
+          if (chunk.length > room) {
+            chunks.push(chunk.subarray(0, room));
+            truncated = true;
+            break;
+          }
+          chunks.push(chunk);
+          length += chunk.length;
         }
-        chunks.push(chunk);
-        length += chunk.length;
+      } catch (e) {
+        // The status of an error answer stands even when its body cannot be decoded.
+        if (status < 400) throw e;
       }
       return {
         status,

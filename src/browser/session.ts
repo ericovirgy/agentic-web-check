@@ -1,7 +1,14 @@
 import { existsSync } from 'node:fs';
 import { AxeBuilder } from '@axe-core/playwright';
 import type { AxeResults } from 'axe-core';
-import { type Browser, type BrowserContext, chromium, type Page, type Request } from 'playwright';
+import {
+  type Browser,
+  type BrowserContext,
+  chromium,
+  type Page,
+  type Request,
+  type Response,
+} from 'playwright';
 import {
   type BlockedDestination,
   canonicalHost,
@@ -243,11 +250,11 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
     )
       consoleErrors.push(msg.text().slice(0, 300));
   };
-  const onResponse = (res: {
-    status(): number;
-    url(): string;
-    request(): { resourceType(): string };
-  }) => {
+  // Status of the last main-frame document, for a navigation that then fails (empty error body).
+  let documentStatus = 0;
+  const onResponse = (res: Response) => {
+    if (res.request().isNavigationRequest() && res.frame() === page.mainFrame())
+      documentStatus = res.status();
     const type = res.request().resourceType();
     if (
       res.status() >= 400 &&
@@ -310,6 +317,7 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
     return last && `blocked by network policy: ${last.host}:${last.port} (${last.reason})`;
   };
   if (error) error = refused() ?? error;
+  if (error && documentStatus >= 400) status = documentStatus;
 
   // A page that stops answering counts as not loaded: nothing on it can be read or used.
   const unresponsive = (e: unknown) => {

@@ -188,6 +188,8 @@ Fetched content is attacker-controlled input to code that runs in the scanner pr
   a looping page costs up to `max(60 s, 4 × timeout) + 2 × timeout` per task. A slow LLM counts
   towards the same limit.
 - A crashed renderer counts as a page that did not load.
+- Text labels kept for matching are clipped without a mark (links and headings at 80 characters,
+  a form's text at 200, 20 JSON-LD types per block). A term beyond the clip is not seen.
 - **Not handled:** a page that raises an error or logs a message of about 256 MB (2^28 characters)
   exceeds Node's string limit inside Playwright's transport, and the process exits without a
   report. No code here runs before that point. A service that embeds the library should run each

@@ -312,3 +312,13 @@ describe('safeFetch: bounded bodies', () => {
     expect(out.grownMiB).toBeLessThan(200);
   }, 60_000);
 });
+
+describe('an error answer with a body that cannot be decoded', () => {
+  it('keeps its status', async () => {
+    const { url } = await serve((_q, res) => {
+      res.writeHead(404, { 'content-encoding': 'gzip' });
+      res.end();
+    });
+    expect((await get(url)).status).toBe(404);
+  });
+});

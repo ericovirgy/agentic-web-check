@@ -47,6 +47,12 @@ snapshot or axe run failed, every check that read it and found nothing reports `
 verified"). `challenge-or-bot-wall` does the same when the plain HTTP copy was cut or could not be
 fetched.
 
+A linked page that fails to load or answers 403, 429 or 5xx, or a start page whose snapshot failed
+when more than one page was asked for, is missing evidence too: every check that reads the page list
+and would report `pass` reports `warn`; `na` stays `na`. One such link can therefore lower the score
+considerably. A linked page that answers 401, 404 or 410, starts a download, or is left out for
+redirecting off-origin or to a disallowed path does not count.
+
 ## 2. Dimensions and overall
 
 | Dimension | Question | Weight (no tasks) | Weight (with tasks) |

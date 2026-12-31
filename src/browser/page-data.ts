@@ -199,7 +199,10 @@ export const SECRET_PATTERNS: { name: string; regex: string }[] = [
   { name: 'private-key-block', regex: '-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----' },
   {
     name: 'jwt',
-    regex: '\\beyJ[A-Za-z0-9_-]{10,500}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\b',
+    // One attempt per run of token characters, and only for runs shaped like three segments: a
+    // header of any length is found in linear time. The token is the first capture group.
+    regex:
+      '(?<![A-Za-z0-9_-])(?=[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10})[A-Za-z0-9_-]*?(\\beyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,})',
   },
 ];
 
@@ -304,20 +307,24 @@ export const PAGE_DATA_SCRIPT = `(args) => {
 
   // Text is inspected in full; what is stored is bounded. A block that matches an instruction
   // pattern is always stored, with the match inside the stored window.
-  const injectionAt = (s) => injectionRe.reduce((best, re) => { const m = re.exec(s); return m && (best < 0 || m.index < best) ? m.index : best; }, -1);
-  const sampler = (max) => {
+  const firstInjection = (s) => injectionRe.reduce((best, re) => { const m = re.exec(s); return m && (!best || m.index < best.index) ? m : best; }, null);
+  const sampler = (max, field) => {
     let flagged = 0, plain = 0;
     return (text) => {
-      const at = injectionAt(text);
-      if (at < 0) return plain++ < max ? text.slice(0, 300) : null;
+      const hit = firstInjection(text);
+      if (!hit) return plain++ < max ? text.slice(0, 300) : null;
       if (flagged++ >= max) return null;
-      return at <= 180 ? text.slice(0, 300) : text.slice(at - 60, at + 240);
+      // The check matches again on what is stored, so the window has to hold the whole match.
+      const end = hit.index + hit[0].length;
+      const from = end <= 260 ? 0 : Math.max(0, hit.index - 60);
+      if (end + 40 - from > 2000) truncated.add(field);
+      return text.slice(from, Math.min(Math.max(from + 300, end + 40), from + 2000));
     };
   };
 
   // Hidden text blocks: leaf-ish elements with text, hidden by style, or aria-hidden
   const hiddenBlocks = [];
-  const sampleHidden = sampler(200);
+  const sampleHidden = sampler(200, 'hiddenBlocks');
   let textElements = 0;
   const seenHidden = new Set();
   const allEls = Array.from(document.querySelectorAll('body *'));
@@ -348,7 +355,7 @@ export const PAGE_DATA_SCRIPT = `(args) => {
   const htmlComments = [];
   try {
     const walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_COMMENT);
-    const sampleComment = sampler(100);
+    const sampleComment = sampler(100, 'htmlComments');
     let c, seen = 0;
     while ((c = walker.nextNode())) {
       if (++seen > 20000) { truncated.add('htmlComments'); break; }
@@ -520,7 +527,7 @@ export const PAGE_DATA_SCRIPT = `(args) => {
   for (const [where, src] of sources) {
     for (const p of secretPatterns) {
       const re = new RegExp(p.regex, 'g'); let m; let n = 0;
-      while ((m = re.exec(src)) && n < 3) { const v = m[0]; secretHits.push({ pattern: p.name, redacted: v.slice(0, 6) + '…' + v.slice(-3) + ' (' + v.length + ' chars)', where }); n++; }
+      while ((m = re.exec(src)) && n < 3) { const v = m[1] || m[0]; secretHits.push({ pattern: p.name, redacted: v.slice(0, 6) + '…' + v.slice(-3) + ' (' + v.length + ' chars)', where }); n++; }
     }
   }
 

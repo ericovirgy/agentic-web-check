@@ -151,10 +151,9 @@ function watchSamples(ctx: CheckContext): { ctx: CheckContext; cut: Set<string> 
   };
   const pages = ctx.pages.map(watch);
   const start = pages[ctx.pages.indexOf(ctx.start)] ?? watch(ctx.start);
-  // A linked page was not read (load failure or HTTP error), or the start page gave no snapshot
-  // to find links in.
+  // A linked page was not read, or the start page gave no snapshot to find links in.
   const unread =
-    ctx.pages.some((p) => p !== ctx.start && !p.skipped && (p.error || (p.status ?? 0) >= 400)) ||
+    ctx.pages.some((p) => p !== ctx.start && !p.skipped && isUnread(p)) ||
     ((ctx.options.pages ?? 3) > 1 && !!ctx.start.snapshot?.failed);
   return {
     ctx: {
@@ -170,9 +169,23 @@ function watchSamples(ctx: CheckContext): { ctx: CheckContext; cut: Set<string> 
   };
 }
 
-/** "Nothing found" in a partial sample is not a result: `pass` and `na` become `warn`. */
+/**
+ * A page the site refused (403, 429, 5xx) or that failed to load holds content nobody saw. A 404 or
+ * 410 has no content, and a 401 is the authentication boundary for any anonymous visitor.
+ */
+function isUnread(page: Pick<LoadedPage, 'error' | 'status'>): boolean {
+  const status = page.status ?? 0;
+  if (status === 401 || status === 404 || status === 410) return false;
+  return !!page.error || status === 403 || status === 429 || status >= 500;
+}
+
+/**
+ * "Nothing found" in a partial sample is not a result: `pass` and `na` become `warn`. When only a
+ * linked page is missing, `na` stays: what was read does not have the thing the check is about.
+ */
 function verified(out: CheckOutcome, cut: Set<string>): CheckOutcome {
-  if (cut.size === 0 || (out.status !== 'pass' && out.status !== 'na')) return out;
+  const sampled = cut.size > (cut.has('pages') ? 1 : 0);
+  if (cut.size === 0 || (out.status !== 'pass' && !(out.status === 'na' && sampled))) return out;
   const fields = [...cut].sort().join(', ');
   return {
     ...out,

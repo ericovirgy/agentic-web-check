@@ -146,6 +146,8 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
       log(`loading ${extraUrl}`);
       const p = await session.newPage();
       const loaded = await loadPage(p, extraUrl, { timeoutMs, log, blocked: policy.blocked });
+      // A link that starts a download is a file, not a page.
+      if (loaded.error?.includes('Download is starting')) loaded.skipped = true;
       // A linked page that redirects to another origin (SSO, external login) is not part of the site.
       if (!loaded.error && new URL(loaded.finalUrl).origin !== new URL(start.finalUrl).origin) {
         loaded.error = `redirected off-origin to ${loaded.finalUrl}`;

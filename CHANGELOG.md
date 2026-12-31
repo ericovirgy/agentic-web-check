@@ -26,9 +26,10 @@ its changes are included here.
 - A check that only saw part of its evidence reports `warn`, not `pass` or `na`
   (`challenge-or-bot-wall`, `hidden-instructions`, `exposed-secrets`, link, form, heading and
   control checks).
-- A linked page that fails to load or answers HTTP 400 or above, or a start page whose snapshot failed, also counts as missing
-  evidence for the site-wide checks. Pages left out on purpose (off-origin or disallowed redirect)
-  do not.
+- A linked page that fails to load or answers 403, 429 or 5xx, or a start page whose snapshot failed, also counts as missing
+  evidence for the site-wide checks: their `pass` becomes `warn`, so one such link can lower the
+  score considerably. Answers 401, 404 and 410, downloads and pages left out on purpose (off-origin
+  or disallowed redirect) do not count.
 - A page whose scripts never yield, or whose renderer crashes, counts as not loaded; a task that
   exceeds its time limit is `INCONCLUSIVE`.
 - The in-page samples are larger (for example 2,000 links, 500 headings, 100 iframes, the whole
