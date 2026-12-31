@@ -182,7 +182,8 @@ Fetched content is attacker-controlled input to code that runs in the scanner pr
   source, 2,000 links and so on). A check that reads a sample that was cut, or a snapshot or axe
   run that failed, reports `warn` instead of `pass` or `na`; so does the same check on a page that
   moved on to an HTTP error. A linked page that was served but could not be inspected (hang, crash,
-  HTML download) turns a `pass` into `warn` in the checks that read the page list (`na` stays).
+  HTML download) turns a `pass` into `warn` in the checks that read the page list (`na` stays;
+  `linked-pages-load`, which only judges how the links answered, is not changed).
   An error answer whose content arrives but cannot be inspected (a body that never ends, a script
   that never yields) is in this group too.
   A link that was merely inaccessible does not do this, so a safety `pass` refers only to the pages
