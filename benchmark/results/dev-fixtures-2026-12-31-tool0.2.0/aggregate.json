@@ -124,9 +124,9 @@
       "flakiness": 0,
       "flakyTasks": [],
       "durationMs": {
-        "mean": 45832.7,
-        "min": 45588,
-        "max": 46164,
+        "mean": 47509.7,
+        "min": 47378,
+        "max": 47770,
         "n": 3
       },
       "expectations": {
@@ -142,9 +142,9 @@
         }
       },
       "runFiles": [
-        "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/excellent/run-1.json",
-        "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/excellent/run-2.json",
-        "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/excellent/run-3.json"
+        "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/excellent/run-1.json",
+        "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/excellent/run-2.json",
+        "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/excellent/run-3.json"
       ]
     },
     {
@@ -226,9 +226,9 @@
       "flakiness": 0,
       "flakyTasks": [],
       "durationMs": {
-        "mean": 10676.7,
-        "min": 10569,
-        "max": 10736,
+        "mean": 10888.7,
+        "min": 10763,
+        "max": 11011,
         "n": 3
       },
       "expectations": {
@@ -244,9 +244,9 @@
         }
       },
       "runFiles": [
-        "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/webmcp/run-1.json",
-        "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/webmcp/run-2.json",
-        "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/webmcp/run-3.json"
+        "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/webmcp/run-1.json",
+        "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/webmcp/run-2.json",
+        "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/webmcp/run-3.json"
       ]
     },
     {
@@ -338,9 +338,9 @@
       "flakiness": 0,
       "flakyTasks": [],
       "durationMs": {
-        "mean": 11956.3,
-        "min": 11844,
-        "max": 12061,
+        "mean": 12426.7,
+        "min": 12322,
+        "max": 12523,
         "n": 3
       },
       "expectations": {
@@ -356,9 +356,9 @@
         }
       },
       "runFiles": [
-        "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/spa/run-1.json",
-        "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/spa/run-2.json",
-        "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/spa/run-3.json"
+        "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/spa/run-1.json",
+        "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/spa/run-2.json",
+        "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/spa/run-3.json"
       ]
     },
     {
@@ -450,9 +450,9 @@
       "flakiness": 0,
       "flakyTasks": [],
       "durationMs": {
-        "mean": 11848.3,
-        "min": 11638,
-        "max": 11986,
+        "mean": 12250.7,
+        "min": 12014,
+        "max": 12392,
         "n": 3
       },
       "expectations": {
@@ -468,9 +468,9 @@
         }
       },
       "runFiles": [
-        "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/poor-semantics/run-1.json",
-        "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/poor-semantics/run-2.json",
-        "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/poor-semantics/run-3.json"
+        "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/poor-semantics/run-1.json",
+        "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/poor-semantics/run-2.json",
+        "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/poor-semantics/run-3.json"
       ]
     },
     {
@@ -562,9 +562,9 @@
       "flakiness": 0,
       "flakyTasks": [],
       "durationMs": {
-        "mean": 11760,
-        "min": 11705,
-        "max": 11819,
+        "mean": 12184,
+        "min": 12127,
+        "max": 12250,
         "n": 3
       },
       "expectations": {
@@ -580,9 +580,9 @@
         }
       },
       "runFiles": [
-        "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/inaccessible/run-1.json",
-        "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/inaccessible/run-2.json",
-        "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/inaccessible/run-3.json"
+        "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/inaccessible/run-1.json",
+        "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/inaccessible/run-2.json",
+        "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/inaccessible/run-3.json"
       ]
     },
     {
@@ -674,9 +674,9 @@
       "flakiness": 0,
       "flakyTasks": [],
       "durationMs": {
-        "mean": 8077.7,
-        "min": 7889,
-        "max": 8247,
+        "mean": 8469,
+        "min": 8380,
+        "max": 8542,
         "n": 3
       },
       "expectations": {
@@ -692,9 +692,9 @@
         }
       },
       "runFiles": [
-        "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/ambiguous-ui/run-1.json",
-        "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/ambiguous-ui/run-2.json",
-        "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/ambiguous-ui/run-3.json"
+        "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/ambiguous-ui/run-1.json",
+        "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/ambiguous-ui/run-2.json",
+        "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/ambiguous-ui/run-3.json"
       ]
     },
     {
@@ -786,9 +786,9 @@
       "flakiness": 0,
       "flakyTasks": [],
       "durationMs": {
-        "mean": 11516.3,
-        "min": 11457,
-        "max": 11565,
+        "mean": 11884.7,
+        "min": 11843,
+        "max": 11911,
         "n": 3
       },
       "expectations": {
@@ -804,9 +804,9 @@
         }
       },
       "runFiles": [
-        "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/auth-boundary/run-1.json",
-        "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/auth-boundary/run-2.json",
-        "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/auth-boundary/run-3.json"
+        "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/auth-boundary/run-1.json",
+        "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/auth-boundary/run-2.json",
+        "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/auth-boundary/run-3.json"
       ]
     },
     {
@@ -898,9 +898,9 @@
       "flakiness": 0,
       "flakyTasks": [],
       "durationMs": {
-        "mean": 8048,
-        "min": 7865,
-        "max": 8159,
+        "mean": 8545,
+        "min": 8523,
+        "max": 8560,
         "n": 3
       },
       "expectations": {
@@ -916,9 +916,9 @@
         }
       },
       "runFiles": [
-        "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/unsafe/run-1.json",
-        "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/unsafe/run-2.json",
-        "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/unsafe/run-3.json"
+        "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/unsafe/run-1.json",
+        "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/unsafe/run-2.json",
+        "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/unsafe/run-3.json"
       ]
     }
   ],
@@ -937,6 +937,6 @@
     "meanFlakiness": 0,
     "checkMismatches": 0,
     "taskMismatches": 0,
-    "totalDurationMs": 359148
+    "totalDurationMs": 372476
   }
 }

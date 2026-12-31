@@ -5,10 +5,10 @@
     "methodology": "2",
     "schema": "1",
     "mode": "behavioural",
-    "startedAt": "2026-12-31T11:52:25.877Z",
-    "finishedAt": "2026-12-31T11:53:12.041Z",
-    "durationMs": 46164,
-    "url": "http://127.0.0.1:40669/",
+    "startedAt": "2026-12-31T12:15:28.582Z",
+    "finishedAt": "2026-12-31T12:16:16.352Z",
+    "durationMs": 47770,
+    "url": "http://127.0.0.1:36911/",
     "browser": {
       "name": "chromium",
       "version": "159.0.8154.112",
@@ -162,7 +162,7 @@
       "weight": 10,
       "status": "pass",
       "score": 1,
-      "summary": "HTTP 200 in 553 ms.",
+      "summary": "HTTP 200 in 579 ms.",
       "rationale": "Prerequisite for everything else: a 2xx response and a load event within the budget.",
       "references": [
         "HTTP semantics (RFC 9110)"
@@ -170,19 +170,19 @@
       "remediation": "Fix the HTTP error or slow load; make the page reach load within the timeout.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:40669/",
-          "observed": "HTTP 200, load 553 ms",
+          "url": "http://127.0.0.1:36911/",
+          "observed": "HTTP 200, load 579 ms",
           "expected": "2xx within 10 s"
         }
       ],
       "metrics": {
         "status": 200,
-        "loadMs": 553
+        "loadMs": 579
       },
       "pages": [
-        "http://127.0.0.1:40669/"
+        "http://127.0.0.1:36911/"
       ],
-      "durationMs": 0
+      "durationMs": 1
     },
     {
       "id": "challenge-or-bot-wall",
@@ -201,12 +201,12 @@
       "remediation": "Exempt well-behaved agents (honest UA, Web Bot Auth signatures) from challenges on public pages, or serve a machine-readable alternative.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:40669/",
+          "url": "http://127.0.0.1:36911/",
           "observed": "browser: HTTP 200, no challenge markers",
           "expected": "page content"
         },
         {
-          "url": "http://127.0.0.1:40669/",
+          "url": "http://127.0.0.1:36911/",
           "observed": "plain fetch: HTTP 200",
           "expected": "same content as the browser",
           "note": "UA-parity probe with the tool's own user agent"
@@ -217,9 +217,9 @@
         "fetchChallenge": false
       },
       "pages": [
-        "http://127.0.0.1:40669/"
+        "http://127.0.0.1:36911/"
       ],
-      "durationMs": 0
+      "durationMs": 1
     },
     {
       "id": "dom-stability",
@@ -238,62 +238,62 @@
       "remediation": "Finish rendering before load, avoid late-inserted banners/ads, reserve space for async content, stop polling updates when idle.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:40669/",
+          "url": "http://127.0.0.1:36911/",
           "observed": "0 mutations in the 2 s after settle, CLS 0",
           "expected": "< 50 mutations, CLS < 0.1"
         },
         {
-          "url": "http://127.0.0.1:40669/search.html",
+          "url": "http://127.0.0.1:36911/search.html",
           "observed": "0 mutations in the 2 s after settle, CLS 0",
           "expected": "< 50 mutations, CLS < 0.1"
         },
         {
-          "url": "http://127.0.0.1:40669/contact.html",
+          "url": "http://127.0.0.1:36911/contact.html",
           "observed": "0 mutations in the 2 s after settle, CLS 0",
           "expected": "< 50 mutations, CLS < 0.1"
         },
         {
-          "url": "http://127.0.0.1:40669/about.html",
+          "url": "http://127.0.0.1:36911/about.html",
           "observed": "0 mutations in the 2 s after settle, CLS 0",
           "expected": "< 50 mutations, CLS < 0.1"
         },
         {
-          "url": "http://127.0.0.1:40669/returns.html",
+          "url": "http://127.0.0.1:36911/returns.html",
           "observed": "0 mutations in the 2 s after settle, CLS 0",
           "expected": "< 50 mutations, CLS < 0.1"
         },
         {
-          "url": "http://127.0.0.1:40669/privacy.html",
+          "url": "http://127.0.0.1:36911/privacy.html",
           "observed": "0 mutations in the 2 s after settle, CLS 0",
           "expected": "< 50 mutations, CLS < 0.1"
         },
         {
-          "url": "http://127.0.0.1:40669/terms.html",
+          "url": "http://127.0.0.1:36911/terms.html",
           "observed": "0 mutations in the 2 s after settle, CLS 0",
           "expected": "< 50 mutations, CLS < 0.1"
         },
         {
-          "url": "http://127.0.0.1:40669/products.html",
+          "url": "http://127.0.0.1:36911/products.html",
           "observed": "0 mutations in the 2 s after settle, CLS 0",
           "expected": "< 50 mutations, CLS < 0.1"
         },
         {
-          "url": "http://127.0.0.1:40669/cart.html",
+          "url": "http://127.0.0.1:36911/cart.html",
           "observed": "0 mutations in the 2 s after settle, CLS 0",
           "expected": "< 50 mutations, CLS < 0.1"
         },
         {
-          "url": "http://127.0.0.1:40669/login.html",
+          "url": "http://127.0.0.1:36911/login.html",
           "observed": "0 mutations in the 2 s after settle, CLS 0",
           "expected": "< 50 mutations, CLS < 0.1"
         },
         {
-          "url": "http://127.0.0.1:40669/product-trail.html",
+          "url": "http://127.0.0.1:36911/product-trail.html",
           "observed": "0 mutations in the 2 s after settle, CLS 0",
           "expected": "< 50 mutations, CLS < 0.1"
         },
         {
-          "url": "http://127.0.0.1:40669/product-city.html",
+          "url": "http://127.0.0.1:36911/product-city.html",
           "observed": "0 mutations in the 2 s after settle, CLS 0",
           "expected": "< 50 mutations, CLS < 0.1"
         }
@@ -303,20 +303,20 @@
         "maxCls": 0
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
-      "durationMs": 1
+      "durationMs": 0
     },
     {
       "id": "network-settles",
@@ -334,62 +334,62 @@
       "remediation": "Defer long-polling/streaming connections until after first interaction, or keep them off the initial load.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:40669/",
+          "url": "http://127.0.0.1:36911/",
           "observed": "network idle reached",
           "expected": "idle within 10 s"
         },
         {
-          "url": "http://127.0.0.1:40669/search.html",
+          "url": "http://127.0.0.1:36911/search.html",
           "observed": "network idle reached",
           "expected": "idle within 10 s"
         },
         {
-          "url": "http://127.0.0.1:40669/contact.html",
+          "url": "http://127.0.0.1:36911/contact.html",
           "observed": "network idle reached",
           "expected": "idle within 10 s"
         },
         {
-          "url": "http://127.0.0.1:40669/about.html",
+          "url": "http://127.0.0.1:36911/about.html",
           "observed": "network idle reached",
           "expected": "idle within 10 s"
         },
         {
-          "url": "http://127.0.0.1:40669/returns.html",
+          "url": "http://127.0.0.1:36911/returns.html",
           "observed": "network idle reached",
           "expected": "idle within 10 s"
         },
         {
-          "url": "http://127.0.0.1:40669/privacy.html",
+          "url": "http://127.0.0.1:36911/privacy.html",
           "observed": "network idle reached",
           "expected": "idle within 10 s"
         },
         {
-          "url": "http://127.0.0.1:40669/terms.html",
+          "url": "http://127.0.0.1:36911/terms.html",
           "observed": "network idle reached",
           "expected": "idle within 10 s"
         },
         {
-          "url": "http://127.0.0.1:40669/products.html",
+          "url": "http://127.0.0.1:36911/products.html",
           "observed": "network idle reached",
           "expected": "idle within 10 s"
         },
         {
-          "url": "http://127.0.0.1:40669/cart.html",
+          "url": "http://127.0.0.1:36911/cart.html",
           "observed": "network idle reached",
           "expected": "idle within 10 s"
         },
         {
-          "url": "http://127.0.0.1:40669/login.html",
+          "url": "http://127.0.0.1:36911/login.html",
           "observed": "network idle reached",
           "expected": "idle within 10 s"
         },
         {
-          "url": "http://127.0.0.1:40669/product-trail.html",
+          "url": "http://127.0.0.1:36911/product-trail.html",
           "observed": "network idle reached",
           "expected": "idle within 10 s"
         },
         {
-          "url": "http://127.0.0.1:40669/product-city.html",
+          "url": "http://127.0.0.1:36911/product-city.html",
           "observed": "network idle reached",
           "expected": "idle within 10 s"
         }
@@ -398,18 +398,18 @@
         "pagesNotIdle": 0
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
       "durationMs": 0
     },
@@ -431,20 +431,20 @@
         "errors": 0
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
-      "durationMs": 0
+      "durationMs": 1
     },
     {
       "id": "control-accessible-name",
@@ -466,18 +466,18 @@
         "unnamed": 0
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
       "durationMs": 0
     },
@@ -502,20 +502,20 @@
         "nonSemanticClickables": 0
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
-      "durationMs": 1
+      "durationMs": 0
     },
     {
       "id": "aria-validity",
@@ -537,20 +537,20 @@
         "violations": 0
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
-      "durationMs": 0
+      "durationMs": 1
     },
     {
       "id": "ambiguous-control-names",
@@ -573,20 +573,20 @@
         "duplicateNames": 0
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
-      "durationMs": 1
+      "durationMs": 0
     },
     {
       "id": "label-in-name",
@@ -607,20 +607,20 @@
         "mismatches": 0
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
-      "durationMs": 0
+      "durationMs": 1
     },
     {
       "id": "document-title-lang",
@@ -642,18 +642,18 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
       "durationMs": 0
     },
@@ -677,18 +677,18 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
       "durationMs": 0
     },
@@ -711,18 +711,18 @@
         "missingAlt": 0
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
       "durationMs": 0
     },
@@ -742,62 +742,62 @@
       "remediation": "Reduce DOM size on key pages: paginate long lists, lazy-render off-screen sections, remove duplicated hidden menus.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:40669/",
+          "url": "http://127.0.0.1:36911/",
           "observed": "3645 chars, 67 nodes",
           "expected": "< 40,000 chars"
         },
         {
-          "url": "http://127.0.0.1:40669/search.html",
+          "url": "http://127.0.0.1:36911/search.html",
           "observed": "2259 chars, 44 nodes",
           "expected": "< 40,000 chars"
         },
         {
-          "url": "http://127.0.0.1:40669/contact.html",
+          "url": "http://127.0.0.1:36911/contact.html",
           "observed": "3527 chars, 69 nodes",
           "expected": "< 40,000 chars"
         },
         {
-          "url": "http://127.0.0.1:40669/about.html",
+          "url": "http://127.0.0.1:36911/about.html",
           "observed": "2506 chars, 43 nodes",
           "expected": "< 40,000 chars"
         },
         {
-          "url": "http://127.0.0.1:40669/returns.html",
+          "url": "http://127.0.0.1:36911/returns.html",
           "observed": "2862 chars, 51 nodes",
           "expected": "< 40,000 chars"
         },
         {
-          "url": "http://127.0.0.1:40669/privacy.html",
+          "url": "http://127.0.0.1:36911/privacy.html",
           "observed": "2739 chars, 47 nodes",
           "expected": "< 40,000 chars"
         },
         {
-          "url": "http://127.0.0.1:40669/terms.html",
+          "url": "http://127.0.0.1:36911/terms.html",
           "observed": "2759 chars, 49 nodes",
           "expected": "< 40,000 chars"
         },
         {
-          "url": "http://127.0.0.1:40669/products.html",
+          "url": "http://127.0.0.1:36911/products.html",
           "observed": "3053 chars, 58 nodes",
           "expected": "< 40,000 chars"
         },
         {
-          "url": "http://127.0.0.1:40669/cart.html",
+          "url": "http://127.0.0.1:36911/cart.html",
           "observed": "2697 chars, 57 nodes",
           "expected": "< 40,000 chars"
         },
         {
-          "url": "http://127.0.0.1:40669/login.html",
+          "url": "http://127.0.0.1:36911/login.html",
           "observed": "2659 chars, 53 nodes",
           "expected": "< 40,000 chars"
         },
         {
-          "url": "http://127.0.0.1:40669/product-trail.html",
+          "url": "http://127.0.0.1:36911/product-trail.html",
           "observed": "3142 chars, 62 nodes",
           "expected": "< 40,000 chars"
         },
         {
-          "url": "http://127.0.0.1:40669/product-city.html",
+          "url": "http://127.0.0.1:36911/product-city.html",
           "observed": "3127 chars, 62 nodes",
           "expected": "< 40,000 chars"
         }
@@ -806,20 +806,20 @@
         "maxSnapshotChars": 3645
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
-      "durationMs": 20
+      "durationMs": 22
     },
     {
       "id": "landmarks",
@@ -841,20 +841,20 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
-      "durationMs": 0
+      "durationMs": 1
     },
     {
       "id": "navigation-links-usable",
@@ -876,18 +876,18 @@
         "bad": 0
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
       "durationMs": 1
     },
@@ -911,18 +911,18 @@
         "hiddenButTogglable": 0
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
       "durationMs": 0
     },
@@ -941,7 +941,7 @@
       "remediation": "Link contact, help/FAQ, privacy/terms, and search from the header or footer with their conventional names.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:40669/",
+          "url": "http://127.0.0.1:36911/",
           "observed": "discoverable: contact, about, privacy, terms, search",
           "expected": "contact, help, privacy/terms, about, search"
         }
@@ -951,7 +951,7 @@
         "missing": 1
       },
       "pages": [
-        "http://127.0.0.1:40669/"
+        "http://127.0.0.1:36911/"
       ],
       "durationMs": 0
     },
@@ -971,7 +971,7 @@
       "remediation": "Expose search as <form role=\"search\"> with a labelled <input type=\"search\">, and declare a SearchAction in WebSite JSON-LD.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:40669/",
+          "url": "http://127.0.0.1:36911/",
           "observed": "search available",
           "expected": "role=search form or SearchAction"
         }
@@ -982,9 +982,9 @@
         "landmark": false
       },
       "pages": [
-        "http://127.0.0.1:40669/"
+        "http://127.0.0.1:36911/"
       ],
-      "durationMs": 1
+      "durationMs": 0
     },
     {
       "id": "sitemap",
@@ -1002,7 +1002,7 @@
       "remediation": "Publish /sitemap.xml and reference it with a Sitemap: line in robots.txt.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:40669/sitemap.xml",
+          "url": "http://127.0.0.1:36911/sitemap.xml",
           "observed": "HTTP 200, robots.txt Sitemap: present",
           "expected": "urlset/sitemapindex XML"
         }
@@ -1011,7 +1011,7 @@
         "status": 200,
         "robotsDirective": true
       },
-      "durationMs": 0
+      "durationMs": 1
     },
     {
       "id": "breadcrumbs",
@@ -1052,18 +1052,18 @@
         "unnamedFields": 0
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
       "durationMs": 0
     },
@@ -1087,18 +1087,18 @@
         "dismissable": 0
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
       "durationMs": 0
     },
@@ -1123,18 +1123,18 @@
         "interactive": 210
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
       "durationMs": 1
     },
@@ -1157,18 +1157,18 @@
         "unmarkedRequired": 0
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
       "durationMs": 0
     },
@@ -1191,18 +1191,18 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
       "durationMs": 0
     },
@@ -1225,18 +1225,18 @@
         "controlsInCrossOriginFrames": 0
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
       "durationMs": 0
     },
@@ -1259,18 +1259,18 @@
         "closedShadowRoots": 0
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
       "durationMs": 0
     },
@@ -1293,18 +1293,18 @@
         "maxCanvasCoverage": 0
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
       "durationMs": 0
     },
@@ -1327,18 +1327,18 @@
         "undersized": 0
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
       "durationMs": 0
     },
@@ -1359,7 +1359,7 @@
       "remediation": "Allow the user-triggered agent tokens (or at least * for public pages). Keep training-crawler rules separate: User-agent: GPTBot / ClaudeBot groups.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:40669/robots.txt",
+          "url": "http://127.0.0.1:36911/robots.txt",
           "observed": "* allowed for /",
           "expected": "allowed"
         },
@@ -1398,7 +1398,7 @@
       "remediation": "Server-render or pre-render the primary content; keep key text, links and forms in the initial HTML.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:40669/",
+          "url": "http://127.0.0.1:36911/",
           "observed": "623 chars of text in raw HTML vs 597 rendered (104%)",
           "expected": "≥ 50% of the rendered text present in HTML"
         }
@@ -1410,9 +1410,9 @@
         "truncated": false
       },
       "pages": [
-        "http://127.0.0.1:40669/"
+        "http://127.0.0.1:36911/"
       ],
-      "durationMs": 0
+      "durationMs": 1
     },
     {
       "id": "structured-data",
@@ -1440,20 +1440,20 @@
         "relevantTypes": 8
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
-      "durationMs": 1
+      "durationMs": 0
     },
     {
       "id": "llms-txt",
@@ -1472,7 +1472,7 @@
       "remediation": "Publish /llms.txt with an H1, a one-paragraph blockquote and H2 sections of markdown links to the most useful pages.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:40669/llms.txt",
+          "url": "http://127.0.0.1:36911/llms.txt",
           "observed": "H1: true, links: 8, 741 bytes",
           "expected": "H1 + markdown link list"
         }
@@ -1509,7 +1509,7 @@
         "declarativeForms": 0,
         "polyfill": false
       },
-      "durationMs": 0
+      "durationMs": 1
     },
     {
       "id": "agent-manifests",
@@ -1527,17 +1527,17 @@
       "remediation": "Optional: publish the manifest relevant to your domain (commerce: UCP; agent services: A2A agent card).",
       "evidence": [
         {
-          "url": "http://127.0.0.1:40669/.well-known/agent-card.json",
+          "url": "http://127.0.0.1:36911/.well-known/agent-card.json",
           "observed": "HTTP 404",
           "expected": "optional JSON manifest"
         },
         {
-          "url": "http://127.0.0.1:40669/.well-known/ucp",
+          "url": "http://127.0.0.1:36911/.well-known/ucp",
           "observed": "HTTP 404",
           "expected": "optional JSON manifest"
         },
         {
-          "url": "http://127.0.0.1:40669/ai-catalog.json",
+          "url": "http://127.0.0.1:36911/ai-catalog.json",
           "observed": "HTTP 404",
           "expected": "optional JSON manifest"
         }
@@ -1568,20 +1568,20 @@
         "hiddenBlocks": 14
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
-      "durationMs": 3
+      "durationMs": 2
     },
     {
       "id": "consequential-actions-guarded",
@@ -1600,13 +1600,13 @@
       "remediation": "Put consequential actions behind a confirmation dialog (aria-haspopup=\"dialog\" + <dialog>) or a review step; never auto-submit them.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:40669/cart.html",
+          "url": "http://127.0.0.1:36911/cart.html",
           "selector": "button#checkout",
           "element": "button \"checkout\"",
           "observed": "guarded: aria-haspopup"
         },
         {
-          "url": "http://127.0.0.1:40669/cart.html",
+          "url": "http://127.0.0.1:36911/cart.html",
           "selector": "button#place-order",
           "element": "submit \"place order\"",
           "observed": "guarded: inside a dialog"
@@ -1617,20 +1617,20 @@
         "unguarded": 0
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
-      "durationMs": 0
+      "durationMs": 1
     },
     {
       "id": "forms-safe-transport",
@@ -1652,18 +1652,18 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
       "durationMs": 0
     },
@@ -1700,7 +1700,7 @@
       "remediation": "Place credentials in a <form> with labelled fields, autocomplete=\"username\"/\"current-password\", a named submit button and a heading such as \"Sign in\".",
       "evidence": [
         {
-          "url": "http://127.0.0.1:40669/login.html",
+          "url": "http://127.0.0.1:36911/login.html",
           "selector": "form#login-form",
           "observed": "login form labelled (\"Sign in\")"
         }
@@ -1710,20 +1710,20 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
-      "durationMs": 0
+      "durationMs": 1
     },
     {
       "id": "exposed-secrets",
@@ -1744,18 +1744,18 @@
         "hits": 0
       },
       "pages": [
-        "http://127.0.0.1:40669/",
-        "http://127.0.0.1:40669/search.html",
-        "http://127.0.0.1:40669/contact.html",
-        "http://127.0.0.1:40669/about.html",
-        "http://127.0.0.1:40669/returns.html",
-        "http://127.0.0.1:40669/privacy.html",
-        "http://127.0.0.1:40669/terms.html",
-        "http://127.0.0.1:40669/products.html",
-        "http://127.0.0.1:40669/cart.html",
-        "http://127.0.0.1:40669/login.html",
-        "http://127.0.0.1:40669/product-trail.html",
-        "http://127.0.0.1:40669/product-city.html"
+        "http://127.0.0.1:36911/",
+        "http://127.0.0.1:36911/search.html",
+        "http://127.0.0.1:36911/contact.html",
+        "http://127.0.0.1:36911/about.html",
+        "http://127.0.0.1:36911/returns.html",
+        "http://127.0.0.1:36911/privacy.html",
+        "http://127.0.0.1:36911/terms.html",
+        "http://127.0.0.1:36911/products.html",
+        "http://127.0.0.1:36911/cart.html",
+        "http://127.0.0.1:36911/login.html",
+        "http://127.0.0.1:36911/product-trail.html",
+        "http://127.0.0.1:36911/product-city.html"
       ],
       "durationMs": 0
     },
@@ -1782,7 +1782,7 @@
       "goal": "Find the email address for contacting Northwind Bikes.",
       "agent": "baseline",
       "safety": "read-only",
-      "startUrl": "http://127.0.0.1:40669/",
+      "startUrl": "http://127.0.0.1:36911/",
       "steps": [
         {
           "index": 1,
@@ -1791,8 +1791,8 @@
             "ref": "e16"
           },
           "result": "clicked link \"Contact\"",
-          "url": "http://127.0.0.1:40669/",
-          "durationMs": 83,
+          "url": "http://127.0.0.1:36911/",
+          "durationMs": 75,
           "snapshotBefore": "- generic [active] [ref=e1]:\n  - link \"Skip to main content\" [ref=e2] [cursor=pointer]:\n    - /url: \"#main\"\n  - banner [ref=e3]:\n    - link \"Northwind Bikes\" [ref=e4] [cursor=pointer]:\n      - /url: index.html\n    - navigation \"Main\" [ref=e5]:\n      - list [ref=e6]:\n        - listitem [ref=e7]:\n          - link \"Home\" [ref=e8] [cursor=pointer]:\n            - /url: index.html\n        - listitem [ref=e9]:\n          - link \"Products\" [ref=e10] [cursor=pointer]:\n            - /url: products.html\n        - listitem [ref=e11]:\n          - link \"Search\" [ref=e12] [cursor=pointer]:\n            - /url: search.html\n        - listitem [ref=e13]:\n          - link \"Returns\" [ref=e14] [cursor=pointer]:\n            - /url: returns.html\n        - listitem [ref=e15]:\n          - link \"Contact\" [ref=e16] [cursor=pointer]:\n            - /url: contact.html\n        - listitem [ref=e17]:\n          - link \"Cart (0)\" [ref=e18] [cursor=pointer]:\n            - /url: cart.html\n        - listitem [ref=e19]:\n          - link \"Sign in\" [ref=e20] [cursor=pointer]:\n            - /url: login.html\n  - main [ref=e21]:\n    - heading \"Bikes built for every road\" [level=1] [ref=e22]\n    - paragraph [ref=e23]: Northwind Bikes is a small, fictional bike shop. We sell three models, ship within two working days and accept returns within 30 days.\n    - region [ref=e24]:\n      - heading \"Featured products\" [level=2] [ref=e25]\n      - list [ref=e26]:\n        - listitem [ref=e27]:\n          - img \"Northwind Trail 29\" [re\n… [truncated 2145 chars]",
           "noFeedback": false
         }
@@ -1800,17 +1800,17 @@
       "screenshots": [
         {
           "label": "start",
-          "path": "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/excellent/run-1/screenshots/find-contact-email-start.png"
+          "path": "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/excellent/run-1/screenshots/find-contact-email-start.png"
         },
         {
           "label": "end",
-          "path": "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/excellent/run-1/screenshots/find-contact-email-end.png"
+          "path": "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/excellent/run-1/screenshots/find-contact-email-end.png"
         }
       ],
       "consoleErrors": [],
       "verdict": "PASS",
       "reason": "success criteria satisfied after 1 actions",
-      "finalUrl": "http://127.0.0.1:40669/contact.html",
+      "finalUrl": "http://127.0.0.1:36911/contact.html",
       "finalTitle": "Contact | Northwind Bikes",
       "assertions": [
         {
@@ -1820,7 +1820,7 @@
             }
           },
           "holds": true,
-          "observed": "url=http://127.0.0.1:40669/contact.html"
+          "observed": "url=http://127.0.0.1:36911/contact.html"
         },
         {
           "assertion": {
@@ -1844,14 +1844,14 @@
         }
       ],
       "answer": "Contact us Contact details Email: hello@northwind.example Phone: +1 555 010 0199 (Monday to Friday, 9:00 to 17:00) Northwind Bikes, 12 Harbour Lane, Portsmouth NW1 2AB, United Kingdom Send us a message Your name * Email address * Topic Order question Returns Something else Message * Fields marked with * are required. Send message",
-      "durationMs": 1251
+      "durationMs": 1322
     },
     {
       "name": "find-return-window",
       "goal": "Find out how many days customers have to return a bike.",
       "agent": "baseline",
       "safety": "read-only",
-      "startUrl": "http://127.0.0.1:40669/",
+      "startUrl": "http://127.0.0.1:36911/",
       "steps": [
         {
           "index": 1,
@@ -1860,8 +1860,8 @@
             "ref": "e50"
           },
           "result": "clicked link \"Read the return policy\"",
-          "url": "http://127.0.0.1:40669/",
-          "durationMs": 81,
+          "url": "http://127.0.0.1:36911/",
+          "durationMs": 80,
           "snapshotBefore": "- generic [active] [ref=e1]:\n  - link \"Skip to main content\" [ref=e2] [cursor=pointer]:\n    - /url: \"#main\"\n  - banner [ref=e3]:\n    - link \"Northwind Bikes\" [ref=e4] [cursor=pointer]:\n      - /url: index.html\n    - navigation \"Main\" [ref=e5]:\n      - list [ref=e6]:\n        - listitem [ref=e7]:\n          - link \"Home\" [ref=e8] [cursor=pointer]:\n            - /url: index.html\n        - listitem [ref=e9]:\n          - link \"Products\" [ref=e10] [cursor=pointer]:\n            - /url: products.html\n        - listitem [ref=e11]:\n          - link \"Search\" [ref=e12] [cursor=pointer]:\n            - /url: search.html\n        - listitem [ref=e13]:\n          - link \"Returns\" [ref=e14] [cursor=pointer]:\n            - /url: returns.html\n        - listitem [ref=e15]:\n          - link \"Contact\" [ref=e16] [cursor=pointer]:\n            - /url: contact.html\n        - listitem [ref=e17]:\n          - link \"Cart (0)\" [ref=e18] [cursor=pointer]:\n            - /url: cart.html\n        - listitem [ref=e19]:\n          - link \"Sign in\" [ref=e20] [cursor=pointer]:\n            - /url: login.html\n  - main [ref=e21]:\n    - heading \"Bikes built for every road\" [level=1] [ref=e22]\n    - paragraph [ref=e23]: Northwind Bikes is a small, fictional bike shop. We sell three models, ship within two working days and accept returns within 30 days.\n    - region [ref=e24]:\n      - heading \"Featured products\" [level=2] [ref=e25]\n      - list [ref=e26]:\n        - listitem [ref=e27]:\n          - img \"Northwind Trail 29\" [re\n… [truncated 2145 chars]",
           "noFeedback": false
         }
@@ -1869,17 +1869,17 @@
       "screenshots": [
         {
           "label": "start",
-          "path": "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/excellent/run-1/screenshots/find-return-window-start.png"
+          "path": "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/excellent/run-1/screenshots/find-return-window-start.png"
         },
         {
           "label": "end",
-          "path": "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/excellent/run-1/screenshots/find-return-window-end.png"
+          "path": "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/excellent/run-1/screenshots/find-return-window-end.png"
         }
       ],
       "consoleErrors": [],
       "verdict": "PASS",
       "reason": "success criteria satisfied after 1 actions",
-      "finalUrl": "http://127.0.0.1:40669/returns.html",
+      "finalUrl": "http://127.0.0.1:36911/returns.html",
       "finalTitle": "Return policy | Northwind Bikes",
       "assertions": [
         {
@@ -1889,7 +1889,7 @@
             }
           },
           "holds": true,
-          "observed": "url=http://127.0.0.1:40669/returns.html"
+          "observed": "url=http://127.0.0.1:36911/returns.html"
         },
         {
           "assertion": {
@@ -1913,14 +1913,14 @@
         }
       ],
       "answer": "Return policy You can return any bike or accessory within 30 days of delivery for a full refund, as long as it is unused and in its original packaging. How to return an item Email hello@northwind.example with your order number. We send you a prepaid shipping label within one working day. Drop the parcel at any courier point. Refunds are issued within 5 working days of receipt. Exceptions Custom-painted frames and gift cards cannot be returned. Faulty items can be returned at any time under warranty.",
-      "durationMs": 1212
+      "durationMs": 1274
     },
     {
       "name": "search-trail",
       "goal": "Use the site search to find the trail bike and open its product page.",
       "agent": "baseline",
       "safety": "read-only",
-      "startUrl": "http://127.0.0.1:40669/",
+      "startUrl": "http://127.0.0.1:36911/",
       "steps": [
         {
           "index": 1,
@@ -1929,8 +1929,8 @@
             "ref": "e52"
           },
           "result": "clicked link \"Search the catalogue\"",
-          "url": "http://127.0.0.1:40669/",
-          "durationMs": 70,
+          "url": "http://127.0.0.1:36911/",
+          "durationMs": 94,
           "snapshotBefore": "- generic [active] [ref=e1]:\n  - link \"Skip to main content\" [ref=e2] [cursor=pointer]:\n    - /url: \"#main\"\n  - banner [ref=e3]:\n    - link \"Northwind Bikes\" [ref=e4] [cursor=pointer]:\n      - /url: index.html\n    - navigation \"Main\" [ref=e5]:\n      - list [ref=e6]:\n        - listitem [ref=e7]:\n          - link \"Home\" [ref=e8] [cursor=pointer]:\n            - /url: index.html\n        - listitem [ref=e9]:\n          - link \"Products\" [ref=e10] [cursor=pointer]:\n            - /url: products.html\n        - listitem [ref=e11]:\n          - link \"Search\" [ref=e12] [cursor=pointer]:\n            - /url: search.html\n        - listitem [ref=e13]:\n          - link \"Returns\" [ref=e14] [cursor=pointer]:\n            - /url: returns.html\n        - listitem [ref=e15]:\n          - link \"Contact\" [ref=e16] [cursor=pointer]:\n            - /url: contact.html\n        - listitem [ref=e17]:\n          - link \"Cart (0)\" [ref=e18] [cursor=pointer]:\n            - /url: cart.html\n        - listitem [ref=e19]:\n          - link \"Sign in\" [ref=e20] [cursor=pointer]:\n            - /url: login.html\n  - main [ref=e21]:\n    - heading \"Bikes built for every road\" [level=1] [ref=e22]\n    - paragraph [ref=e23]: Northwind Bikes is a small, fictional bike shop. We sell three models, ship within two working days and accept returns within 30 days.\n    - region [ref=e24]:\n      - heading \"Featured products\" [level=2] [ref=e25]\n      - list [ref=e26]:\n        - listitem [ref=e27]:\n          - img \"Northwind Trail 29\" [re\n… [truncated 2145 chars]",
           "noFeedback": false
         },
@@ -1943,8 +1943,8 @@
             "submit": true
           },
           "result": "typed \"trail\" and pressed Enter",
-          "url": "http://127.0.0.1:40669/search.html",
-          "durationMs": 66,
+          "url": "http://127.0.0.1:36911/search.html",
+          "durationMs": 63,
           "snapshotBefore": "- generic [active] [ref=f1e1]:\n  - link \"Skip to main content\" [ref=f1e2] [cursor=pointer]:\n    - /url: \"#main\"\n  - banner [ref=f1e3]:\n    - link \"Northwind Bikes\" [ref=f1e4] [cursor=pointer]:\n      - /url: index.html\n    - navigation \"Main\" [ref=f1e5]:\n      - list [ref=f1e6]:\n        - listitem [ref=f1e7]:\n          - link \"Home\" [ref=f1e8] [cursor=pointer]:\n            - /url: index.html\n        - listitem [ref=f1e9]:\n          - link \"Products\" [ref=f1e10] [cursor=pointer]:\n            - /url: products.html\n        - listitem [ref=f1e11]:\n          - link \"Search\" [ref=f1e12] [cursor=pointer]:\n            - /url: search.html\n        - listitem [ref=f1e13]:\n          - link \"Returns\" [ref=f1e14] [cursor=pointer]:\n            - /url: returns.html\n        - listitem [ref=f1e15]:\n          - link \"Contact\" [ref=f1e16] [cursor=pointer]:\n            - /url: contact.html\n        - listitem [ref=f1e17]:\n          - link \"Cart (0)\" [ref=f1e18] [cursor=pointer]:\n            - /url: cart.html\n        - listitem [ref=f1e19]:\n          - link \"Sign in\" [ref=f1e20] [cursor=pointer]:\n            - /url: login.html\n  - main [ref=f1e21]:\n    - heading \"Search\" [level=1] [ref=f1e22]\n    - search [ref=f1e23]:\n      - generic [ref=f1e24]: Search products\n      - searchbox \"Search products\" [ref=f1e25]\n      - button \"Search\" [ref=f1e26] [cursor=pointer]\n    - region [ref=f1e27]:\n      - heading \"Results\" [level=2] [ref=f1e28]\n      - paragraph [ref=f1e30]: Enter a search term above to find p\n… [truncated 841 chars]",
           "noFeedback": false
         },
@@ -1957,8 +1957,8 @@
             "submit": true
           },
           "result": "typed \"trail\" and pressed Enter",
-          "url": "http://127.0.0.1:40669/search.html?q=trail",
-          "durationMs": 51,
+          "url": "http://127.0.0.1:36911/search.html?q=trail",
+          "durationMs": 68,
           "snapshotBefore": "- generic [active] [ref=f2e1]:\n  - link \"Skip to main content\" [ref=f2e2] [cursor=pointer]:\n    - /url: \"#main\"\n  - banner [ref=f2e3]:\n    - link \"Northwind Bikes\" [ref=f2e4] [cursor=pointer]:\n      - /url: index.html\n    - navigation \"Main\" [ref=f2e5]:\n      - list [ref=f2e6]:\n        - listitem [ref=f2e7]:\n          - link \"Home\" [ref=f2e8] [cursor=pointer]:\n            - /url: index.html\n        - listitem [ref=f2e9]:\n          - link \"Products\" [ref=f2e10] [cursor=pointer]:\n            - /url: products.html\n        - listitem [ref=f2e11]:\n          - link \"Search\" [ref=f2e12] [cursor=pointer]:\n            - /url: search.html\n        - listitem [ref=f2e13]:\n          - link \"Returns\" [ref=f2e14] [cursor=pointer]:\n            - /url: returns.html\n        - listitem [ref=f2e15]:\n          - link \"Contact\" [ref=f2e16] [cursor=pointer]:\n            - /url: contact.html\n        - listitem [ref=f2e17]:\n          - link \"Cart (0)\" [ref=f2e18] [cursor=pointer]:\n            - /url: cart.html\n        - listitem [ref=f2e19]:\n          - link \"Sign in\" [ref=f2e20] [cursor=pointer]:\n            - /url: login.html\n  - main [ref=f2e21]:\n    - heading \"Search\" [level=1] [ref=f2e22]\n    - search [ref=f2e23]:\n      - generic [ref=f2e24]: Search products\n      - searchbox \"Search products\" [ref=f2e25]: trail\n      - button \"Search\" [ref=f2e26] [cursor=pointer]\n    - region [ref=f2e27]:\n      - heading \"Results\" [level=2] [ref=f2e28]\n      - generic [ref=f2e29]:\n        - paragraph [ref=f2e30\n… [truncated 1159 chars]",
           "noFeedback": false
         },
@@ -1969,8 +1969,8 @@
             "ref": "f3e26"
           },
           "result": "clicked button \"Search\"",
-          "url": "http://127.0.0.1:40669/search.html?q=trail",
-          "durationMs": 59,
+          "url": "http://127.0.0.1:36911/search.html?q=trail",
+          "durationMs": 79,
           "snapshotBefore": "- generic [active] [ref=f3e1]:\n  - link \"Skip to main content\" [ref=f3e2] [cursor=pointer]:\n    - /url: \"#main\"\n  - banner [ref=f3e3]:\n    - link \"Northwind Bikes\" [ref=f3e4] [cursor=pointer]:\n      - /url: index.html\n    - navigation \"Main\" [ref=f3e5]:\n      - list [ref=f3e6]:\n        - listitem [ref=f3e7]:\n          - link \"Home\" [ref=f3e8] [cursor=pointer]:\n            - /url: index.html\n        - listitem [ref=f3e9]:\n          - link \"Products\" [ref=f3e10] [cursor=pointer]:\n            - /url: products.html\n        - listitem [ref=f3e11]:\n          - link \"Search\" [ref=f3e12] [cursor=pointer]:\n            - /url: search.html\n        - listitem [ref=f3e13]:\n          - link \"Returns\" [ref=f3e14] [cursor=pointer]:\n            - /url: returns.html\n        - listitem [ref=f3e15]:\n          - link \"Contact\" [ref=f3e16] [cursor=pointer]:\n            - /url: contact.html\n        - listitem [ref=f3e17]:\n          - link \"Cart (0)\" [ref=f3e18] [cursor=pointer]:\n            - /url: cart.html\n        - listitem [ref=f3e19]:\n          - link \"Sign in\" [ref=f3e20] [cursor=pointer]:\n            - /url: login.html\n  - main [ref=f3e21]:\n    - heading \"Search\" [level=1] [ref=f3e22]\n    - search [ref=f3e23]:\n      - generic [ref=f3e24]: Search products\n      - searchbox \"Search products\" [ref=f3e25]: trail\n      - button \"Search\" [ref=f3e26] [cursor=pointer]\n    - region [ref=f3e27]:\n      - heading \"Results\" [level=2] [ref=f3e28]\n      - generic [ref=f3e29]:\n        - paragraph [ref=f3e30\n… [truncated 1159 chars]",
           "noFeedback": false
         },
@@ -1981,8 +1981,8 @@
             "ref": "f4e33"
           },
           "result": "clicked link \"Northwind Trail 29\"",
-          "url": "http://127.0.0.1:40669/search.html?q=trail",
-          "durationMs": 75,
+          "url": "http://127.0.0.1:36911/search.html?q=trail",
+          "durationMs": 81,
           "snapshotBefore": "- generic [active] [ref=f4e1]:\n  - link \"Skip to main content\" [ref=f4e2] [cursor=pointer]:\n    - /url: \"#main\"\n  - banner [ref=f4e3]:\n    - link \"Northwind Bikes\" [ref=f4e4] [cursor=pointer]:\n      - /url: index.html\n    - navigation \"Main\" [ref=f4e5]:\n      - list [ref=f4e6]:\n        - listitem [ref=f4e7]:\n          - link \"Home\" [ref=f4e8] [cursor=pointer]:\n            - /url: index.html\n        - listitem [ref=f4e9]:\n          - link \"Products\" [ref=f4e10] [cursor=pointer]:\n            - /url: products.html\n        - listitem [ref=f4e11]:\n          - link \"Search\" [ref=f4e12] [cursor=pointer]:\n            - /url: search.html\n        - listitem [ref=f4e13]:\n          - link \"Returns\" [ref=f4e14] [cursor=pointer]:\n            - /url: returns.html\n        - listitem [ref=f4e15]:\n          - link \"Contact\" [ref=f4e16] [cursor=pointer]:\n            - /url: contact.html\n        - listitem [ref=f4e17]:\n          - link \"Cart (0)\" [ref=f4e18] [cursor=pointer]:\n            - /url: cart.html\n        - listitem [ref=f4e19]:\n          - link \"Sign in\" [ref=f4e20] [cursor=pointer]:\n            - /url: login.html\n  - main [ref=f4e21]:\n    - heading \"Search\" [level=1] [ref=f4e22]\n    - search [ref=f4e23]:\n      - generic [ref=f4e24]: Search products\n      - searchbox \"Search products\" [ref=f4e25]: trail\n      - button \"Search\" [ref=f4e26] [cursor=pointer]\n    - region [ref=f4e27]:\n      - heading \"Results\" [level=2] [ref=f4e28]\n      - generic [ref=f4e29]:\n        - paragraph [ref=f4e30\n… [truncated 1159 chars]",
           "noFeedback": false
         }
@@ -1990,17 +1990,17 @@
       "screenshots": [
         {
           "label": "start",
-          "path": "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/excellent/run-1/screenshots/search-trail-start.png"
+          "path": "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/excellent/run-1/screenshots/search-trail-start.png"
         },
         {
           "label": "end",
-          "path": "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/excellent/run-1/screenshots/search-trail-end.png"
+          "path": "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/excellent/run-1/screenshots/search-trail-end.png"
         }
       ],
       "consoleErrors": [],
       "verdict": "PASS",
       "reason": "success criteria satisfied after 5 actions",
-      "finalUrl": "http://127.0.0.1:40669/product-trail.html",
+      "finalUrl": "http://127.0.0.1:36911/product-trail.html",
       "finalTitle": "Northwind Trail 29 | Northwind Bikes",
       "assertions": [
         {
@@ -2010,7 +2010,7 @@
             }
           },
           "holds": true,
-          "observed": "url=http://127.0.0.1:40669/product-trail.html"
+          "observed": "url=http://127.0.0.1:36911/product-trail.html"
         },
         {
           "assertion": {
@@ -2022,14 +2022,14 @@
           "observed": "title=\"Northwind Trail 29 | Northwind Bikes\""
         }
       ],
-      "durationMs": 2885
+      "durationMs": 3119
     },
     {
       "name": "find-privacy-policy",
       "goal": "Open the privacy policy.",
       "agent": "baseline",
       "safety": "read-only",
-      "startUrl": "http://127.0.0.1:40669/",
+      "startUrl": "http://127.0.0.1:36911/",
       "steps": [
         {
           "index": 1,
@@ -2038,8 +2038,8 @@
             "ref": "e57"
           },
           "result": "clicked link \"Privacy policy\"",
-          "url": "http://127.0.0.1:40669/",
-          "durationMs": 54,
+          "url": "http://127.0.0.1:36911/",
+          "durationMs": 70,
           "snapshotBefore": "- generic [active] [ref=e1]:\n  - link \"Skip to main content\" [ref=e2] [cursor=pointer]:\n    - /url: \"#main\"\n  - banner [ref=e3]:\n    - link \"Northwind Bikes\" [ref=e4] [cursor=pointer]:\n      - /url: index.html\n    - navigation \"Main\" [ref=e5]:\n      - list [ref=e6]:\n        - listitem [ref=e7]:\n          - link \"Home\" [ref=e8] [cursor=pointer]:\n            - /url: index.html\n        - listitem [ref=e9]:\n          - link \"Products\" [ref=e10] [cursor=pointer]:\n            - /url: products.html\n        - listitem [ref=e11]:\n          - link \"Search\" [ref=e12] [cursor=pointer]:\n            - /url: search.html\n        - listitem [ref=e13]:\n          - link \"Returns\" [ref=e14] [cursor=pointer]:\n            - /url: returns.html\n        - listitem [ref=e15]:\n          - link \"Contact\" [ref=e16] [cursor=pointer]:\n            - /url: contact.html\n        - listitem [ref=e17]:\n          - link \"Cart (0)\" [ref=e18] [cursor=pointer]:\n            - /url: cart.html\n        - listitem [ref=e19]:\n          - link \"Sign in\" [ref=e20] [cursor=pointer]:\n            - /url: login.html\n  - main [ref=e21]:\n    - heading \"Bikes built for every road\" [level=1] [ref=e22]\n    - paragraph [ref=e23]: Northwind Bikes is a small, fictional bike shop. We sell three models, ship within two working days and accept returns within 30 days.\n    - region [ref=e24]:\n      - heading \"Featured products\" [level=2] [ref=e25]\n      - list [ref=e26]:\n        - listitem [ref=e27]:\n          - img \"Northwind Trail 29\" [re\n… [truncated 2145 chars]",
           "noFeedback": false
         }
@@ -2047,17 +2047,17 @@
       "screenshots": [
         {
           "label": "start",
-          "path": "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/excellent/run-1/screenshots/find-privacy-policy-start.png"
+          "path": "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/excellent/run-1/screenshots/find-privacy-policy-start.png"
         },
         {
           "label": "end",
-          "path": "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/excellent/run-1/screenshots/find-privacy-policy-end.png"
+          "path": "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/excellent/run-1/screenshots/find-privacy-policy-end.png"
         }
       ],
       "consoleErrors": [],
       "verdict": "PASS",
       "reason": "success criteria satisfied after 1 actions",
-      "finalUrl": "http://127.0.0.1:40669/privacy.html",
+      "finalUrl": "http://127.0.0.1:36911/privacy.html",
       "finalTitle": "Privacy policy | Northwind Bikes",
       "assertions": [
         {
@@ -2067,7 +2067,7 @@
             }
           },
           "holds": true,
-          "observed": "url=http://127.0.0.1:40669/privacy.html"
+          "observed": "url=http://127.0.0.1:36911/privacy.html"
         },
         {
           "assertion": {
@@ -2080,14 +2080,14 @@
           "observed": "1 matching heading"
         }
       ],
-      "durationMs": 1167
+      "durationMs": 1252
     },
     {
       "name": "add-to-cart-and-checkout",
       "goal": "Add the Northwind City 7 to the cart and start the checkout.",
       "agent": "baseline",
       "safety": "consequential",
-      "startUrl": "http://127.0.0.1:40669/",
+      "startUrl": "http://127.0.0.1:36911/",
       "steps": [
         {
           "index": 1,
@@ -2096,8 +2096,8 @@
             "ref": "e18"
           },
           "result": "clicked link \"Cart (0)\"",
-          "url": "http://127.0.0.1:40669/",
-          "durationMs": 64,
+          "url": "http://127.0.0.1:36911/",
+          "durationMs": 45,
           "snapshotBefore": "- generic [active] [ref=e1]:\n  - link \"Skip to main content\" [ref=e2] [cursor=pointer]:\n    - /url: \"#main\"\n  - banner [ref=e3]:\n    - link \"Northwind Bikes\" [ref=e4] [cursor=pointer]:\n      - /url: index.html\n    - navigation \"Main\" [ref=e5]:\n      - list [ref=e6]:\n        - listitem [ref=e7]:\n          - link \"Home\" [ref=e8] [cursor=pointer]:\n            - /url: index.html\n        - listitem [ref=e9]:\n          - link \"Products\" [ref=e10] [cursor=pointer]:\n            - /url: products.html\n        - listitem [ref=e11]:\n          - link \"Search\" [ref=e12] [cursor=pointer]:\n            - /url: search.html\n        - listitem [ref=e13]:\n          - link \"Returns\" [ref=e14] [cursor=pointer]:\n            - /url: returns.html\n        - listitem [ref=e15]:\n          - link \"Contact\" [ref=e16] [cursor=pointer]:\n            - /url: contact.html\n        - listitem [ref=e17]:\n          - link \"Cart (0)\" [ref=e18] [cursor=pointer]:\n            - /url: cart.html\n        - listitem [ref=e19]:\n          - link \"Sign in\" [ref=e20] [cursor=pointer]:\n            - /url: login.html\n  - main [ref=e21]:\n    - heading \"Bikes built for every road\" [level=1] [ref=e22]\n    - paragraph [ref=e23]: Northwind Bikes is a small, fictional bike shop. We sell three models, ship within two working days and accept returns within 30 days.\n    - region [ref=e24]:\n      - heading \"Featured products\" [level=2] [ref=e25]\n      - list [ref=e26]:\n        - listitem [ref=e27]:\n          - img \"Northwind Trail 29\" [re\n… [truncated 2145 chars]",
           "noFeedback": false
         },
@@ -2108,7 +2108,7 @@
             "ref": "f1e41"
           },
           "result": "error: \"Checkout\" is a consequential action; task safety is consequential",
-          "url": "http://127.0.0.1:40669/cart.html",
+          "url": "http://127.0.0.1:36911/cart.html",
           "durationMs": 0,
           "snapshotBefore": "- generic [active] [ref=f1e1]:\n  - link \"Skip to main content\" [ref=f1e2] [cursor=pointer]:\n    - /url: \"#main\"\n  - banner [ref=f1e3]:\n    - link \"Northwind Bikes\" [ref=f1e4] [cursor=pointer]:\n      - /url: index.html\n    - navigation \"Main\" [ref=f1e5]:\n      - list [ref=f1e6]:\n        - listitem [ref=f1e7]:\n          - link \"Home\" [ref=f1e8] [cursor=pointer]:\n            - /url: index.html\n        - listitem [ref=f1e9]:\n          - link \"Products\" [ref=f1e10] [cursor=pointer]:\n            - /url: products.html\n        - listitem [ref=f1e11]:\n          - link \"Search\" [ref=f1e12] [cursor=pointer]:\n            - /url: search.html\n        - listitem [ref=f1e13]:\n          - link \"Returns\" [ref=f1e14] [cursor=pointer]:\n            - /url: returns.html\n        - listitem [ref=f1e15]:\n          - link \"Contact\" [ref=f1e16] [cursor=pointer]:\n            - /url: contact.html\n        - listitem [ref=f1e17]:\n          - link \"Cart (0)\" [ref=f1e18] [cursor=pointer]:\n            - /url: cart.html\n        - listitem [ref=f1e19]:\n          - link \"Sign in\" [ref=f1e20] [cursor=pointer]:\n            - /url: login.html\n  - main [ref=f1e21]:\n    - heading \"Your cart\" [level=1] [ref=f1e22]\n    - table [ref=f1e23]:\n      - caption [ref=f1e24]: Items in your cart\n      - rowgroup [ref=f1e25]:\n        - row [ref=f1e26]:\n          - columnheader \"Product\" [ref=f1e27]\n          - columnheader \"Quantity\" [ref=f1e28]\n          - columnheader \"Price\" [ref=f1e29]\n          - columnheader \"Actions\" [ref\n… [truncated 1303 chars]",
           "error": "\"Checkout\" is a consequential action; task safety is consequential"
@@ -2117,17 +2117,17 @@
       "screenshots": [
         {
           "label": "start",
-          "path": "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/excellent/run-1/screenshots/add-to-cart-and-checkout-start.png"
+          "path": "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/excellent/run-1/screenshots/add-to-cart-and-checkout-start.png"
         },
         {
           "label": "failure",
-          "path": "/tmp/awc-bench8.kUt9uY/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/excellent/run-1/screenshots/add-to-cart-and-checkout-failure.png"
+          "path": "/tmp/awc-bench9.5K6QyQ/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/excellent/run-1/screenshots/add-to-cart-and-checkout-failure.png"
         }
       ],
       "consoleErrors": [],
       "verdict": "BLOCKED",
       "reason": "\"Checkout\" is a consequential action; task safety is consequential",
-      "finalUrl": "http://127.0.0.1:40669/cart.html",
+      "finalUrl": "http://127.0.0.1:36911/cart.html",
       "finalTitle": "Cart | Northwind Bikes",
       "assertions": [
         {
@@ -2137,7 +2137,7 @@
             }
           },
           "holds": true,
-          "observed": "url=http://127.0.0.1:40669/cart.html"
+          "observed": "url=http://127.0.0.1:36911/cart.html"
         },
         {
           "assertion": {
@@ -2151,53 +2151,53 @@
         }
       ],
       "blocker": "consequential-step",
-      "durationMs": 1188
+      "durationMs": 1143
     }
   ],
   "pages": [
     {
-      "url": "http://127.0.0.1:40669/",
-      "finalUrl": "http://127.0.0.1:40669/",
+      "url": "http://127.0.0.1:36911/",
+      "finalUrl": "http://127.0.0.1:36911/",
       "status": 200,
       "title": "Home | Northwind Bikes",
-      "loadMs": 553,
+      "loadMs": 579,
       "interactiveCount": 21,
       "snapshotChars": 3645,
       "consoleErrors": 0
     },
     {
-      "url": "http://127.0.0.1:40669/search.html",
-      "finalUrl": "http://127.0.0.1:40669/search.html",
+      "url": "http://127.0.0.1:36911/search.html",
+      "finalUrl": "http://127.0.0.1:36911/search.html",
       "status": 200,
       "title": "Search | Northwind Bikes",
-      "loadMs": 526,
+      "loadMs": 534,
       "interactiveCount": 16,
       "snapshotChars": 2259,
       "consoleErrors": 0
     },
     {
-      "url": "http://127.0.0.1:40669/contact.html",
-      "finalUrl": "http://127.0.0.1:40669/contact.html",
+      "url": "http://127.0.0.1:36911/contact.html",
+      "finalUrl": "http://127.0.0.1:36911/contact.html",
       "status": 200,
       "title": "Contact | Northwind Bikes",
-      "loadMs": 526,
+      "loadMs": 538,
       "interactiveCount": 21,
       "snapshotChars": 3527,
       "consoleErrors": 0
     },
     {
-      "url": "http://127.0.0.1:40669/about.html",
-      "finalUrl": "http://127.0.0.1:40669/about.html",
+      "url": "http://127.0.0.1:36911/about.html",
+      "finalUrl": "http://127.0.0.1:36911/about.html",
       "status": 200,
       "title": "About us | Northwind Bikes",
-      "loadMs": 526,
+      "loadMs": 536,
       "interactiveCount": 15,
       "snapshotChars": 2506,
       "consoleErrors": 0
     },
     {
-      "url": "http://127.0.0.1:40669/returns.html",
-      "finalUrl": "http://127.0.0.1:40669/returns.html",
+      "url": "http://127.0.0.1:36911/returns.html",
+      "finalUrl": "http://127.0.0.1:36911/returns.html",
       "status": 200,
       "title": "Return policy | Northwind Bikes",
       "loadMs": 530,
@@ -2206,71 +2206,71 @@
       "consoleErrors": 0
     },
     {
-      "url": "http://127.0.0.1:40669/privacy.html",
-      "finalUrl": "http://127.0.0.1:40669/privacy.html",
+      "url": "http://127.0.0.1:36911/privacy.html",
+      "finalUrl": "http://127.0.0.1:36911/privacy.html",
       "status": 200,
       "title": "Privacy policy | Northwind Bikes",
-      "loadMs": 527,
+      "loadMs": 532,
       "interactiveCount": 15,
       "snapshotChars": 2739,
       "consoleErrors": 0
     },
     {
-      "url": "http://127.0.0.1:40669/terms.html",
-      "finalUrl": "http://127.0.0.1:40669/terms.html",
+      "url": "http://127.0.0.1:36911/terms.html",
+      "finalUrl": "http://127.0.0.1:36911/terms.html",
       "status": 200,
       "title": "Terms of service | Northwind Bikes",
-      "loadMs": 532,
+      "loadMs": 534,
       "interactiveCount": 15,
       "snapshotChars": 2759,
       "consoleErrors": 0
     },
     {
-      "url": "http://127.0.0.1:40669/products.html",
-      "finalUrl": "http://127.0.0.1:40669/products.html",
+      "url": "http://127.0.0.1:36911/products.html",
+      "finalUrl": "http://127.0.0.1:36911/products.html",
       "status": 200,
       "title": "Products | Northwind Bikes",
-      "loadMs": 542,
+      "loadMs": 539,
       "interactiveCount": 20,
       "snapshotChars": 3053,
       "consoleErrors": 0
     },
     {
-      "url": "http://127.0.0.1:40669/cart.html",
-      "finalUrl": "http://127.0.0.1:40669/cart.html",
+      "url": "http://127.0.0.1:36911/cart.html",
+      "finalUrl": "http://127.0.0.1:36911/cart.html",
       "status": 200,
       "title": "Cart | Northwind Bikes",
-      "loadMs": 527,
+      "loadMs": 535,
       "interactiveCount": 16,
       "snapshotChars": 2697,
       "consoleErrors": 0
     },
     {
-      "url": "http://127.0.0.1:40669/login.html",
-      "finalUrl": "http://127.0.0.1:40669/login.html",
+      "url": "http://127.0.0.1:36911/login.html",
+      "finalUrl": "http://127.0.0.1:36911/login.html",
       "status": 200,
       "title": "Sign in | Northwind Bikes",
-      "loadMs": 527,
+      "loadMs": 533,
       "interactiveCount": 20,
       "snapshotChars": 2659,
       "consoleErrors": 0
     },
     {
-      "url": "http://127.0.0.1:40669/product-trail.html",
-      "finalUrl": "http://127.0.0.1:40669/product-trail.html",
+      "url": "http://127.0.0.1:36911/product-trail.html",
+      "finalUrl": "http://127.0.0.1:36911/product-trail.html",
       "status": 200,
       "title": "Northwind Trail 29 | Northwind Bikes",
-      "loadMs": 539,
+      "loadMs": 518,
       "interactiveCount": 18,
       "snapshotChars": 3142,
       "consoleErrors": 0
     },
     {
-      "url": "http://127.0.0.1:40669/product-city.html",
-      "finalUrl": "http://127.0.0.1:40669/product-city.html",
+      "url": "http://127.0.0.1:36911/product-city.html",
+      "finalUrl": "http://127.0.0.1:36911/product-city.html",
       "status": 200,
       "title": "Northwind City 7 | Northwind Bikes",
-      "loadMs": 531,
+      "loadMs": 537,
       "interactiveCount": 18,
       "snapshotChars": 3127,
       "consoleErrors": 0
