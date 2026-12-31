@@ -381,3 +381,18 @@ ended the whole scan, linked pages that were never inspected while the checks pa
 error pages with content, HTML served as a download), a long injection match cut by its stored
 window, and long JWT headers no longer detected. One finding is open: a page error message of about
 256 MB ends the process inside Playwright's transport.
+
+## Release readiness (0.2.0)
+
+Added: per-link reporting of broken links, the robots.txt redirect stop, and the supervised worker
+process, which turns the open finding above into a structured failure for the CLI and
+`scanIsolated()` (the in-process `scan()` still ends).
+
+A review of these changes found, and fixes: a page that moved by script to an empty 4xx/5xx passed
+the content checks with a blank document; a first correction discarded the final document and hid
+findings (the document is now inspected and the sample marked incomplete); process group and pid
+reuse could have led the supervisor to kill unrelated processes; the robots.txt stop replaced a bot
+wall failure with `na`.
+
+Open: Chromium runs without its sandbox and with the operator's environment; the process limits are
+resource limits, not a security boundary; see `docs/SECURITY-MODEL.md`.

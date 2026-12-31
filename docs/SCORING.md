@@ -48,15 +48,18 @@ snapshot or axe run failed, every check that read it and found nothing reports `
 verified"). `challenge-or-bot-wall` does the same when the plain HTTP copy was cut or could not be
 fetched.
 
-A linked page that fails to load or answers 403, 429 or 5xx, or a start page whose snapshot failed
-when more than one page was asked for, is missing evidence too: every check that reads the page list
-and would report `pass` reports `warn`; `na` stays `na`. One such link can therefore lower the score
-considerably. A linked page that answers 401, 404 or 410 (and is not left half loaded) or starts a
-download declared as something other than HTML does not count. A 401 with a challenge the browser
-cannot answer (HTTP Basic, Digest, NTLM) depends on the Chromium build: if the body is displayed it is inspected
-like any error page, and otherwise the page counts. A link that redirects off-origin or
-to a disallowed path is left out without counting only when the site served no page of its own
-first, and the destination loaded; a page that moved on by script or meta refresh counts.
+A linked page that was served but not inspected (hang, crash, HTML download, a script or meta
+refresh elsewhere), or a start page whose snapshot failed when more than one page was asked for, is
+missing evidence too: every check that reads the page list and would report `pass` reports `warn`;
+`na` stays `na`. A page that moves on to an HTTP error is inspected as it ends up, counts against
+`page-load` or `linked-pages-load`, and cannot pass the content checks.
+
+A link that is only inaccessible (403, 429, 5xx, 404, 410, network failure) does not change other
+checks: `linked-pages-load` reports it. A link that redirects off-origin or to a disallowed path is
+left out without counting when the site served no page of its own first and the destination loaded.
+
+**robots.txt redirect limit.** After more than five redirects nothing else is requested:
+`robots-agent-access` warns, checks that need the other probes are `na`, tasks are `BLOCKED`.
 
 ## 2. Dimensions and overall
 
@@ -189,6 +192,7 @@ Abbreviations: WCAG = WCAG 2.2 success criterion; LH = Lighthouse audit id; FM =
 | `page-load` | 10 | prerequisite (gate) | final HTTP status 2xx/3xx→2xx, load event within budget. When the start page does not load, every other check except `challenge-or-bot-wall` is `na`, so RELIABILITY is the only scored dimension and the overall is 0 |
 | `challenge-or-bot-wall` | 10 | WCAG 3.3.8; FM: access/CAPTCHA/loading errors are 51% of Online-Mind2Web failures | 403/429/503 with challenge markers (`cf-challenge`, `recaptcha`, `hcaptcha`, `turnstile`, "verify you are human"); UA-parity probe: plain `fetch` with our UA vs rendered browser |
 | `dom-stability` | 7 | FM: stale refs after mutations (Playwright MCP, agent-browser) | mutation count in the 2 s after `load`+network idle; layout shift score via `PerformanceObserver` |
+| `linked-pages-load` | 7 | HTTP semantics (RFC 9110) | scanned linked pages: 5xx fail; 403, 429, 404, 410 or unreachable warn; 401 passes; `na` when no linked page was scanned |
 | `network-settles` | 3 | FM: `networkidle` never reached on SSE/WebSocket sites | network idle reached within 10 s |
 | `console-errors` | 3 | runtime errors correlate with broken interactions (INFERENCE) | uncaught exceptions and failed resource loads of scripts |
 

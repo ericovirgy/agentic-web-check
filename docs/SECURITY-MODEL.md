@@ -17,7 +17,10 @@ Report vulnerabilities in the tool as described in `SECURITY.md`.
 
 ## What page content can reach
 
-**Browser sandbox.** Pages run only inside Playwright's Chromium. The tool never evaluates page
+**Browser.** Pages run only inside Playwright's Chromium, which is started **without the Chromium
+sandbox** (Playwright's default, `--no-sandbox`): a renderer exploit would run with the rights of
+the user who started the scan, including the environment variables. Scan sites you do not trust
+inside a VM or container with no secrets. The tool never evaluates page
 content outside the browser: no `eval` of page strings in Node, no execution of downloaded files.
 Data leaves the page through `page.evaluate` as plain JSON (`PAGE_DATA_SCRIPT`, `INIT_SCRIPT` state)
 and through Playwright's accessibility snapshot, and is handled as data. Snapshots and evidence are
@@ -52,7 +55,9 @@ passes `--insecure` (or `AWC_INSECURE=1`), which should not be used against the 
 `http(s)` only, skipping links with consequential names and URLs carrying `confirm`, `delete`,
 `remove`, `action`, `do`, `logout` or `unsubscribe` query parameters, and skipping binary file
 extensions. At most 200 candidates, best first, are checked against robots.txt (see below), and a
-page that redirects to a disallowed path is discarded. The start URL itself is always loaded:
+page that redirects to a disallowed path is discarded. A linked page that answers with an error or
+cannot be reached is reported by `linked-pages-load` and changes no other check; a task that ends
+on one is `BLOCKED` (or `FAIL`), never `PASS`. The start URL itself is always loaded:
 robots.txt governs discovery, not the page you asked for. The fixed well-known files above are
 requested regardless of robots rules, and behavioural tasks follow their own instructions.
 
@@ -160,9 +165,12 @@ Fetched content is attacker-controlled input to code that runs in the scanner pr
   bytes: robots.txt 512,000, llms.txt 200,000, sitemap.xml 50,000, JSON manifests 50,000, page HTML
   2,000,000. A longer response sets `truncatedAt`. Each probe has a 10 s timeout.
 - **Parsers** for that content are linear (`tests/unit/redos.test.ts`).
-- **robots.txt** follows RFC 9309: 4xx or more than five redirects means no rules; 5xx, a timeout,
-  a network error or a refused destination means everything is disallowed (no linked pages are
-  scanned; `robots-agent-access` fails on 5xx and warns otherwise). Groups match by
+- **robots.txt** follows RFC 9309: 4xx means no rules; 5xx, a timeout, a network error or a
+  refused destination means everything is disallowed (no linked pages are scanned;
+  `robots-agent-access` fails on 5xx and warns otherwise). After more than five redirects the tool
+  warns and requests nothing else: no other probes, no linked pages, tasks are `BLOCKED`, and the
+  checks that need those requests are `na`. The start page has already been loaded at that point.
+  Groups match by
   case-insensitive substring of the token, and all matching groups are combined, so a very short
   token such as `a` applies to many agents. Paths are compared percent-encoding-normalised, with
   the query. Matching is linear per rule; a path over 2,048 characters or an exhausted work budget
@@ -170,11 +178,13 @@ Fetched content is attacker-controlled input to code that runs in the scanner pr
 - **Sampled page data.** The in-page script inspects up to fixed limits (50,000 elements with an
   id or class, 20,000 text blocks and comments, 2,000,000 characters of visible text, 5,000,000 of
   source, 2,000 links and so on). A check that reads a sample that was cut, or a snapshot or axe
-  run that failed, reports `warn` instead of `pass` or `na`.
-- **Not bounded:** the memory and CPU the page uses inside Chromium, the size of the accessibility
-  snapshot and of the data returned from the page, and the total number of requests a page makes.
-  Scripts inside the page have no execution time limit. Run scans of unknown sites under memory and
-  time limits.
+  run that failed, reports `warn` instead of `pass` or `na`. The same applies to a page that was
+  served but could not be inspected (hang, crash, HTML download) or that moved on to an HTTP error.
+  A link that was merely inaccessible does not do this, so a safety `pass` refers only to the pages
+  listed in the check, and a site can keep a linked page out of it by answering with an error.
+- **Bounded only as a whole** (see "Process isolation"): the memory and CPU the page uses inside
+  Chromium, the size of the accessibility snapshot and of the data returned from the page, and the
+  total number of requests a page makes. Scripts inside the page have no time limit of their own.
 - **Heuristics can be evaded.** Hidden-instruction patterns are English-centric, consequential
   controls with names over 60 characters are skipped, shadow-DOM text is not searched for hidden
   instructions, and external scripts are not searched for secrets.
@@ -195,16 +205,47 @@ Fetched content is attacker-controlled input to code that runs in the scanner pr
   `exposed-secrets` is not proof about a hostile site.
 - Text labels kept for matching are clipped without a mark (links and headings at 80 characters,
   a form's text at 200, 20 JSON-LD types per block). A term beyond the clip is not seen.
-- **Not handled:** a page that raises an error or logs a message of about 256 MB (2^28 characters)
-  exceeds Node's string limit inside Playwright's transport, and the process exits without a
-  report. No code here runs before that point. A service that embeds the library should run each
-  scan in its own process.
+- A page that raises an error or logs a message of about 256 MB (2^28 characters) exceeds Node's
+  string limit inside Playwright's transport and ends the process that runs the scan. The CLI runs
+  the scan in a worker and reports this; the library function `scan()` does not, so a service
+  should call `scanIsolated()`.
 - **Not handled:** a page can redefine the functions the in-page scripts use and return values of
   the wrong shape. A forged title, a BigInt, a cycle or an oversized result is rejected; other
   wrong types can still end the scan without a report (exit code 2).
 - The robots.txt exclusion of a linked page looks at the document in place before and after it is
   read. A page that navigates more than once in between, or forges the answer to that question, can
   evade it.
+
+## Process isolation
+
+The CLI and the GitHub Action run each scan in a separate worker process (`src/supervisor.ts`);
+library users get the same from `scanIsolated()`.
+
+| Limit | Default | Flag |
+|---|---|---|
+| Wall-clock time | 5 min, plus 4 timeouts per page and the task budgets | `--max-duration <s>` |
+| Resident memory, all processes added up | 4096 MiB (fixture scans peak below 1000 MiB) | `--max-memory <MiB>` |
+| CPU time, all processes added up | 900 s | `--max-cpu <s>` |
+| Result size, worker stderr | 32 MiB, 4 MiB | none |
+
+After success, failure, a limit or an interrupt, the worker, its guard proxy and Chromium are
+killed and the private temporary directory is removed. A crash or a limit gives a structured
+failure (reason `timeout`, `memory`, `cpu`, `output` or `crash`), exit code 2 and, with `--out`,
+`failure.json`; no `results.json` is written by that run.
+
+What it does not do:
+
+- It is not a security boundary. The worker and the browser have the rights of the user; there is
+  no namespace, seccomp filter, cgroup or separate account.
+- Limits are sampled every 200 ms, so use can pass a limit briefly. Memory shared between
+  processes is counted once per process.
+- A descendant that leaves its parent and its process group between two samples is not found.
+- **Linux** is the tested platform. **macOS and BSD** use `ps`; untested. **Windows** enforces the
+  time and output limits only; memory and CPU are not limited, the tree is ended with
+  `taskkill /T` while the worker is alive; untested.
+- If the supervisor itself is killed, the worker exits when it notices, which it cannot while a
+  script keeps its event loop busy.
+- Report rendering happens in the supervisor, from the size-limited result.
 
 ## Known boundary assumptions
 
@@ -229,4 +270,5 @@ These are properties of the design:
 - Treat `results.json` and `report.html` as containing text copied from the scanned site.
 - Keep `--insecure` off outside private networks.
 - Do not expose the scanner as a public service that scans attacker-chosen URLs without
-  operating-system network isolation and resource limits.
+  operating-system isolation (VM or container, no secrets, restricted network). The process limits
+  above are not that isolation.

@@ -80,7 +80,7 @@ let it?* Three layers answer it.
 1. **Perception audit** (deterministic, no LLM, no API key). The page is loaded in headless
    Chromium through Playwright. The tool takes the AI-mode accessibility snapshot
    (`page.ariaSnapshot({ mode: 'ai' })`) that Playwright's bundled MCP server captures, runs a
-   selected set of axe-core rules, and evaluates 43 checks against the live DOM and the snapshot.
+   selected set of axe-core rules, and evaluates 44 checks against the live DOM and the snapshot.
    Other tree-based agents (Chrome DevTools MCP, agent-browser) build comparable
    accessibility-tree representations from the same browser accessibility tree.
    Every check is tied to a WCAG success criterion, a Lighthouse audit, a specification, or a
@@ -144,7 +144,7 @@ npx agentic-web-check scan https://example.com   # no install
 npm i -g agentic-web-check                        # global: agentic-web-check and awc
 ```
 
-Requirements: Node >= 20. Playwright needs a Chromium build; on first use run
+Requirements: Node >= 22.12. Playwright needs a Chromium build; on first use run
 `npx playwright install chromium`, or point the tool at an existing Chrome/Chromium with
 `--browser-path` or `AWC_BROWSER_PATH`.
 
@@ -159,7 +159,7 @@ Playwright versions were not repeated.
 
 | Component | Verified | Not verified |
 |---|---|---|
-| Node.js | 22.24.0 and 26.15.1 (full test suite, 8-fixture matrix, `dev-fixtures` benchmark) | 20.x (declared minimum), macOS, Windows |
+| Node.js | 22.24.0 and 26.15.1 (full test suite, 8-fixture matrix, `dev-fixtures` benchmark) | 22.12.x (declared minimum), 24.x, macOS, Windows. Node 20 is no longer supported (end of life; a dependency requires 22.12) |
 | Playwright | 1.63.0, 1.64.1, 1.65.2, 1.66.1: same scores, check statuses and task verdicts on the 8 fixture sites, on both Node versions (agent step traces and snapshot sizes can differ slightly) | 1.64.0, 1.65.0, 1.65.1, 1.66.0 |
 
 The matrix scans each fixture with `--tasks default`, so its scores differ from the `dev-fixtures`
@@ -175,7 +175,7 @@ The fixtures live in the repository, not in the npm package, so start from a che
 
 ```sh
 git clone https://github.com/ericovirgy/agentic-web-check && cd agentic-web-check
-pnpm install --frozen-lockfile                       # pnpm 10, Node >= 20
+pnpm install --frozen-lockfile                       # pnpm 10, Node >= 22.12
 node --import tsx fixtures/server.ts ambiguous-ui 4313 &
 AWC_BROWSER_PATH=/usr/bin/chromium pnpm dev scan http://127.0.0.1:4313/ --tasks default --out ./demo
 kill %1
@@ -219,6 +219,9 @@ Options shared by `scan`, `test` and `ci`:
 | `--allow-private-network` | off | let the start URL's host name resolve to a private address (that host and port only) |
 | `--allow-private-origin <origin>` | none | also allow this private origin, repeatable; `localhost` and IP-literal start URLs need neither option. The GitHub Action does not expose these two options yet |
 | `--only <ids>` | | comma-separated check ids to run (debugging) |
+| `--max-duration <s>` | scales with pages and tasks | stop the scan after this wall-clock time |
+| `--max-memory <MiB>` | 4096 | stop the scan above this memory use, browser included (not on Windows) |
+| `--max-cpu <s>` | 900 | stop the scan above this CPU time, browser included (not on Windows) |
 | `-q, --quiet`, `-v, --verbose`, `--no-color` | | output control |
 
 Threshold options (`scan` and `ci`; `test` has `--fail-on-task-fail` only): `--fail-under <score>`,
@@ -226,7 +229,7 @@ Threshold options (`scan` and `ci`; `test` has `--fail-on-task-fail` only): `--f
 ids; append `:warn` to a check id to fail on warnings too).
 
 Exit codes: `0` thresholds met, `1` a threshold was not met, `2` runtime error (unreachable URL,
-browser failure, invalid tasks file).
+browser failure, invalid tasks file, or a scan worker that crashed or passed a limit).
 
 ## Behavioural testing
 
@@ -424,10 +427,12 @@ Self-run checks, not independent validation. Dated 2026-12-30, taken before 0.1.
   `<base href>` were not tested.
 - The scanner refuses private, loopback and link-local destinations except the ones described
   above, reads at most a fixed number of bytes from each fetched file, and reports `warn` instead
-  of `pass` when it only saw part of a page. This reduces risk; it does not make the tool safe
-  against every hostile website. It is not an operating-system sandbox, browser memory and CPU are
-  not limited, and a system outbound proxy is not used. See
-  [docs/SECURITY-MODEL.md](docs/SECURITY-MODEL.md), "Network policy" and "Remote content limits".
+  of `pass` when it only saw part of a page. The CLI runs each scan in a worker process with time,
+  memory and CPU limits (`--max-duration`, `--max-memory`, `--max-cpu`). This reduces risk; it does
+  not make the tool safe against every hostile website. It is not a security sandbox (Chromium runs
+  without its own sandbox and with your user's rights), memory and CPU limits do not apply on
+  Windows, and a system outbound proxy is not used. Scan sites you do not trust in a VM or
+  container with no secrets. See [docs/SECURITY-MODEL.md](docs/SECURITY-MODEL.md).
 - No CAPTCHA solving: a challenge is reported, not bypassed.
 - The `navigate` tool enforces same-origin, but a same-tab click or a server redirect can take the
   agent to another origin; the step log records where it went.

@@ -22,16 +22,24 @@ its changes are included here.
   disallowed": no linked pages are scanned, and `robots-agent-access` fails (5xx) or warns. All
   groups that match an agent are combined; empty user-agent values are ignored; paths are compared
   percent-encoding-normalised and with the query; up to 500 KiB are read and five redirects
-  followed.
+  followed. Past that limit the check warns and nothing else is requested: no other probes, no
+  linked pages, tasks `BLOCKED`.
 - A check that only saw part of its evidence reports `warn`, not `pass` or `na`
   (`challenge-or-bot-wall`, `hidden-instructions`, `exposed-secrets`, link, form, heading and
   control checks).
-- A linked page that fails to load or answers 403, 429 or 5xx, or a start page whose snapshot failed, also counts as missing
-  evidence for the site-wide checks: their `pass` becomes `warn`, so one such link can lower the
-  score considerably. Answers 401 (except a challenge the browser cannot answer, such as HTTP
-  Basic, Digest or NTLM, whose body it does not display), 404 and 410, downloads declared as
-  non-HTML and HTTP redirects off-origin or to a disallowed path whose destination loaded do not
-  count. The SAFETY checks also inspect linked error pages.
+- New check `linked-pages-load` (44 checks): 5xx fails; 403, 429, 404, 410 and unreachable links
+  warn; 401 is the authentication boundary and passes. An inaccessible link changes no other check.
+- A linked page that was served but not inspected (hang, crash, HTML download, script or meta
+  refresh elsewhere), or a start page whose snapshot failed, is missing evidence: `pass` becomes
+  `warn` in the checks that read the page list. A page that moves on to an HTTP error is inspected
+  as it ends up, counts as a failed load and cannot pass the content checks. The SAFETY checks also
+  inspect linked error pages.
+- A task that ends on an HTTP error or a failed navigation is never `PASS`.
+- **Node >= 22.12** (was 20): Node 20 is end of life and `commander` requires 22.12.
+- The CLI runs each scan in an isolated worker process with time, memory, CPU and output limits
+  and removes the whole process tree afterwards; a crash or a limit is a structured failure
+  (exit code 2, `failure.json` with `--out`). New flags `--max-duration`, `--max-memory`,
+  `--max-cpu`; the library exports `scanIsolated`.
 - A page whose scripts never yield, or whose renderer crashes, counts as not loaded; a task that
   exceeds its time limit is `INCONCLUSIVE`.
 - The in-page samples are larger (for example 2,000 links, 500 headings, 100 iframes, the whole
