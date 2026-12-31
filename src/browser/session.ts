@@ -362,6 +362,12 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
   await page.waitForTimeout(opts.settleMs ?? 2000).catch(() => {
     crashed = true;
   });
+  // A later navigation answered by an HTTP error: with an empty body it may raise no error and
+  // leave a blank document, so what the site first served was not inspected.
+  if (!error && documentStatus >= 400 && (status ?? 0) < 400) {
+    status = documentStatus;
+    error = refused() ?? `the page moved on to HTTP ${documentStatus}`;
+  }
   // A later navigation (script, meta refresh) that failed leaves Chromium's error page behind.
   if (!error && page.url().startsWith('chrome-error:'))
     error = refused() ?? 'the page navigated to an unreachable address';

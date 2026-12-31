@@ -56,7 +56,7 @@ function fromProc(): Proc[] {
 
 /** macOS and the BSDs. */
 function fromPs(): Proc[] {
-  const text = execFileSync('ps', ['-A', '-o', 'pid=,ppid=,pgid=,state=,rss=,time='], {
+  const text = execFileSync('ps', ['-A', '-o', 'pid=,ppid=,pgid=,state=,rss=,time=,lstart='], {
     encoding: 'utf8',
     maxBuffer: 16 * 1024 * 1024,
   });
@@ -64,12 +64,13 @@ function fromPs(): Proc[] {
     .split('\n')
     .map((line) => line.trim().split(/\s+/))
     .filter((f) => f.length >= 6)
-    .map(([pid, ppid, pgrp, state, rss, time = '']) => ({
+    .map(([pid, ppid, pgrp, state, rss, time = '', ...start]) => ({
       pid: Number(pid),
       ppid: Number(ppid),
       pgrp: Number(pgrp),
       zombie: state?.startsWith('Z') ?? false,
-      started: '',
+      // To the second, the last columns: "Thu Dec 31 16:00:00 2026".
+      started: start.join(' '),
       cpuSeconds: time.split(/[:-]/).reduce((total, part) => total * 60 + Number(part), 0),
       rssBytes: () => 1024 * Number(rss),
     }));
@@ -94,6 +95,9 @@ export class ProcessTree {
     if (process.platform === 'win32') return [];
     const all = process.platform === 'linux' ? fromProc() : fromPs();
     this.ownGroup ??= all.find((p) => p.pid === process.pid)?.pgrp;
+    // An empty group id can be given to an unrelated process: forget it.
+    for (const group of this.groups)
+      if (!all.some((p) => p.pgrp === group)) this.groups.delete(group);
     const found = new Map<number, Proc>();
     for (let grew = true; grew; ) {
       grew = false;

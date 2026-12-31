@@ -233,7 +233,9 @@ describe('DNS rebinding', () => {
     const policy = createNetworkPolicy({
       startUrl: `http://rebind.test:${port}/`,
       allowPrivateNetwork: true,
-      resolver: async () => [{ address: answers++ ? INTERNAL : '127.0.0.1', family: 4 }],
+      // Other names (a system Chromium asks for Google hosts in the background) do not resolve.
+      resolver: async (host) =>
+        host === 'rebind.test' ? [{ address: answers++ ? INTERNAL : '127.0.0.1', family: 4 }] : [],
     });
     const session = await launchBrowser({
       version: 'test',

@@ -11,7 +11,7 @@ import {
   robotsAllows,
   robotsState,
 } from '../../src/browser/probes.js';
-import { ALL_CHECKS, type CheckContext } from '../../src/checks/index.js';
+import { ALL_CHECKS, type CheckContext, runChecks } from '../../src/checks/index.js';
 import { createNetworkPolicy } from '../../src/net/policy.js';
 import { MAX_CANDIDATES, pickPagesToScan } from '../../src/scanner.js';
 
@@ -249,6 +249,21 @@ describe('RFC 9309 section 2.3: access results', () => {
     expect(await runCheck('robots-agent-access', six)).toMatchObject({ status: 'warn' });
     for (const probe of [six.sitemap, six.llmsTxt, six.agentCard, six.rawHtml])
       expect(probe.skipped).toBe(true);
+    // A challenge the browser saw is still reported, although the plain copy was not requested.
+    const challenge = ALL_CHECKS.find((c) => c.id === 'challenge-or-bot-wall');
+    const start = {
+      url: 'http://x.test/',
+      finalUrl: 'http://x.test/',
+      status: 200,
+      data: { title: 'Just a moment...', challengeMarkers: ['cf-challenge'] },
+    };
+    const [result] = await runChecks([challenge as (typeof ALL_CHECKS)[number]], {
+      options: { url: start.url },
+      pages: [start],
+      start,
+      probes: six,
+    } as unknown as Parameters<typeof runChecks>[1]);
+    expect(result?.status).toBe('fail');
   });
 
   it('a redirect the network policy refuses is unreachable, not "no rules"', async () => {

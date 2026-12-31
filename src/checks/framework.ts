@@ -114,7 +114,8 @@ export async function runChecks(
       const watched = watchSamples(ctx);
       let out = verified(await def.run(watched.ctx), watched.cut);
       // Judging something that was never requested would report it as missing.
-      if (watched.skippedProbe())
+      // A challenge the browser itself saw stays a failure without the plain HTTP copy.
+      if (watched.skippedProbe() && !(def.id === 'challenge-or-bot-wall' && out.status === 'fail'))
         out = { status: 'na', summary: 'Not evaluated: the scan stopped at robots.txt.' };
       results.push(finalize(def, out, Date.now() - t));
     } catch (e) {

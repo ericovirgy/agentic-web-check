@@ -44,6 +44,7 @@ const PAGES: Record<string, string> = {
   '/busy-later': busy(1500),
   '/to-dead': '<a href="/dead">Products</a>',
   '/to-plain': '<a href="/plain">Products</a>',
+  '/to-moves-to-error': '<a href="/moves-to-error">Products</a>',
   '/to-limited': '<a href="/limited">Products</a>',
   '/to-broken': '<a href="/broken">Products</a>',
   '/to-away': '<a href="/away">Products</a>',
@@ -165,6 +166,11 @@ beforeAll(async () => {
       if (req.url === '/limited') return void res.writeHead(429).end(html('Slow down'));
       if (req.url === '/broken') return void res.writeHead(503).end(html('Down'));
       if (req.url === '/gone') return void res.writeHead(404).end();
+      if (req.url === '/moves-to-error')
+        return void res
+          .writeHead(200, { 'content-type': 'text/html' })
+          .end(html(`${HIDDEN}<script>location.replace('/broken-empty')</script>`));
+      if (req.url === '/broken-empty') return void res.writeHead(500).end();
       if (req.url === '/members') return void res.writeHead(401).end(html('Sign in'));
       if (req.url === '/gone-with-content' || req.url === '/gone-busy')
         return void res
@@ -379,6 +385,15 @@ describe('linked pages', () => {
   }, 60_000);
 });
 
+describe('a linked page that moves on to an empty error answer', () => {
+  it('is a failed link and keeps the safety checks from passing', async () => {
+    const result = await run('/to-moves-to-error', 2);
+    expect(result.pages[1]?.error).toContain('HTTP 500');
+    expect(result.checks.find((c) => c.id === 'linked-pages-load')?.status).toBe('fail');
+    expect(result.checks.find((c) => c.id === 'hidden-instructions')?.status).toBe('warn');
+  }, 60_000);
+});
+
 describe('a task that depends on an inaccessible link', () => {
   const attempt = async (path: string, target: string) => {
     const result = await scan({
@@ -395,16 +410,26 @@ describe('a task that depends on an inaccessible link', () => {
   };
 
   it.each([
-    ['/to-forbidden', '/forbidden'],
     ['/to-limited', '/limited'],
     ['/to-broken', '/broken'],
-    ['/to-gone', '/gone'],
   ])(
-    '%s does not pass',
+    '%s is BLOCKED',
     async (path, target) => {
       const task = await attempt(path, target);
       expect(task?.verdict).toBe('BLOCKED');
       expect(task?.reason).toContain('inaccessible page');
+    },
+    90_000,
+  );
+
+  // With nothing in the body, whether the address stays in place depends on the Chromium build.
+  it.each([
+    ['/to-forbidden', '/forbidden'],
+    ['/to-gone', '/gone'],
+  ])(
+    '%s does not pass',
+    async (path, target) => {
+      expect(['BLOCKED', 'FAIL']).toContain((await attempt(path, target))?.verdict);
     },
     90_000,
   );
