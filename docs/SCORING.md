@@ -38,12 +38,9 @@ silently narrow a dimension.
 **Start-page gate.** When the start page does not load (navigation error, or an HTTP 4xx/5xx answer),
 every check except `page-load` and `challenge-or-bot-wall` is `na` ("Not evaluated: start page did not
 load"), so RELIABILITY is the only scored dimension. `page-load` fails; `challenge-or-bot-wall` fails
-(403/429/503 or challenge markers) or is `na` (navigation error with no markers), so the overall is 0.
-Known gap: a start page that answers another 4xx/5xx (404, 500…) without challenge markers passes
-`challenge-or-bot-wall`, which puts RELIABILITY at 50 and the overall at 50; nothing else can raise it.
+(403/429/503 or challenge markers) or is `na` (another failure with no markers), so the overall is 0.
 
-**Incomplete evidence (v2).** A check never reports `pass` or `na` from evidence it only saw in
-part. When a sample taken from the page was cut at its limit, or the page data, accessibility
+**Incomplete evidence (v2).** A check never reports `pass` from evidence it only saw in part. When a sample taken from the page was cut at its limit, or the page data, accessibility
 snapshot or axe run failed, every check that read it and found nothing reports `warn` ("Not
 verified"). `challenge-or-bot-wall` does the same when the plain HTTP copy was cut or could not be
 fetched.
@@ -51,7 +48,8 @@ fetched.
 A linked page that was served but not inspected (hang, crash, HTML download, a script or meta
 refresh elsewhere), or a start page whose snapshot failed when more than one page was asked for, is
 missing evidence too: every check that reads the page list and would report `pass` reports `warn`;
-`na` stays `na`. A page that moves on to an HTTP error is inspected as it ends up, counts against
+`na` stays `na`. An error answer whose content arrives but cannot be inspected (a body that never
+ends, a script that never yields) is in this group. A page that moves on to an HTTP error is inspected as it ends up, counts against
 `page-load` or `linked-pages-load`, and cannot pass the content checks.
 
 A link that is only inaccessible (403, 429, 5xx, 404, 410, network failure) does not change other

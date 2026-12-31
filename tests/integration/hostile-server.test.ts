@@ -47,6 +47,10 @@ const PAGES: Record<string, string> = {
   '/to-moves-to-error': '<a href="/moves-to-error">Products</a>',
   '/to-moves-to-error-page': '<a href="/moves-to-error-page">Products</a>',
   '/to-gone-then-empty': '<a href="/gone-then-empty">Products</a>',
+  '/to-bad-then-members': '<a href="/bad-then-members">Products</a>',
+  '/to-chain': '<a href="/chain">Products</a>',
+  '/to-broken-file': '<a href="/broken-file">Products</a>',
+  '/to-gone-file': '<a href="/gone-file">Products</a>',
   '/to-broken-then-members': '<a href="/broken-then-members">Products</a>',
   '/to-limited': '<a href="/limited">Products</a>',
   '/to-broken': '<a href="/broken">Products</a>',
@@ -182,6 +186,21 @@ beforeAll(async () => {
         return void res
           .writeHead(500, { 'content-type': 'text/html' })
           .end(html(`<script>location.replace('/members')</script>`));
+      if (req.url === '/bad-then-members')
+        return void res
+          .writeHead(400, { 'content-type': 'text/html' })
+          .end(html(`<script>location.replace('/members')</script>`));
+      if (req.url === '/chain')
+        return void res
+          .writeHead(200, { 'content-type': 'text/html' })
+          .end(html(`<script>location.replace('/broken-then-members')</script>`));
+      if (req.url === '/broken-file' || req.url === '/gone-file')
+        return void res
+          .writeHead(req.url === '/broken-file' ? 500 : 404, {
+            'content-type': 'text/plain',
+            'content-disposition': 'attachment',
+          })
+          .end('x');
       if (req.url === '/gone-then-empty')
         return void res
           .writeHead(404, { 'content-type': 'text/html' })
@@ -417,10 +436,31 @@ describe('a page that moves on to an HTTP error', () => {
     60_000,
   );
 
-  it('moving on to a 401 does not hide a broken link', async () => {
-    const result = await run('/to-broken-then-members', 2);
-    expect(status(result, 'linked-pages-load')).toBe('fail');
-  }, 60_000);
+  it.each([
+    ['/to-broken-then-members', 'fail'],
+    ['/to-bad-then-members', 'warn'],
+    ['/to-chain', 'fail'],
+  ])(
+    '%s: moving on to a 401 does not hide a broken link',
+    async (path, link) => {
+      const result = await run(path, 2);
+      expect(status(result, 'linked-pages-load')).toBe(link);
+    },
+    60_000,
+  );
+
+  it.each([
+    ['/to-broken-file', 'fail'],
+    ['/to-gone-file', 'warn'],
+  ])(
+    '%s: an error served as a download is a broken link',
+    async (path, link) => {
+      const result = await run(path, 2);
+      expect(status(result, 'linked-pages-load')).toBe(link);
+      expect(result.checks.filter((c) => c.summary.startsWith('Not verified'))).toEqual([]);
+    },
+    60_000,
+  );
 
   it('one with content is still inspected', async () => {
     const result = await run('/to-moves-to-error-page', 2);

@@ -380,7 +380,8 @@ among seven. Results are only comparable within the same methodology version.
 
 ## Evidence
 
-Self-run checks, not independent validation. Dated 2026-12-30, taken before 0.1.1 was published.
+Self-run checks, not independent validation. Dated 2026-12-30, taken on 0.1.1 (never published).
+The 0.2.0 figures are in [docs/RELEASE-CANDIDATE.md](docs/RELEASE-CANDIDATE.md).
 
 - npm registry metadata for `agentic-web-check@0.1.0` reports `gitHead` 58be1e2, the commit the
   GitHub tag `v0.1.0` points to (a local clone can hold a stale `v0.1.0`; compare the SHA).
@@ -396,10 +397,10 @@ Self-run checks, not independent validation. Dated 2026-12-30, taken before 0.1.
   [benchmark/results/dev-fixtures-2026-12-30-tool0.1.1](benchmark/results/dev-fixtures-2026-12-30-tool0.1.1/README.md).
   This is a regression result: it shows the checks behave as the fixtures declare, not how accurate
   they are on real sites.
-- A static search of `src/` for outbound requests finds `fetch` only in `src/browser/probes.ts`
-  (requests to the scanned site) and `src/tasks/llm-provider.ts` (the LLM provider you configure
-  with `--agent llm`), and no analytics or telemetry client. This is a code search, not a runtime
-  network capture.
+- In `src/` (checked on 0.2.0), outbound requests come from `src/net/` (`safeFetch` and the guard
+  proxy, towards the scanned site and what its pages load) and `src/tasks/llm-provider.ts` (the LLM
+  provider you configure with `--agent llm`); there is no analytics or telemetry client. This is a
+  code search, not a runtime network capture.
 - Not done: the `public-sample` benchmark, any comparison with other tools on real sites, any
   validation by independent site owners, Firefox or WebKit.
 

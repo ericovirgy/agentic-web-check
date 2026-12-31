@@ -196,6 +196,8 @@ function watchSamples(ctx: CheckContext): {
  */
 function isUninspected(page: Pick<LoadedPage, 'error' | 'documents'>): boolean {
   if (!page.error || !page.documents?.length) return false;
+  // A download that is not HTML is a file, not a page with content to inspect.
+  if (page.error.includes('Download is starting')) return false;
   // Chromium's error for an error status with an empty body: there was nothing to read.
   return !page.error.startsWith('page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE');
 }

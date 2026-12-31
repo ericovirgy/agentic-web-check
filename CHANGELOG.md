@@ -39,7 +39,8 @@ its changes are included here.
 - The CLI runs each scan in an isolated worker process with time, memory, CPU and output limits
   and removes the whole process tree afterwards; a crash or a limit is a structured failure
   (exit code 2, `failure.json` with `--out`). New flags `--max-duration`, `--max-memory`,
-  `--max-cpu`; the library exports `scanIsolated`.
+  `--max-cpu`; the library exports `scanIsolated`. `--pages` and `--timeout` must be numbers.
+- A linked error answer served as a download counts as a broken link (it used to be left out).
 - A page whose scripts never yield, or whose renderer crashes, counts as not loaded; a task that
   exceeds its time limit is `INCONCLUSIVE`.
 - The in-page samples are larger (for example 2,000 links, 500 headings, 100 iframes, the whole

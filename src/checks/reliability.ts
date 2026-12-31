@@ -1,4 +1,5 @@
 import { CHALLENGE_MARKERS } from '../browser/page-data.js';
+import { worstError } from '../browser/session.js';
 import type { EvidenceItem } from '../types.js';
 import { type CheckDefinition, okPages, pagesOf } from './framework.js';
 
@@ -72,8 +73,8 @@ export const reliabilityChecks: CheckDefinition[] = [
       let failed = 0;
       let warned = 0;
       const evidence: EvidenceItem[] = linked.map((p) => {
-        // The worst answer of the two: moving on to a 401 does not excuse a broken link.
-        const status = Math.max(p.status ?? 0, p.movedTo ?? 0);
+        // Moving on to a 401 does not excuse a broken link.
+        const status = worstError([p.status ?? 0, p.movedTo ?? 0]) ?? p.status ?? 0;
         // 401 is the authentication boundary for any anonymous visitor, not a broken link.
         const level =
           status >= 500

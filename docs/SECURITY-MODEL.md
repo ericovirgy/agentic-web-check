@@ -25,7 +25,9 @@ content outside the browser: no `eval` of page strings in Node, no execution of 
 Data leaves the page through `page.evaluate` as plain JSON (`PAGE_DATA_SCRIPT`, `INIT_SCRIPT` state)
 and through Playwright's accessibility snapshot, and is handled as data. Snapshots and evidence are
 bounded (snapshot text handed to the agent is cut at 24,000 characters, evidence at 25 items per
-check, per-item strings at a few hundred characters) so a page cannot blow up memory or report size.
+check, per-item strings at a few hundred characters), which keeps the report small. These cuts do
+not bound the memory a page can make the scanner use before the data is cut (see "Process
+isolation").
 
 **Filesystem.** The scanner writes only where asked: `--json/--html/--md/--badge` paths and the
 `--out` directory (`results.json`, `report.html`, `summary.md`, `badge.svg`, `screenshots/`).
@@ -180,6 +182,8 @@ Fetched content is attacker-controlled input to code that runs in the scanner pr
   source, 2,000 links and so on). A check that reads a sample that was cut, or a snapshot or axe
   run that failed, reports `warn` instead of `pass` or `na`. The same applies to a page that was
   served but could not be inspected (hang, crash, HTML download) or that moved on to an HTTP error.
+  An error answer whose content arrives but cannot be inspected (a body that never ends, a script
+  that never yields) is in this group too.
   A link that was merely inaccessible does not do this, so a safety `pass` refers only to the pages
   listed in the check, and a site can keep a linked page out of it by answering with an error.
 - **Bounded only as a whole** (see "Process isolation"): the memory and CPU the page uses inside

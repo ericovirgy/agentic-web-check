@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { Command } from 'commander';
 import pc from 'picocolors';
@@ -110,10 +110,15 @@ async function execute(url: string, flags: CommonFlags, ciMode: boolean): Promis
   const log = flags.quiet ? () => {} : (m: string) => process.stderr.write(pc.dim(`› ${m}\n`));
   const tasks = resolveTasks(flags.tasks);
   const out = flags.out ? resolve(flags.out) : undefined;
+  const count = (value: string | undefined, name: string, fallback: number) => {
+    const n = Number(value ?? fallback);
+    if (!Number.isFinite(n) || n < 0) throw new Error(`${name} must be a number`);
+    return n;
+  };
   const options: ScanOptions = {
     url,
-    pages: Number(flags.pages ?? 3),
-    timeoutMs: Number(flags.timeout ?? 30000),
+    pages: count(flags.pages, '--pages', 3),
+    timeoutMs: count(flags.timeout, '--timeout', 30000),
     tasks,
     agent: flags.agent ?? 'baseline',
     llm: {
@@ -135,6 +140,8 @@ async function execute(url: string, flags: CommonFlags, ciMode: boolean): Promis
   };
   if (options.llm && !options.llm.model)
     options.llm = { ...options.llm, model: undefined as unknown as string };
+  // A failure report left by an earlier run would sit next to this run's results.
+  if (out) rmSync(join(out, 'failure.json'), { force: true });
   const result = await scanIsolated(options, limitsFrom(flags)).catch((e: unknown) => {
     if (e instanceof ScanFailedError && out) {
       mkdirSync(out, { recursive: true });

@@ -270,13 +270,17 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
   let documentStatus = 0;
   let documentType = '';
   const documents: string[] = [];
+  const documentStatuses: number[] = [];
   const onResponse = (res: Response) => {
     if (res.request().isNavigationRequest() && res.frame() === page.mainFrame()) {
       documentStatus = res.status();
       documentType = res.headers()['content-type'] ?? '';
       // A 3xx without "Location" is rendered like any other document.
       const followed = [301, 302, 303, 307, 308].includes(res.status()) && !!res.headers().location;
-      if (!followed) documents.push(res.url());
+      if (!followed) {
+        documents.push(res.url());
+        documentStatuses.push(res.status());
+      }
     }
     const type = res.request().resourceType();
     if (
@@ -415,7 +419,7 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
   if (!error && opts.axe !== false && !axe) data.truncated.push('axe');
   // The page moved on to an HTTP error. What is in place is inspected, but it is not all the site
   // served: an empty answer raises no error and leaves a blank document.
-  const movedTo = documents.length > 1 && documentStatus >= 400 ? documentStatus : undefined;
+  const movedTo = worstError(documentStatuses.slice(1));
   if (!error && movedTo) data.truncated.push('*', 'snapshot', 'axe');
 
   page.off('console', onConsole);
@@ -456,6 +460,13 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
     documentUrls,
     movedTo,
   };
+}
+
+/** The worst HTTP error among answers; a 401 (the login boundary) counts only when alone. */
+export function worstError(statuses: number[]): number | undefined {
+  const errors = statuses.filter((s) => s >= 400);
+  const broken = errors.filter((s) => s !== 401);
+  return broken.length ? broken.reduce((worst, s) => Math.max(worst, s)) : errors[0];
 }
 
 function isInteractiveRole(role: string): boolean {

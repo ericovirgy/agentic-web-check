@@ -155,6 +155,12 @@ describe('cli', { sequential: true }, () => {
     expect(xmlProblem(readFileSync(badge, 'utf8'))).toBeNull();
   });
 
+  it('rejects a timeout that is not a number', async () => {
+    const r = await runCli(['scan', 'http://127.0.0.1:1/', '--timeout', 'abc']);
+    expect(r.code).toBe(2);
+    expect(r.stderr).toContain('--timeout must be a number');
+  }, 60_000);
+
   it('checks lists every check id with dimension and weight', async () => {
     const r = await runCli(['checks']);
     expect(r.code, r.stderr).toBe(0);

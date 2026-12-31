@@ -149,7 +149,9 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
       const p = await session.newPage();
       const loaded = await loadPage(p, extraUrl, { timeoutMs, log, blocked: policy.blocked });
       // A link that starts a download is a file, not a page.
-      if (loaded.error?.includes('Download is starting')) loaded.skipped = true;
+      // An error answer is a broken link whatever it is served as.
+      if (loaded.error?.includes('Download is starting') && (loaded.status ?? 0) < 400)
+        loaded.skipped = true;
       // Left out without counting as unread only when the link never served one of the site's own
       // pages. A page that did and then moved on (script, meta refresh) was not inspected.
       const sameSite = (u: string) => new URL(u).origin === new URL(start.finalUrl).origin;

@@ -58,11 +58,14 @@ const SAMPLE_MS = 200;
 const EXIT_GRACE_MS = 10_000;
 
 export function defaultLimits(options: ScanOptions): IsolationLimits {
-  const timeout = options.timeoutMs ?? 30_000;
+  // A value that is not a number must not turn a limit into NaN, which nothing exceeds.
+  const finite = (n: number | undefined, fallback: number) =>
+    n !== undefined && Number.isFinite(n) && n >= 0 ? n : fallback;
+  const timeout = finite(options.timeoutMs, 30_000);
   const taskMs = Math.max(60_000, timeout * 4) + timeout * 3;
   return {
     maxDurationMs:
-      300_000 + (options.pages ?? 3) * timeout * 4 + (options.tasks?.length ?? 0) * taskMs,
+      300_000 + finite(options.pages, 3) * timeout * 4 + (options.tasks?.length ?? 0) * taskMs,
     maxMemoryMb: 4096,
     maxCpuSeconds: 900,
     maxResultBytes: 32 * 1024 * 1024,
@@ -90,7 +93,11 @@ export async function scanIsolated(
   isolation: IsolationOptions = {},
 ): Promise<ScanResult> {
   const { workerPath, ...overrides } = isolation;
-  const limits = { ...defaultLimits(options), ...overrides };
+  const limits = defaultLimits(options);
+  for (const key of Object.keys(limits) as (keyof IsolationLimits)[]) {
+    const value = overrides[key];
+    if (value !== undefined && value > 0) limits[key] = value;
+  }
   const { log, ...forwarded } = options;
   const worker = workerPath ? { path: workerPath, execArgv: [] } : defaultWorker();
   // Browser profile, downloads and the result all live here and are removed with it.

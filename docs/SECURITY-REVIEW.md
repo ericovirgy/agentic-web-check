@@ -392,7 +392,9 @@ A review of these changes found, and fixes: a page that moved by script to an em
 the content checks with a blank document; a first correction discarded the final document and hid
 findings (the document is now inspected and the sample marked incomplete); process group and pid
 reuse could have led the supervisor to kill unrelated processes; the robots.txt stop replaced a bot
-wall failure with `na`.
+wall failure with `na`. A last round found, and fixes: a broken linked page hidden by a later 401
+or by serving the error as a download, and a `--timeout` or `--pages` that was not a number
+disabling the default time limit.
 
 Open: Chromium runs without its sandbox and with the operator's environment; the process limits are
 resource limits, not a security boundary; see `docs/SECURITY-MODEL.md`.

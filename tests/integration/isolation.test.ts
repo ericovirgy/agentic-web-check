@@ -11,7 +11,12 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { type IsolationOptions, ScanFailedError, scanIsolated } from '../../src/supervisor.js';
+import {
+  defaultLimits,
+  type IsolationOptions,
+  ScanFailedError,
+  scanIsolated,
+} from '../../src/supervisor.js';
 import type { ScanOptions } from '../../src/types.js';
 
 const root = mkdtempSync(join(tmpdir(), 'awc-iso-'));
@@ -112,6 +117,11 @@ describe.skipIf(process.platform !== 'linux')('isolated scan', () => {
     expect(leftovers()).toEqual([]);
     expect(readdirSync(scanTmp)).toEqual([]);
   }, 90_000);
+
+  it('keeps a time limit when an option is not a number', () => {
+    const limits = defaultLimits({ url: site, pages: Number.NaN, timeoutMs: Number.NaN });
+    expect(Number.isFinite(limits.maxDurationMs)).toBe(true);
+  });
 
   it('passes an ordinary scan error on unchanged', async () => {
     await expect(scanIsolated({ ...options(), url: 'http://' })).rejects.toThrow('Invalid URL');
