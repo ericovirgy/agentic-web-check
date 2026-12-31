@@ -228,8 +228,9 @@ export async function collectPageData(page: Page): Promise<PageData> {
   // within a size limit. Shared references are cheap to send and expand exponentially here.
   let values = 2_000_000;
   let chars = 50_000_000;
-  const json = JSON.stringify(raw ?? null, (_key, value) => {
+  const json = JSON.stringify(raw ?? null, (key, value) => {
     values -= 1;
+    chars -= key.length;
     if (typeof value === 'string') chars -= value.length;
     if (values < 0 || chars < 0) throw new Error('page data is too large');
     return value;

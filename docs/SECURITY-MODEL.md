@@ -203,7 +203,8 @@ Fetched content is attacker-controlled input to code that runs in the scanner pr
   the wrong shape. A forged title, a BigInt, a cycle or an oversized result is rejected; other
   wrong types can still end the scan without a report (exit code 2).
 - The robots.txt exclusion of a linked page looks at the document in place before and after it is
-  read. A page that navigates more than once in between can evade it.
+  read. A page that navigates more than once in between, or forges the answer to that question, can
+  evade it.
 
 ## Known boundary assumptions
 

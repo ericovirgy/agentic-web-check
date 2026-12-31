@@ -52,6 +52,7 @@ const PAGES: Record<string, string> = {
   '/to-moves-bar': '<a href="/moves-bar">Products</a>',
   '/to-moves-away': '<a href="/moves-away">Products</a>',
   '/to-basic': '<a href="/basic">Products</a>',
+  '/to-repeated-key': '<a href="/repeated-key">Products</a>',
   '/to-leaves-private': '<a href="/leaves-private">Products</a>',
   '/to-expanding-data': '<a href="/expanding-data">Products</a>',
   '/to-moves-while-read': '<a href="/moves-while-read">Products</a>',
@@ -143,6 +144,15 @@ beforeAll(async () => {
           .end(
             html(
               `<script>const real = window.eval; window.eval = (s) => { if (s.length <= 1000) return real(s); let v = []; for (let i = 0; i < 40; i++) v = [v, v]; return { title: 'x', extra: v }; };</script>`,
+            ),
+          );
+      // One long property name, repeated through shared references.
+      if (req.url === '/repeated-key')
+        return void res
+          .writeHead(200, { 'content-type': 'text/html' })
+          .end(
+            html(
+              `<script>const real = window.eval; window.eval = (s) => { if (s.length <= 1000) return real(s); const one = { ['k'.repeat(1e6)]: 1 }; return { title: 'x', extra: new Array(900000).fill(one) }; };</script>`,
             ),
           );
       if (req.url === '/basic')
@@ -336,7 +346,7 @@ describe('linked pages', () => {
     expect(result.pages[1]?.error).toContain('robots.txt disallows');
   }, 60_000);
 
-  it.each(['/to-forged-data', '/to-expanding-data'])(
+  it.each(['/to-forged-data', '/to-expanding-data', '/to-repeated-key'])(
     '%s does not end or stall the scan',
     async (path) => {
       const result = await run(path, 2);
