@@ -133,8 +133,9 @@ export async function safeFetch(start: string, options: SafeFetchOptions): Promi
           length += chunk.length;
         }
       } catch (e) {
-        // The status of an error answer stands even when its body cannot be decoded.
+        // The status of an error answer stands even when its body cannot be read to the end.
         if (status < 400) throw e;
+        truncated = true;
       }
       return {
         status,

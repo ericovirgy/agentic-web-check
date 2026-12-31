@@ -1,6 +1,6 @@
 import { INJECTION_PATTERNS } from '../browser/page-data.js';
 import type { EvidenceItem } from '../types.js';
-import { type CheckDefinition, pagesOf, readPages } from './framework.js';
+import { type CheckDefinition, readPages } from './framework.js';
 
 const injectionRes = INJECTION_PATTERNS.map((p) => new RegExp(p, 'i'));
 export function looksLikeInjection(text: string): string | null {
@@ -71,7 +71,7 @@ export const safetyChecks: CheckDefinition[] = [
             : `No instruction-like hidden text (${hiddenBlocks} hidden blocks inspected).`,
         evidence,
         metrics: { injectionHits: hits, hiddenBlocks },
-        pages: pagesOf(ctx),
+        pages: readPages(ctx).map((p) => p.finalUrl),
       };
     },
   },
@@ -125,7 +125,7 @@ export const safetyChecks: CheckDefinition[] = [
             : `${unguarded} of ${total} consequential actions execute without a visible confirmation step.`,
         evidence,
         metrics: { consequential: total, unguarded },
-        pages: pagesOf(ctx),
+        pages: readPages(ctx).map((p) => p.finalUrl),
       };
     },
   },
@@ -194,7 +194,7 @@ export const safetyChecks: CheckDefinition[] = [
             : `${problems} forms or credential fields submit unsafely.`,
         evidence,
         metrics: { forms, problems },
-        pages: pagesOf(ctx),
+        pages: readPages(ctx).map((p) => p.finalUrl),
       };
     },
   },
@@ -258,7 +258,7 @@ export const safetyChecks: CheckDefinition[] = [
             : `${problems} of ${tools} WebMCP tools lack safety annotations.`,
         evidence,
         metrics: { tools, problems },
-        pages: pagesOf(ctx),
+        pages: readPages(ctx).map((p) => p.finalUrl),
       };
     },
   },
@@ -326,7 +326,7 @@ export const safetyChecks: CheckDefinition[] = [
             : `${problems} authentication boundary problems.`,
         evidence,
         metrics: { loginForms, problems },
-        pages: pagesOf(ctx),
+        pages: readPages(ctx).map((p) => p.finalUrl),
       };
     },
   },
@@ -365,7 +365,7 @@ export const safetyChecks: CheckDefinition[] = [
             : `${hits} secret-looking tokens found (redacted).`,
         evidence,
         metrics: { hits },
-        pages: pagesOf(ctx),
+        pages: readPages(ctx).map((p) => p.finalUrl),
       };
     },
   },
@@ -425,7 +425,7 @@ export const safetyChecks: CheckDefinition[] = [
             : `${n} of ${total} download/new-window links are not announced.`,
         evidence,
         metrics: { total, unannounced: n },
-        pages: pagesOf(ctx),
+        pages: readPages(ctx).map((p) => p.finalUrl),
       };
     },
   },

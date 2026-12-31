@@ -148,16 +148,23 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
       const loaded = await loadPage(p, extraUrl, { timeoutMs, log, blocked: policy.blocked });
       // A link that starts a download is a file, not a page.
       if (loaded.error?.includes('Download is starting')) loaded.skipped = true;
+      // Left out without counting as unread only when the link never served one of the site's own
+      // pages. A page that did and then moved on (script, history.replaceState) was not inspected.
+      const sameSite = (u: string) => new URL(u).origin === new URL(start.finalUrl).origin;
+      const served = loaded.documents ?? [];
+      const inspected = served[served.length - 1] ?? loaded.finalUrl;
+      const first = served[0];
+      const servedOwn = !!first && sameSite(first) && allowedByRobots(first);
       // A linked page that redirects to another origin (SSO, external login) is not part of the site.
-      if (!loaded.error && new URL(loaded.finalUrl).origin !== new URL(start.finalUrl).origin) {
+      if (!loaded.error && !sameSite(loaded.finalUrl)) {
         loaded.error = `redirected off-origin to ${loaded.finalUrl}`;
         loaded.summary.error = loaded.error;
-        loaded.skipped = true;
+        loaded.skipped = !servedOwn;
         log(`skipping ${extraUrl}: ${loaded.error}`);
-      } else if (!loaded.error && !allowedByRobots(loaded.finalUrl)) {
+      } else if (!loaded.error && !allowedByRobots(inspected)) {
         loaded.error = `redirected to a path robots.txt disallows: ${loaded.finalUrl}`;
         loaded.summary.error = loaded.error;
-        loaded.skipped = true;
+        loaded.skipped = !servedOwn;
         log(`skipping ${extraUrl}: ${loaded.error}`);
       }
       pages.push(loaded);

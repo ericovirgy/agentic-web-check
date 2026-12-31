@@ -131,6 +131,8 @@ export interface LoadedPage {
   axe: AxeResults | null;
   summary: PageSummary;
   error?: string;
+  /** Main-frame documents served, HTTP redirects left out; the last one is what was inspected. */
+  documents?: string[];
   /** Loaded, then left out on purpose (off-origin or disallowed redirect). */
   skipped?: boolean;
 }
@@ -253,10 +255,12 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
   // Status of the last main-frame document, for a navigation that then fails (empty error body).
   let documentStatus = 0;
   let documentType = '';
+  const documents: string[] = [];
   const onResponse = (res: Response) => {
     if (res.request().isNavigationRequest() && res.frame() === page.mainFrame()) {
       documentStatus = res.status();
       documentType = res.headers()['content-type'] ?? '';
+      if (res.status() < 300 || res.status() >= 400) documents.push(res.url());
     }
     const type = res.request().resourceType();
     if (
@@ -407,6 +411,7 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
     axe,
     summary,
     error,
+    documents,
   };
 }
 

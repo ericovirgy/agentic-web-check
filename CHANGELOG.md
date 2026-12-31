@@ -28,8 +28,8 @@ its changes are included here.
   control checks).
 - A linked page that fails to load or answers 403, 429 or 5xx, or a start page whose snapshot failed, also counts as missing
   evidence for the site-wide checks: their `pass` becomes `warn`, so one such link can lower the
-  score considerably. Answers 401, 404 and 410, downloads declared as non-HTML and pages left out on
-  purpose (off-origin or disallowed redirect) do not count. The SAFETY checks also inspect linked
+  score considerably. Answers 401 (except an HTTP Basic challenge), 404 and 410, downloads declared
+  as non-HTML and HTTP redirects off-origin or to a disallowed path do not count. The SAFETY checks also inspect linked
   error pages.
 - A page whose scripts never yield, or whose renderer crashes, counts as not loaded; a task that
   exceeds its time limit is `INCONCLUSIVE`.

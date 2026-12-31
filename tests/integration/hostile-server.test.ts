@@ -49,6 +49,9 @@ const PAGES: Record<string, string> = {
   '/to-gone': '<a href="/gone">Products</a>',
   '/to-members': '<a href="/members">Products</a>',
   '/to-file': '<a href="/file">Products</a>',
+  '/to-moves-bar': '<a href="/moves-bar">Products</a>',
+  '/to-moves-away': '<a href="/moves-away">Products</a>',
+  '/to-basic': '<a href="/basic">Products</a>',
   '/to-gone-with-content': '<a href="/gone-with-content">Products</a>',
   '/to-gone-busy': '<a href="/gone-busy">Products</a>',
   '/to-html-file': '<a href="/html-file">Products</a>',
@@ -61,6 +64,17 @@ beforeAll(async () => {
   away = await listen(createServer((_q, res) => res.end(html('elsewhere'))));
   site = await listen(
     createServer((req, res) => {
+      if (req.url === '/robots.txt') return void res.end('User-agent: *\nDisallow: /private');
+      if (req.url === '/moves-bar')
+        return void res
+          .writeHead(200, { 'content-type': 'text/html' })
+          .end(html(`${HIDDEN}<script>history.replaceState(null, '', '/private')</script>`));
+      if (req.url === '/moves-away')
+        return void res
+          .writeHead(200, { 'content-type': 'text/html' })
+          .end(html(`${HIDDEN}<script>location.replace('${away}/')</script>`));
+      if (req.url === '/basic')
+        return void res.writeHead(401, { 'www-authenticate': 'Basic realm="x"' }).end(html(HIDDEN));
       if (req.url === '/dead') return void req.socket.destroy();
       if (req.url === '/forbidden') return void res.writeHead(403).end();
       if (req.url === '/gone') return void res.writeHead(404).end();
@@ -206,7 +220,7 @@ describe('linked pages', () => {
     expect(result.checks.find((c) => c.id === 'hidden-instructions')?.status).toBe('fail');
   }, 60_000);
 
-  it.each(['/to-gone-busy', '/to-html-file', '/to-untyped-file'])(
+  it.each(['/to-gone-busy', '/to-html-file', '/to-untyped-file', '/to-moves-away', '/to-basic'])(
     '%s: a document that exists and was not read counts as unread',
     async (path) => {
       const result = await run(path, 2);
@@ -214,6 +228,11 @@ describe('linked pages', () => {
     },
     60_000,
   );
+
+  it('one that only rewrites its address bar is still inspected', async () => {
+    const result = await run('/to-moves-bar', 2);
+    expect(result.checks.find((c) => c.id === 'hidden-instructions')?.status).toBe('fail');
+  }, 60_000);
 
   it('one left out for redirecting off-origin does not', async () => {
     const result = await run('/to-away', 2);
