@@ -356,6 +356,18 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
   if (!error && page.url().startsWith('chrome-error:'))
     error = refused() ?? 'the page navigated to an unreachable address';
 
+  // Read while the page still answers. The page can redefine what evaluating this returns, so the
+  // value only counts when it is an address of the page's own origin.
+  const loadedFrom: unknown = error
+    ? undefined
+    : await within(page.evaluate('window.__awcUrl'), opts.timeoutMs).catch(unresponsive);
+  const documentUrl =
+    typeof loadedFrom === 'string' &&
+    URL.canParse(loadedFrom) &&
+    new URL(loadedFrom).origin === new URL(page.url()).origin
+      ? loadedFrom
+      : undefined;
+
   let snapshot = error ? buildSnapshot([], '') : await snapshotPage(page);
   let data = error
     ? emptyPageData()
@@ -370,10 +382,6 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
     error || opts.axe === false
       ? null
       : await within(runAxe(page), opts.timeoutMs).catch(() => null);
-  const loadedFrom: unknown = error
-    ? undefined
-    : await within(page.evaluate('window.__awcUrl'), opts.timeoutMs).catch(() => undefined);
-  const documentUrl = typeof loadedFrom === 'string' ? loadedFrom : undefined;
   // about:blank, blob: or data: in place of the page: what the site served was not inspected.
   const replaced = !error && [documentUrl, page.url()].some((u) => u && !/^https?:/.test(u));
   // Whatever was read before or after the renderer died is not the page.

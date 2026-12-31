@@ -52,6 +52,7 @@ const PAGES: Record<string, string> = {
   '/to-moves-bar': '<a href="/moves-bar">Products</a>',
   '/to-moves-away': '<a href="/moves-away">Products</a>',
   '/to-basic': '<a href="/basic">Products</a>',
+  '/to-forged-address': '<a href="/forged-address">Products</a>',
   '/to-moves-204': '<a href="/moves-204">Products</a>',
   '/to-blank': '<a href="/blank">Products</a>',
   '/to-choices-away': '<a href="/choices-away">Products</a>',
@@ -93,6 +94,15 @@ beforeAll(async () => {
         return void res
           .writeHead(300, { 'content-type': 'text/html' })
           .end(html(`${HIDDEN}<script>location.replace('${away}/')</script>`));
+      // The page answers the scanner's own question about its address with nonsense.
+      if (req.url === '/forged-address')
+        return void res
+          .writeHead(200, { 'content-type': 'text/html' })
+          .end(
+            html(
+              `<script>const real = window.eval; window.eval = (s) => s === 'window.__awcUrl' ? 'http://' : real(s);</script>`,
+            ),
+          );
       if (req.url === '/basic')
         return void res.writeHead(401, { 'www-authenticate': 'Basic realm="x"' }).end(html(HIDDEN));
       if (req.url === '/dead') return void req.socket.destroy();
@@ -273,6 +283,11 @@ describe('linked pages', () => {
     },
     60_000,
   );
+
+  it('one that forges its own address does not end the scan', async () => {
+    const result = await run('/to-forged-address', 2);
+    expect(result.pages[1]?.error).toBeUndefined();
+  }, 60_000);
 
   it('one left out for redirecting off-origin does not', async () => {
     const result = await run('/to-away', 2);
