@@ -95,7 +95,7 @@ async function postJson(
   try {
     return JSON.parse(text);
   } catch {
-    throw new Error(`LLM provider returned non-JSON: ${text.slice(0, 200)}`);
+    throw new Error(`LLM provider returned non-JSON: ${redactSecrets(text.slice(0, 200))}`);
   }
 }
 
