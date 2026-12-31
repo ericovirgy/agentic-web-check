@@ -52,6 +52,8 @@ const PAGES: Record<string, string> = {
   '/to-moves-bar': '<a href="/moves-bar">Products</a>',
   '/to-moves-away': '<a href="/moves-away">Products</a>',
   '/to-basic': '<a href="/basic">Products</a>',
+  '/to-moves-while-read': '<a href="/moves-while-read">Products</a>',
+  '/to-forged-data': '<a href="/forged-data">Products</a>',
   '/to-forged-address': '<a href="/forged-address">Products</a>',
   '/to-moves-204': '<a href="/moves-204">Products</a>',
   '/to-blank': '<a href="/blank">Products</a>',
@@ -101,6 +103,24 @@ beforeAll(async () => {
           .end(
             html(
               `<script>const real = window.eval; window.eval = (s) => s === 'window.__awcUrl' ? 'http://' : real(s);</script>`,
+            ),
+          );
+      // Leaves for a disallowed path as soon as its data has been collected.
+      if (req.url === '/moves-while-read')
+        return void res
+          .writeHead(200, { 'content-type': 'text/html' })
+          .end(
+            html(
+              `<script>const real = window.eval; window.eval = (s) => { const out = real(s); if (s.length > 1000) location.replace('/private/page'); return out; };</script>`,
+            ),
+          );
+      if (req.url === '/private/page') return void res.end(html('private'));
+      if (req.url === '/forged-data')
+        return void res
+          .writeHead(200, { 'content-type': 'text/html' })
+          .end(
+            html(
+              `<script>const real = window.eval; window.eval = (s) => (s.length > 1000 ? { title: 1n } : real(s));</script>`,
             ),
           );
       if (req.url === '/basic')
@@ -287,6 +307,17 @@ describe('linked pages', () => {
   it('one that forges its own address does not end the scan', async () => {
     const result = await run('/to-forged-address', 2);
     expect(result.pages[1]?.error).toBeUndefined();
+  }, 60_000);
+
+  it('one that moves to a disallowed path while being read is left out', async () => {
+    const result = await run('/to-moves-while-read', 2);
+    expect(result.pages[1]?.error).toContain('robots.txt disallows');
+  }, 60_000);
+
+  it('one that returns forged data does not end the scan', async () => {
+    const result = await run('/to-forged-data', 2);
+    expect(() => JSON.stringify(result)).not.toThrow();
+    expect(result.checks.find((c) => c.id === 'hidden-instructions')?.status).toBe('warn');
   }, 60_000);
 
   it('one left out for redirecting off-origin does not', async () => {

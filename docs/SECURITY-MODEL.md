@@ -199,6 +199,9 @@ Fetched content is attacker-controlled input to code that runs in the scanner pr
   exceeds Node's string limit inside Playwright's transport, and the process exits without a
   report. No code here runs before that point. A service that embeds the library should run each
   scan in its own process.
+- **Not handled:** a page can redefine the functions the in-page scripts use and return values of
+  the wrong shape. A forged title or a value that is not JSON is rejected; other wrong types can
+  still end the scan without a report (exit code 2).
 
 ## Known boundary assumptions
 

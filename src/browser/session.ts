@@ -223,10 +223,10 @@ export async function snapshotPage(page: Page): Promise<Snapshot> {
 }
 
 export async function collectPageData(page: Page): Promise<PageData> {
-  const data = (await page.evaluate(`(${PAGE_DATA_SCRIPT})(${JSON.stringify(PAGE_DATA_ARGS)})`)) as
-    | PageData
-    | undefined;
-  if (!data || typeof data !== 'object') throw new Error('page data script returned nothing');
+  const raw = await page.evaluate(`(${PAGE_DATA_SCRIPT})(${JSON.stringify(PAGE_DATA_ARGS)})`);
+  // The page can forge what comes back: keep only what survives as JSON (no BigInt, no cycles).
+  const data = JSON.parse(JSON.stringify(raw ?? null)) as PageData | null;
+  if (typeof data?.title !== 'string') throw new Error('page data script returned nothing');
   return data;
 }
 
@@ -356,18 +356,6 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
   if (!error && page.url().startsWith('chrome-error:'))
     error = refused() ?? 'the page navigated to an unreachable address';
 
-  // Read while the page still answers. The page can redefine what evaluating this returns, so the
-  // value only counts when it is an address of the page's own origin.
-  const loadedFrom: unknown = error
-    ? undefined
-    : await within(page.evaluate('window.__awcUrl'), opts.timeoutMs).catch(unresponsive);
-  const documentUrl =
-    typeof loadedFrom === 'string' &&
-    URL.canParse(loadedFrom) &&
-    new URL(loadedFrom).origin === new URL(page.url()).origin
-      ? loadedFrom
-      : undefined;
-
   let snapshot = error ? buildSnapshot([], '') : await snapshotPage(page);
   let data = error
     ? emptyPageData()
@@ -382,10 +370,21 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
     error || opts.axe === false
       ? null
       : await within(runAxe(page), opts.timeoutMs).catch(() => null);
+  // Read last, so that a move during the collection above shows. The page can redefine what
+  // evaluating this returns, so the value only counts for an address of the page's own origin.
+  const loadedFrom: unknown = error
+    ? undefined
+    : await within(page.evaluate('window.__awcUrl'), opts.timeoutMs).catch(unresponsive);
+  const documentUrl =
+    typeof loadedFrom === 'string' &&
+    URL.canParse(loadedFrom) &&
+    new URL(loadedFrom).origin === new URL(page.url()).origin
+      ? loadedFrom
+      : undefined;
   // about:blank, blob: or data: in place of the page: what the site served was not inspected.
   const replaced = !error && [documentUrl, page.url()].some((u) => u && !/^https?:/.test(u));
   // Whatever was read before or after the renderer died is not the page.
-  if (crashed || replaced) {
+  if (crashed || replaced || error) {
     error ??= crashed ? 'the page crashed' : 'the page replaced itself with another document';
     snapshot = buildSnapshot([], '');
     data = emptyPageData();
