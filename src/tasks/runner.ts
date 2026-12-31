@@ -57,6 +57,17 @@ async function runTask(
     } catch {}
   };
 
+  const agentMs = Math.max(60_000, opts.timeoutMs * 4);
+  // Scripts run in the page have no time limit; closing the page fails whatever still waits on it.
+  let stuck = false;
+  const watchdog = setTimeout(
+    () => {
+      stuck = true;
+      void page.close().catch(() => {});
+    },
+    agentMs + opts.timeoutMs * 2,
+  );
+
   const tools = new BrowserTools(page, {
     safety,
     allowForms: !!opts.allowForms,
@@ -88,11 +99,12 @@ async function runTask(
       const r = finish(base, 'BLOCKED', outcome.reason, page, [], started, outcome, 'http-error');
       await shoot('end');
       await page.close().catch(() => {});
+      clearTimeout(watchdog);
       return await r;
     }
     const runOpts = {
       maxSteps: task.max_steps ?? opts.llm?.maxSteps ?? 15,
-      deadlineMs: Math.max(60_000, opts.timeoutMs * 4),
+      deadlineMs: agentMs,
       log: opts.log,
     };
     outcome = provider
@@ -102,6 +114,8 @@ async function runTask(
     error = String((e as Error).message ?? e).split('\n')[0];
     outcome = { status: 'error', reason: error ?? 'error' };
   }
+  // Whatever the agent concluded from a page that had to be closed under it is not a result.
+  if (stuck) outcome = { status: 'error', reason: 'the page stopped responding' };
   await shoot(outcome.status === 'done' ? 'end' : 'failure');
 
   let verdict: TaskVerdict;
@@ -139,6 +153,7 @@ async function runTask(
     outcome,
     outcome.blocker?.kind,
   );
+  clearTimeout(watchdog);
   await page.close().catch(() => {});
   opts.log(`task ${task.name}: ${verdict} (${tools.steps.length} steps) ${reason}`);
   return result;

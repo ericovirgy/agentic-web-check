@@ -124,7 +124,7 @@ export async function runChecks(
 
 /**
  * The same context, recording which incomplete samples (`PageData.truncated`, a failed snapshot or
- * axe run) a check reads.
+ * axe run, a linked page that could not be read) a check reads.
  */
 function watchSamples(ctx: CheckContext): { ctx: CheckContext; cut: Set<string> } {
   const cut = new Set<string>();
@@ -151,7 +151,22 @@ function watchSamples(ctx: CheckContext): { ctx: CheckContext; cut: Set<string> 
   };
   const pages = ctx.pages.map(watch);
   const start = pages[ctx.pages.indexOf(ctx.start)] ?? watch(ctx.start);
-  return { ctx: { ...ctx, pages, start }, cut };
+  // A linked page failed to load, or the start page gave no snapshot to find links in.
+  const unread =
+    ctx.pages.some((p) => p !== ctx.start && p.error && !p.skipped) ||
+    ((ctx.options.pages ?? 3) > 1 && !!ctx.start.snapshot?.failed);
+  return {
+    ctx: {
+      ...ctx,
+      start,
+      // Only site-wide checks read the page list.
+      get pages() {
+        if (unread) cut.add('pages');
+        return pages;
+      },
+    },
+    cut,
+  };
 }
 
 /** "Nothing found" in a partial sample is not a result: `pass` and `na` become `warn`. */
@@ -161,7 +176,7 @@ function verified(out: CheckOutcome, cut: Set<string>): CheckOutcome {
   return {
     ...out,
     status: 'warn',
-    summary: `Not verified: only part of the page was inspected (${fields}). In the part read: ${out.summary}`,
+    summary: `Not verified: only part of the content was inspected (${fields}). In the part read: ${out.summary}`,
     metrics: { ...out.metrics, truncated: true },
   };
 }

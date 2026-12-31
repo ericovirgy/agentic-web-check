@@ -1,0 +1,144 @@
+/**
+ * A hostile site must not end the process or hang a scan, and a page that could not be read must
+ * not leave the site-wide checks passing.
+ */
+import { createServer, request, type Server } from 'node:http';
+import {
+  type AddressInfo,
+  createServer as createTcpServer,
+  type Server as TcpServer,
+} from 'node:net';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { safeFetch } from '../../src/net/fetch.js';
+import { createNetworkPolicy } from '../../src/net/policy.js';
+import { startGuardProxy } from '../../src/net/proxy.js';
+import { scan } from '../../src/scanner.js';
+
+const servers: (Server | TcpServer)[] = [];
+async function listen(server: Server | TcpServer, host = '127.0.0.1'): Promise<string> {
+  servers.push(server);
+  await new Promise<void>((r) => server.listen(0, host, r));
+  return `http://${host}:${(server.address() as AddressInfo).port}`;
+}
+/** Answers every request with the same raw bytes and keeps the connection open. */
+const raw = (answer: string) =>
+  listen(
+    createTcpServer((s) => {
+      s.on('error', () => {});
+      s.once('data', () => s.write(answer));
+      setTimeout(() => s.destroy(), 20_000).unref();
+    }),
+  );
+
+const BAD_STATUS = 'HTTP/1.1 000 x\r\nContent-Length: 0\r\n\r\n';
+const SWITCH = 'HTTP/1.1 101 Switching Protocols\r\nUpgrade: x\r\nConnection: Upgrade\r\n\r\n';
+
+const html = (body: string) =>
+  `<!doctype html><html lang=en><title>t</title><main><h1>Hi</h1>${body}</main></html>`;
+const busy = (after: number) =>
+  `<script>addEventListener('load', () => setTimeout(() => { for (;;) {} }, ${after}))</script>`;
+const PAGES: Record<string, string> = {
+  '/busy-now': busy(100),
+  '/busy-later': busy(1500),
+  '/to-dead': '<a href="/dead">Products</a>',
+  '/to-away': '<a href="/away">Products</a>',
+};
+
+let site: string;
+let away: string;
+beforeAll(async () => {
+  away = await listen(createServer((_q, res) => res.end(html('elsewhere'))));
+  site = await listen(
+    createServer((req, res) => {
+      if (req.url === '/dead') return void req.socket.destroy();
+      if (req.url === '/away') return void res.writeHead(302, { location: away }).end();
+      const body = PAGES[req.url ?? ''];
+      res.statusCode = body === undefined ? 404 : 200;
+      res.setHeader('content-type', 'text/html');
+      res.end(html(body ?? ''));
+    }),
+  );
+});
+afterAll(() => {
+  for (const s of servers) {
+    if ('closeAllConnections' in s) s.closeAllConnections();
+    s.close();
+  }
+});
+
+describe('unusual HTTP answers', () => {
+  it.each([
+    ['status 000', BAD_STATUS],
+    ['101 Switching Protocols', SWITCH],
+  ])('the guard proxy drops %s and keeps serving', async (_name, answer) => {
+    const bad = await raw(answer);
+    const proxy = await startGuardProxy(createNetworkPolicy({ startUrl: bad }));
+    const through = new URL(proxy.url);
+    const send = () =>
+      new Promise<string>((resolve) => {
+        const req = request(
+          { host: through.hostname, port: through.port, path: `${bad}/`, agent: false },
+          (res) => resolve(`status ${res.statusCode}`),
+        );
+        req.on('error', () => resolve('dropped'));
+        req.end();
+      });
+    expect(await send()).toBe('dropped');
+    expect(await send()).toBe('dropped');
+    await proxy.close();
+  });
+
+  it('safeFetch fails at once on 101 Switching Protocols', async () => {
+    const url = await raw(SWITCH);
+    const started = Date.now();
+    await expect(
+      safeFetch(url, {
+        policy: createNetworkPolicy({ startUrl: url }),
+        maxBytes: 100,
+        timeoutMs: 5000,
+      }),
+    ).rejects.toThrow();
+    expect(Date.now() - started).toBeLessThan(4000);
+  });
+});
+
+const run = (path: string, pages = 1) =>
+  scan({
+    url: `${site}${path}`,
+    pages,
+    timeoutMs: 5000,
+    allowPrivateOrigins: [away],
+    browserPath: process.env.AWC_BROWSER_PATH,
+    screenshots: false,
+  });
+
+describe('a page that never stops running', () => {
+  it('counts as not loaded and does not hang the scan', async () => {
+    const result = await run('/busy-now');
+    expect(result.pages[0]?.error).toContain('stopped responding');
+    expect(result.checks.find((c) => c.id === 'page-load')?.status).toBe('fail');
+  }, 60_000);
+
+  it('is bounded when it starts looping after the first script answer', async () => {
+    const result = await run('/busy-later');
+    expect(result.checks.find((c) => c.id === 'hidden-instructions')?.status).not.toBe('pass');
+  }, 90_000);
+});
+
+describe('linked pages', () => {
+  const unverified = (r: Awaited<ReturnType<typeof run>>) =>
+    r.checks.filter((c) => c.summary.startsWith('Not verified') && c.summary.includes('pages'));
+
+  it('one that fails to load keeps site-wide checks from passing', async () => {
+    const result = await run('/to-dead', 2);
+    expect(result.pages[1]?.error).toBeTruthy();
+    expect(unverified(result).length).toBeGreaterThan(0);
+    expect(unverified(result).every((c) => c.status === 'warn')).toBe(true);
+  }, 60_000);
+
+  it('one left out for redirecting off-origin does not', async () => {
+    const result = await run('/to-away', 2);
+    expect(result.pages[1]?.error).toContain('off-origin');
+    expect(unverified(result)).toEqual([]);
+  }, 60_000);
+});

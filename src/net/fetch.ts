@@ -77,6 +77,9 @@ async function open(
       resolve,
     );
     req.on('error', reject);
+    // "101 Switching Protocols" closes the request with neither a response nor an error, and the
+    // timeout signal cannot fail a closed request.
+    req.on('close', () => reject(signal.reason ?? new Error('closed without a response')));
     req.end();
   });
 }

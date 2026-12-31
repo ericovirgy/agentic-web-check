@@ -124,6 +124,8 @@ export interface LoadedPage {
   axe: AxeResults | null;
   summary: PageSummary;
   error?: string;
+  /** Loaded, then left out on purpose (off-origin or disallowed redirect). */
+  skipped?: boolean;
 }
 
 export interface LoadOptions {
@@ -178,6 +180,21 @@ export const AXE_RULES = [
   'frame-title',
   'scrollable-region-focusable',
 ];
+
+class PageDeadlineError extends Error {}
+
+/** Playwright puts no time limit on scripts run in the page, and a busy page never answers. */
+async function within<T>(work: Promise<T>, ms: number): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new PageDeadlineError()), ms);
+  });
+  try {
+    return await Promise.race([work, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 export async function snapshotPage(page: Page): Promise<Snapshot> {
   let failed = false;
@@ -289,26 +306,40 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
   };
   if (error) error = refused() ?? error;
 
+  // A page that stops answering counts as not loaded: nothing on it can be read or used.
+  const unresponsive = (e: unknown) => {
+    if (e instanceof PageDeadlineError)
+      error ??= `the page stopped responding (no script answer within ${opts.timeoutMs} ms)`;
+    return e instanceof PageDeadlineError;
+  };
+
   // Mark settle point for mutation counting, then wait the settle window.
-  await page
-    .evaluate(() => {
+  await within(
+    page.evaluate(() => {
       const s = (window as unknown as { __awc?: { settled: boolean } }).__awc;
       if (s) s.settled = true;
-    })
-    .catch(() => {});
+    }),
+    opts.timeoutMs,
+  ).catch(unresponsive);
   await page.waitForTimeout(opts.settleMs ?? 2000);
   // A later navigation (script, meta refresh) that failed leaves Chromium's error page behind.
   if (!error && page.url().startsWith('chrome-error:'))
     error = refused() ?? 'the page navigated to an unreachable address';
 
-  const snapshot = error ? buildSnapshot([], '') : await snapshotPage(page);
+  let snapshot = error ? buildSnapshot([], '') : await snapshotPage(page);
   const data = error
     ? emptyPageData()
-    : await collectPageData(page).catch((e) => {
+    : await within(collectPageData(page), opts.timeoutMs).catch((e) => {
+        if (unresponsive(e)) return emptyPageData();
         opts.log?.(`page data collection failed: ${String(e)}`);
         return { ...emptyPageData(), truncated: ['*'] };
       });
-  const axe = error || opts.axe === false ? null : await runAxe(page);
+  if (error) snapshot = buildSnapshot([], '');
+  // An axe run that takes too long is a missing sample, like one that failed.
+  const axe =
+    error || opts.axe === false
+      ? null
+      : await within(runAxe(page), opts.timeoutMs).catch(() => null);
   // The page runs in the same world as the script: an answer without the list is not trusted.
   if (!Array.isArray(data.truncated)) data.truncated = ['*'];
   if (snapshot.failed) data.truncated.push('snapshot');

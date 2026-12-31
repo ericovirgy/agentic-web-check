@@ -63,9 +63,19 @@ export async function startGuardProxy(policy: NetworkPolicy): Promise<GuardProxy
       });
       upstream.on('socket', track);
       upstream.on('error', () => res.destroy());
+      // "101 Switching Protocols" closes the request with neither a response nor an error.
+      upstream.on('close', () => {
+        if (!res.headersSent) res.destroy();
+      });
       upstream.on('response', (answer) => {
-        res.writeHead(answer.statusCode ?? 502, endToEnd(answer.rawHeaders));
-        res.flushHeaders();
+        try {
+          res.writeHead(answer.statusCode ?? 502, endToEnd(answer.rawHeaders));
+          res.flushHeaders();
+        } catch {
+          // A status or header Node refuses to send (e.g. status 000) must not end the process.
+          res.destroy();
+          return;
+        }
         pipeline(answer, res, () => {});
       });
       res.once('close', () => upstream.destroy());

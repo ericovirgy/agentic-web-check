@@ -150,10 +150,12 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
       if (!loaded.error && new URL(loaded.finalUrl).origin !== new URL(start.finalUrl).origin) {
         loaded.error = `redirected off-origin to ${loaded.finalUrl}`;
         loaded.summary.error = loaded.error;
+        loaded.skipped = true;
         log(`skipping ${extraUrl}: ${loaded.error}`);
       } else if (!loaded.error && !allowedByRobots(loaded.finalUrl)) {
         loaded.error = `redirected to a path robots.txt disallows: ${loaded.finalUrl}`;
         loaded.summary.error = loaded.error;
+        loaded.skipped = true;
         log(`skipping ${extraUrl}: ${loaded.error}`);
       }
       pages.push(loaded);
