@@ -1,4 +1,4 @@
-import { parseRobots, robotsAllows, textFromHtml } from '../browser/probes.js';
+import { countMarkdownLinks, parseRobots, robotsAllows, textFromHtml } from '../browser/probes.js';
 import type { EvidenceItem } from '../types.js';
 import { type CheckDefinition, okPages, pagesOf } from './framework.js';
 
@@ -108,20 +108,31 @@ export const machineChecks: CheckDefinition[] = [
           observed: `Content-Signal: ${rules.contentSignal}`,
           note: 'Cloudflare content signals present',
         });
-      const status = !star.allowed
+      const cut = r.truncatedAt;
+      if (cut)
+        evidence.push({
+          url: r.url,
+          observed: `robots.txt is larger than ${cut} bytes; only the first ${cut} bytes were read`,
+          note: 'rules after that point were not evaluated',
+        });
+      const verdict = !star.allowed
         ? 'fail'
         : blockedAgents.length === agents.length
           ? 'fail'
           : blockedAgents.length > 0
             ? 'warn'
             : 'pass';
+      // Unread rules could still disallow the page, so an incomplete file never earns a pass.
+      const status = cut && verdict === 'pass' ? 'warn' : verdict;
       return {
         status,
         summary: !star.allowed
           ? `robots.txt disallows ${path} for all agents.`
           : blockedAgents.length
             ? `${blockedAgents.length} of ${agents.length} user-triggered agent tokens are disallowed.`
-            : 'User-triggered agents may fetch this page.',
+            : cut
+              ? `No disallow found in the first ${cut} bytes of robots.txt; the rest was not read.`
+              : 'User-triggered agents may fetch this page.',
         evidence,
         metrics: {
           present: true,
@@ -129,6 +140,7 @@ export const machineChecks: CheckDefinition[] = [
           blockedUserAgents: blockedAgents.length,
           blockedTrainers: trainers.filter((t) => !t.allowed).length,
           contentSignal: rules.contentSignal ?? '',
+          truncated: Boolean(cut),
         },
       };
     },
@@ -165,21 +177,41 @@ export const machineChecks: CheckDefinition[] = [
       const rawText = textFromHtml(raw.body).length;
       const rendered = Math.max(p.data.textLength, 1);
       const ratio = rawText / rendered;
+      const cut = raw.truncatedAt;
       const evidence: EvidenceItem[] = [
         {
           url: p.finalUrl,
-          observed: `${rawText} chars of text in raw HTML vs ${p.data.textLength} rendered (${Math.round(ratio * 100)}%)`,
+          observed: `${rawText} chars of text in raw HTML vs ${p.data.textLength} rendered (${Math.round(ratio * 100)}%)${cut ? `, raw HTML cut at ${cut} bytes` : ''}`,
           expected: '≥ 50% of the rendered text present in HTML',
         },
       ];
+      const verdict =
+        ratio >= 0.5 || p.data.textLength < 200 ? 'pass' : ratio >= 0.2 ? 'warn' : 'fail';
+      // A cut document is never judged: an unclosed <script>, <style>, comment or <noscript> at the
+      // cut makes the rest count as visible text, so even a high ratio cannot be trusted, and a
+      // low one only covers the part that was read.
+      if (cut)
+        return {
+          status: 'warn',
+          summary: `Raw HTML is larger than ${cut} bytes and was cut; the share of rendered text present without JavaScript could not be judged (${Math.round(Math.min(ratio, 1) * 100)}% in the part read).`,
+          evidence,
+          metrics: {
+            rawTextChars: rawText,
+            renderedTextChars: p.data.textLength,
+            ratio: Math.round(ratio * 100) / 100,
+            truncated: true,
+          },
+          pages: [p.finalUrl],
+        };
       return {
-        status: ratio >= 0.5 || p.data.textLength < 200 ? 'pass' : ratio >= 0.2 ? 'warn' : 'fail',
+        status: verdict,
         summary: `${Math.round(Math.min(ratio, 1) * 100)}% of rendered text is present without JavaScript.`,
         evidence,
         metrics: {
           rawTextChars: rawText,
           renderedTextChars: p.data.textLength,
           ratio: Math.round(ratio * 100) / 100,
+          truncated: Boolean(cut),
         },
         pages: [p.finalUrl],
       };
@@ -263,21 +295,24 @@ export const machineChecks: CheckDefinition[] = [
           metrics: { present: false },
         };
       const hasH1 = /^#\s+\S/m.test(l.body);
-      const links = (l.body.match(/\[[^\]]+\]\([^)]+\)/g) ?? []).length;
+      const links = countMarkdownLinks(l.body);
       const ok = hasH1 && links >= 1;
+      const cut = l.truncatedAt;
       return {
         status: ok ? 'pass' : 'warn',
         summary: ok
-          ? `llms.txt published with ${links} links (agent usage not verified).`
-          : 'llms.txt present but missing an H1 or markdown links.',
+          ? `llms.txt published with ${links}${cut ? ' or more' : ''} links (agent usage not verified).`
+          : cut
+            ? `llms.txt is larger than ${cut} bytes; no H1 or markdown link found in the part read.`
+            : 'llms.txt present but missing an H1 or markdown links.',
         evidence: [
           {
             url: l.url,
-            observed: `H1: ${hasH1}, links: ${links}, ${l.body.length} bytes`,
+            observed: `H1: ${hasH1}, links: ${links}, ${l.body.length} bytes${cut ? ` (file cut at ${cut} bytes, counts are lower bounds)` : ''}`,
             expected: 'H1 + markdown link list',
           },
         ],
-        metrics: { present: true, h1: hasH1, links },
+        metrics: { present: true, h1: hasH1, links, truncated: Boolean(cut) },
       };
     },
   },
@@ -369,11 +404,15 @@ export const machineChecks: CheckDefinition[] = [
         ['ucp', ctx.probes.ucp],
         ['ai-catalog.json', ctx.probes.aiCatalog],
       ] as const) {
-        const ok = pr.ok && isJson(pr.body);
+        const ok = pr.ok && !pr.truncatedAt && isJson(pr.body);
         if (ok) found.push(name);
         evidence.push({
           url: pr.url,
-          observed: ok ? 'valid JSON' : `HTTP ${pr.status ?? 'error'}`,
+          observed: ok
+            ? 'valid JSON'
+            : pr.ok && pr.truncatedAt
+              ? `larger than ${pr.truncatedAt} bytes, JSON validity not checked`
+              : `HTTP ${pr.status ?? 'error'}`,
           expected: 'optional JSON manifest',
         });
       }

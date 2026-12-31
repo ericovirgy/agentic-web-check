@@ -24,6 +24,32 @@ still invalidates comparisons with earlier runs: re-run a dataset instead of mix
   against the page URL, which gives the same value on Playwright 1.63.0, 1.64.1, 1.65.2 and 1.66.1.
 - A same-origin link whose normalised path would start with `//` is kept absolute, so it is never
   read as a protocol-relative URL (found in the security review of this change).
+- Quadratic running time on hostile fetched content (found in the security review of this change).
+  `textFromHtml` (page HTML, up to 2 MB), the llms.txt link count, the robots.txt `Sitemap:` test
+  and the comment stripping in `parseRobots` used regular expressions that rescanned the rest of
+  the input from every unclosed `<`, `<script`, `<style`, `<noscript`, `<!--`, `[`, blank line or
+  `#`: 200,000 `<` took 12 s, 400,000 took 49 s (2 MB would have taken about 20 minutes,
+  extrapolated), and 200 KB of `#` ending in a bare carriage return took 15 s. The scanner is
+  blocked while this runs, because the fetch timeout does not interrupt synchronous code. They are
+  now linear scanners with identical output on the inputs the old expressions handled (checked
+  on 22,000 random inputs; the deliberate difference: a `#` comment followed by U+2028 or U+2029
+  is now stripped, the old expression left it alive). Hostile 2 MB inputs now
+  take between 5 and a few hundred ms (largest measured: 363 ms on alternating-case input).
+- The removal of trailing slashes from page URLs (link discovery and the `url`/`navigated` task
+  assertions) was quadratic on a long run of `/` inside a URL: one 200,000-character link blocked
+  `pickPagesToScan` for 13 s. It is now linear, with the same output.
+- Not fixed in 0.1.1 and listed in `docs/SECURITY-MODEL.md` ("Remote content limits"): the
+  robots.txt rule matcher (`globMatch`) is polynomial, not linear, and the 0.1.0 entry below that
+  calls it linear-time is superseded; the response body is downloaded in full before the size cap
+  applies; redirects are followed without a destination policy (SSRF); robots.txt server errors are
+  read as "no rules". A proposed remediation is in `docs/REMEDIATION-PROPOSAL.md`.
+- `parseRobots` split lines on `\r?\n` only, so a robots.txt that ends its lines with a bare `\r`
+  was read as one line with no rules (`robots-agent-access` passed for a file that blocked
+  everything). Lines now end at CR, LF or CRLF, as RFC 9309 defines them (the RFC text itself was
+  not re-read in this review), and the partial-last-line cut below uses the same rule. U+2028 and
+  U+2029 are not line ends for `parseRobots`.
+- A robots.txt cut at its size cap can end in the middle of a rule (`Disallow: /private` read as
+  `Disallow: /`); the partial last line is now dropped.
 
 ### Added
 
@@ -37,6 +63,15 @@ still invalidates comparisons with earlier runs: re-run a dataset instead of mix
 - Link URLs in the snapshot are root-relative when same-origin (`/rel/x`) and absolute otherwise.
   The baseline agent's keyword matching sees these forms. No check status, score or task verdict
   changed on the 8 `dev-fixtures` sites.
+- Size limits are explicit. A probe records `truncatedAt` when the response was longer than its cap
+  (robots.txt 200,000 bytes, llms.txt 200,000, sitemap.xml 50,000, JSON manifests 50,000, page HTML
+  2,000,000), and the checks no longer judge a cut document as complete:
+  `server-rendered-content` reports `warn` for any cut document (an unclosed `<script>` or comment
+  at the cut makes the rest count as text, so even a high ratio cannot be trusted, and a low one
+  covers only the part read), `robots-agent-access` never passes on a cut robots.txt (`warn`),
+  `sitemap` reports `warn` instead of `fail` when the unread part of robots.txt could hold the
+  `Sitemap:` line, `llms-txt` marks its counts as lower bounds, and `agent-manifests` says a JSON
+  file over its cap was not validated. Pages and files under the caps are unaffected.
 - A link with `href=""` is a link to the current page and is no longer flagged by
   `navigation-links-usable`; a bare `#` and `javascript:` still are. This is the one
   behaviour change of the check; it was kept inside methodology v1 on purpose.

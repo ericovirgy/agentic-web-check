@@ -99,6 +99,10 @@ containing the iframe's text (`paragraph [ref=f1e2]: INTERNAL-SECRET-42`) and cl
 
 ### F2 (MEDIUM): robots.txt ReDoS hangs the scan
 
+> Update 2026-12-30: the regex was replaced by a non-regex matcher that removes the exponential
+> case, but `globMatch` is still polynomial (rule x path, times rule count); see
+> `docs/SECURITY-MODEL.md`, "Remote content limits". Not "fixed" in the sense of linear time.
+
 `robotsAllows` turns each `Allow`/`Disallow` value into a regex, translating `*` to `.*`
 (`src/browser/probes.ts:147-153`). Several `*`s followed by a literal that does not match cause
 polynomial backtracking. Measured: `Disallow: /*a*a*a*a*a*a*a*a*b` against `/aaaa…` (30 chars)

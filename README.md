@@ -416,6 +416,13 @@ Self-run checks, not independent validation. Dated 2026-12-30, taken before 0.1.
   page and is not flagged; a bare `#` (also on pages whose URL has a fragment) and `javascript:`
   still are. Links are resolved against the page URL; links inside iframes or on pages with a
   `<base href>` were not tested.
+- Fetched files are size-capped (robots.txt and llms.txt 200,000 bytes, sitemap.xml and JSON
+  manifests 50,000, page HTML 2,000,000). When a check depends on the part that was cut it says so
+  (`server-rendered-content` and `robots-agent-access` report `warn`, and `sitemap` does not
+  fail on the unread part of robots.txt, though it can still fail on a cut `sitemap.xml`) instead
+  of scoring a partial file as complete. `challenge-or-bot-wall` does not report a cut. See
+  [docs/SECURITY-MODEL.md](docs/SECURITY-MODEL.md), "Remote content limits", for what is not
+  limited yet.
 - No CAPTCHA solving: a challenge is reported, not bypassed.
 - The `navigate` tool enforces same-origin, but a same-tab click or a server redirect can take the
   agent to another origin; the step log records where it went.

@@ -54,9 +54,10 @@ against the public internet.
 `remove`, `action`, `do`, `logout` or `unsubscribe` query parameters, and skipping binary file
 extensions. `/robots.txt` is fetched first and a candidate is only picked when the rules that apply
 to the tool's user agent token (RFC 9309 group selection, longest match wins, allow wins ties)
-permit its path. Path patterns are matched with a linear-time matcher (`globMatch` in
-`src/browser/probes.ts`), so a hostile robots.txt cannot cause catastrophic backtracking. The start
-URL itself is always loaded; robots.txt governs discovery, not the page you asked for.
+permit its path. Path patterns are matched without regular expressions (`globMatch` in
+`src/browser/probes.ts`), so there is no exponential backtracking, but the matcher is polynomial,
+not linear: see "Remote content limits". The start URL itself is always loaded; robots.txt
+governs discovery, not the page you asked for.
 
 **HTML report.** `report.html` embeds page-derived strings (accessible names, selectors, snippets).
 They are HTML-escaped before insertion; the report has no external requests and a few lines of inline
@@ -119,6 +120,79 @@ Be aware of these before running behavioural tasks against sites you do not cont
 - **The provider is trusted with page content.** Snapshots of the scanned pages are sent to the LLM
   endpoint you configured. Do not run the LLM agent against confidential pages with a provider you
   would not share them with.
+
+## Remote content limits
+
+Fetched content (robots.txt, sitemap.xml, llms.txt, JSON manifests, the plain-HTTP copy of the
+page) is attacker-controlled input to code that runs in the scanner process.
+
+- **Caps.** Each probe keeps at most `PROBE_MAX_BYTES` of the body: robots.txt 200,000 bytes,
+  llms.txt 200,000, sitemap.xml 50,000, JSON manifests 50,000, page HTML 2,000,000. A probe whose
+  response was longer sets `truncatedAt`, and the checks that need the whole file report that
+  instead of treating the cut text as complete (see the 0.1.1 changelog entry for the exact
+  statuses).
+- **Linear-time parsing.** `textFromHtml`, the llms.txt link count, the robots.txt `Sitemap:` test
+  and the comment stripping in `parseRobots` are scanners made of a fixed number of linear passes
+  (`textFromHtml` runs several). They replaced regular
+  expressions that were quadratic on unclosed `<`, `<script`, `<style`, `<noscript`, `<!--`, `[`,
+  runs of blank lines and runs of `#`. The trailing-slash removal on page URLs (link discovery and
+  task assertions) was quadratic on runs of `/` and is linear too. Regression tests (`tests/unit/redos.test.ts`) feed them
+  200 KB and 2 MB of such input and compare the parsers' output with the old expressions on random
+  inputs (the trailing-slash removal has a timing and behaviour test only).
+- **Not covered by these limits** (known, not fixed in 0.1.1; the 0.1.1 changelog entry lists them
+  and a remediation plan is proposed separately):
+  - The response is downloaded in full (`arrayBuffer()`) before the cap is applied. Memory and time
+    are bounded only by the 10 s fetch timeout and by what the server (or a compressed response)
+    delivers in that time; there is no memory ceiling.
+  - Redirects are followed without a destination policy (see below).
+  - A robots.txt that is unavailable (5xx, timeout, network error) is treated as "no rules", where
+    RFC 9309 says a server error means "disallow all". It makes `robots-agent-access` report `pass`
+    and lets extra pages be scanned.
+  - A robots.txt larger than its cap is applied only up to the cap when choosing extra pages.
+  - `globMatch` for robots.txt rules is O(rule length x path length) in the worst case, not linear,
+    and the cost also scales with the number of rules. Measured (second security review, local
+    server): the rule `/*` + 20,000 `a` + `b` against a 40,000-character path took 1.8 s and
+    against 100,000 characters 7.4 s. A 200 KB robots.txt of 14,285 lines `Disallow: /*b` cost
+    485 ms in one `robotsAllows` call with a 10,000-character path and 4.8 s with 100,000. `robotsAllows`
+    (one `globMatch` per rule) is called once per candidate link that passes the origin and
+    consequential-link filters, before deduplication (`pickPagesToScan` in `src/scanner.ts`), and
+    15 times by `robots-agent-access` (1 + 7 + 7), and neither the number of links nor the length
+    of an `href` is limited: 14,285 rules x 200 links of 1,000 characters took 8.4 s, and 14,285
+    rules x 15 calls on a 30,000-character path 20.9 s. The scanner is blocked meanwhile, because
+    the fetch timeout does not interrupt synchronous code.
+  - On a robots.txt cut at its cap, `robots-agent-access` can still report `fail`: a `Disallow`
+    read before the cut is kept even if a more specific `Allow` or agent group after the cut
+    would have allowed the path. The direction is conservative (a possible false `fail`, never a
+    false `pass`), and the evidence says the rest was not read. A `sitemap.xml` cut at its cap
+    whose first 50,000 bytes contain no `<urlset` also still reports `fail`.
+  - Line ends: `parseRobots` and the cut of a truncated robots.txt treat CR, LF and CRLF as line
+    ends (fixed in 0.1.1; the RFC 9309 wording was not re-read in this review). U+2028 and U+2029
+    are not line ends there, while `hasSitemapDirective` also splits on them, so a `Sitemap:`
+    that follows U+2028 on the same physical line can be counted by `sitemap` and not by the
+    parser.
+  - `sitemap` accepts a `Sitemap:` line from a robots.txt body without checking that the
+    robots.txt request succeeded (pre-existing).
+  - Score effect of the size caps: `warn` counts for half the check weight and `fail` for nothing,
+    so a site that pads robots.txt beyond 200 KB without a `Sitemap:` line in the first 200 KB
+    moves `sitemap` from `fail` to `warn`, and a page over 2 MB with a low server-rendered ratio
+    moves `server-rendered-content` the same way. `robots-agent-access` and `server-rendered-content` never pass on a cut document; `llms-txt`
+    and `sitemap` can still pass when the part read already satisfies them (the counts are then
+    lower bounds). This is
+    a design choice (`na` would be excluded from the score and be worse).
+    `robots-agent-access` can move from `fail` to `warn` when the deciding rule sits on the dropped
+    partial last line. `challenge-or-bot-wall` ignores `truncatedAt`: a challenge marker that only
+    appears after the 2 MB cap of the plain-HTTP copy is missed by that half of the check (markers
+    seen by the browser still count), and it can `pass` without saying so.
+  - An empty `User-agent:` value matches every agent, so a group with an empty token takes
+    precedence over `*` and over any named group that appears after it (pre-existing). A robots.txt that does this is read as more
+    permissive than its `*` group says.
+  - Regular expressions in `INJECTION_PATTERNS` and `SECRET_PATTERNS` run both inside the page (in
+    the page's own JavaScript engine, which the page already controls) and, for the injection
+    patterns, in the scanner on text slices of at most a few hundred characters (the slicing is done
+    in the page's JavaScript, so a page that tampers with `slice` can hand longer text to the
+    scanner; 300 x 300 characters took 7.8 ms and 300 to 30,000 characters scaled linearly). They were measured
+    on repetitive hostile input and did not show superlinear time; that is a measurement, not a
+    proof.
 
 ## Known boundary assumptions
 

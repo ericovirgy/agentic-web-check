@@ -70,7 +70,7 @@ export function pickPagesToScan(
 }
 
 function normalise(u: string): string {
-  return u.replace(/\/+$/, '').replace(/^https?:\/\/www\./, 'https://');
+  return u.replace(/(?<!\/)\/+$/, '').replace(/^https?:\/\/www\./, 'https://');
 }
 
 export async function scan(options: ScanOptions): Promise<ScanResult> {
