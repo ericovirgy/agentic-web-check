@@ -266,14 +266,13 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
     )
       consoleErrors.push(msg.text().slice(0, 300));
   };
-  // Status of the last main-frame document, for a navigation that then fails (empty error body).
-  let documentStatus = 0;
+  // Type of the last main-frame response, for a navigation that turns into a download.
   let documentType = '';
   const documents: string[] = [];
+  // Kept for a navigation that then fails (empty error body) and for a page that moves on.
   const documentStatuses: number[] = [];
   const onResponse = (res: Response) => {
     if (res.request().isNavigationRequest() && res.frame() === page.mainFrame()) {
-      documentStatus = res.status();
       documentType = res.headers()['content-type'] ?? '';
       // A 3xx without "Location" is rendered like any other document.
       const followed = [301, 302, 303, 307, 308].includes(res.status()) && !!res.headers().location;
@@ -344,7 +343,9 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
     return last && `blocked by network policy: ${last.host}:${last.port} (${last.reason})`;
   };
   if (error) error = refused() ?? error;
-  if (error && documentStatus >= 400) status = documentStatus;
+  // The worst answer of the chain: moving on to a 401 that never finishes must not replace a 500.
+  const failedWith = worstError(documentStatuses);
+  if (error && failedWith) status = failedWith;
   // A plain HTTP agent ignores "attachment" and reads the document.
   // With no type at all a client guesses, so it counts as a document too.
   if (error?.includes('Download is starting') && (!documentType || /html/i.test(documentType)))

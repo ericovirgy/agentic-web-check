@@ -51,6 +51,7 @@ const PAGES: Record<string, string> = {
   '/to-chain': '<a href="/chain">Products</a>',
   '/to-broken-file': '<a href="/broken-file">Products</a>',
   '/to-gone-file': '<a href="/gone-file">Products</a>',
+  '/to-broken-then-hanging': '<a href="/broken-then-hanging">Products</a>',
   '/to-broken-then-members': '<a href="/broken-then-members">Products</a>',
   '/to-limited': '<a href="/limited">Products</a>',
   '/to-broken': '<a href="/broken">Products</a>',
@@ -201,6 +202,15 @@ beforeAll(async () => {
             'content-disposition': 'attachment',
           })
           .end('x');
+      if (req.url === '/broken-then-hanging')
+        return void res
+          .writeHead(500, { 'content-type': 'text/html' })
+          .end(html(`<script>location.replace('/members-hanging')</script>`));
+      if (req.url === '/members-hanging')
+        return void res
+          .writeHead(401, { 'content-type': 'text/html' })
+          .end(html('<img src="/never">'));
+      if (req.url === '/never') return;
       if (req.url === '/gone-then-empty')
         return void res
           .writeHead(404, { 'content-type': 'text/html' })
@@ -440,6 +450,7 @@ describe('a page that moves on to an HTTP error', () => {
     ['/to-broken-then-members', 'fail'],
     ['/to-bad-then-members', 'warn'],
     ['/to-chain', 'fail'],
+    ['/to-broken-then-hanging', 'fail'],
   ])(
     '%s: moving on to a 401 does not hide a broken link',
     async (path, link) => {
