@@ -200,8 +200,10 @@ Fetched content is attacker-controlled input to code that runs in the scanner pr
   report. No code here runs before that point. A service that embeds the library should run each
   scan in its own process.
 - **Not handled:** a page can redefine the functions the in-page scripts use and return values of
-  the wrong shape. A forged title or a value that is not JSON is rejected; other wrong types can
-  still end the scan without a report (exit code 2).
+  the wrong shape. A forged title, a BigInt, a cycle or an oversized result is rejected; other
+  wrong types can still end the scan without a report (exit code 2).
+- The robots.txt exclusion of a linked page looks at the document in place before and after it is
+  read. A page that navigates more than once in between can evade it.
 
 ## Known boundary assumptions
 

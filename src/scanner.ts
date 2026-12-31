@@ -153,7 +153,8 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
       const sameSite = (u: string) => new URL(u).origin === new URL(start.finalUrl).origin;
       const served = loaded.documents ?? [];
       // Where the inspected document came from: history.replaceState does not change it.
-      const inspected = loaded.documentUrl ?? loaded.finalUrl;
+      const inspected = loaded.documentUrls?.length ? loaded.documentUrls : [loaded.finalUrl];
+      const forbidden = () => inspected.find((u) => !allowedByRobots(u));
       const servedOwn = served.some((u) => sameSite(u) && allowedByRobots(u));
       // A linked page that redirects to another origin (SSO, external login) is not part of the site.
       if (!loaded.error && !sameSite(loaded.finalUrl)) {
@@ -161,8 +162,8 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
         loaded.summary.error = loaded.error;
         loaded.skipped = !servedOwn;
         log(`skipping ${extraUrl}: ${loaded.error}`);
-      } else if (!loaded.error && !allowedByRobots(inspected)) {
-        loaded.error = `redirected to a path robots.txt disallows: ${inspected}`;
+      } else if (!loaded.error && forbidden()) {
+        loaded.error = `redirected to a path robots.txt disallows: ${forbidden()}`;
         loaded.summary.error = loaded.error;
         loaded.skipped = !servedOwn;
         log(`skipping ${extraUrl}: ${loaded.error}`);

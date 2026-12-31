@@ -133,8 +133,8 @@ export interface LoadedPage {
   error?: string;
   /** Main-frame responses that were not a followed redirect: what the site itself served. */
   documents?: string[];
-  /** Address the inspected document was loaded from. */
-  documentUrl?: string;
+  /** Addresses of the document in place before and after it was inspected. */
+  documentUrls?: string[];
   /** Loaded, then left out on purpose (off-origin or disallowed redirect). */
   skipped?: boolean;
 }
@@ -224,8 +224,17 @@ export async function snapshotPage(page: Page): Promise<Snapshot> {
 
 export async function collectPageData(page: Page): Promise<PageData> {
   const raw = await page.evaluate(`(${PAGE_DATA_SCRIPT})(${JSON.stringify(PAGE_DATA_ARGS)})`);
-  // The page can forge what comes back: keep only what survives as JSON (no BigInt, no cycles).
-  const data = JSON.parse(JSON.stringify(raw ?? null)) as PageData | null;
+  // The page can forge what comes back: keep only what survives as JSON (no BigInt, no cycles),
+  // within a size limit. Shared references are cheap to send and expand exponentially here.
+  let values = 2_000_000;
+  let chars = 50_000_000;
+  const json = JSON.stringify(raw ?? null, (_key, value) => {
+    values -= 1;
+    if (typeof value === 'string') chars -= value.length;
+    if (values < 0 || chars < 0) throw new Error('page data is too large');
+    return value;
+  });
+  const data = JSON.parse(json) as PageData | null;
   if (typeof data?.title !== 'string') throw new Error('page data script returned nothing');
   return data;
 }
@@ -356,6 +365,24 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
   if (!error && page.url().startsWith('chrome-error:'))
     error = refused() ?? 'the page navigated to an unreachable address';
 
+  // Where the document in place was loaded from. The page can redefine what evaluating this
+  // returns, so the value only counts for an address of the page's own origin.
+  const documentUrls: string[] = [];
+  const readDocumentUrl = async () => {
+    if (error) return;
+    const value: unknown = await within(page.evaluate('window.__awcUrl'), opts.timeoutMs).catch(
+      unresponsive,
+    );
+    if (
+      typeof value === 'string' &&
+      URL.canParse(value) &&
+      new URL(value).origin === new URL(page.url()).origin
+    )
+      documentUrls.push(value);
+  };
+  // Read before and after the collection, so that a move in either direction shows.
+  await readDocumentUrl();
+
   let snapshot = error ? buildSnapshot([], '') : await snapshotPage(page);
   let data = error
     ? emptyPageData()
@@ -370,19 +397,9 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
     error || opts.axe === false
       ? null
       : await within(runAxe(page), opts.timeoutMs).catch(() => null);
-  // Read last, so that a move during the collection above shows. The page can redefine what
-  // evaluating this returns, so the value only counts for an address of the page's own origin.
-  const loadedFrom: unknown = error
-    ? undefined
-    : await within(page.evaluate('window.__awcUrl'), opts.timeoutMs).catch(unresponsive);
-  const documentUrl =
-    typeof loadedFrom === 'string' &&
-    URL.canParse(loadedFrom) &&
-    new URL(loadedFrom).origin === new URL(page.url()).origin
-      ? loadedFrom
-      : undefined;
+  await readDocumentUrl();
   // about:blank, blob: or data: in place of the page: what the site served was not inspected.
-  const replaced = !error && [documentUrl, page.url()].some((u) => u && !/^https?:/.test(u));
+  const replaced = !error && !/^https?:/.test(page.url());
   // Whatever was read before or after the renderer died is not the page.
   if (crashed || replaced || error) {
     error ??= crashed ? 'the page crashed' : 'the page replaced itself with another document';
@@ -429,7 +446,7 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
     summary,
     error,
     documents,
-    documentUrl,
+    documentUrls,
   };
 }
 

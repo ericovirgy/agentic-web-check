@@ -52,6 +52,8 @@ const PAGES: Record<string, string> = {
   '/to-moves-bar': '<a href="/moves-bar">Products</a>',
   '/to-moves-away': '<a href="/moves-away">Products</a>',
   '/to-basic': '<a href="/basic">Products</a>',
+  '/to-leaves-private': '<a href="/leaves-private">Products</a>',
+  '/to-expanding-data': '<a href="/expanding-data">Products</a>',
   '/to-moves-while-read': '<a href="/moves-while-read">Products</a>',
   '/to-forged-data': '<a href="/forged-data">Products</a>',
   '/to-forged-address': '<a href="/forged-address">Products</a>',
@@ -121,6 +123,26 @@ beforeAll(async () => {
           .end(
             html(
               `<script>const real = window.eval; window.eval = (s) => (s.length > 1000 ? { title: 1n } : real(s));</script>`,
+            ),
+          );
+      // Redirected to a disallowed path, which moves to an allowed one while being read.
+      if (req.url === '/leaves-private')
+        return void res.writeHead(302, { location: '/private/a' }).end();
+      if (req.url === '/private/a')
+        return void res
+          .writeHead(200, { 'content-type': 'text/html' })
+          .end(
+            html(
+              `<script>const real = window.eval; window.eval = (s) => { const out = real(s); if (s.length > 1000) location.replace('/plain'); return out; };</script>`,
+            ),
+          );
+      // Shared references: small to send, 2^40 values once serialised.
+      if (req.url === '/expanding-data')
+        return void res
+          .writeHead(200, { 'content-type': 'text/html' })
+          .end(
+            html(
+              `<script>const real = window.eval; window.eval = (s) => { if (s.length <= 1000) return real(s); let v = []; for (let i = 0; i < 40; i++) v = [v, v]; return { title: 'x', extra: v }; };</script>`,
             ),
           );
       if (req.url === '/basic')
@@ -314,10 +336,19 @@ describe('linked pages', () => {
     expect(result.pages[1]?.error).toContain('robots.txt disallows');
   }, 60_000);
 
-  it('one that returns forged data does not end the scan', async () => {
-    const result = await run('/to-forged-data', 2);
-    expect(() => JSON.stringify(result)).not.toThrow();
-    expect(result.checks.find((c) => c.id === 'hidden-instructions')?.status).toBe('warn');
+  it.each(['/to-forged-data', '/to-expanding-data'])(
+    '%s does not end or stall the scan',
+    async (path) => {
+      const result = await run(path, 2);
+      expect(() => JSON.stringify(result)).not.toThrow();
+      expect(result.checks.find((c) => c.id === 'hidden-instructions')?.status).toBe('warn');
+    },
+    60_000,
+  );
+
+  it('a disallowed document that moves while being read is still left out', async () => {
+    const result = await run('/to-leaves-private', 2);
+    expect(result.pages[1]?.error).toContain('robots.txt disallows');
   }, 60_000);
 
   it('one left out for redirecting off-origin does not', async () => {
