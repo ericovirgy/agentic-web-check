@@ -14,6 +14,7 @@ import {
 import type { LoadedPage } from '../../src/browser/session.js';
 import { ALL_CHECKS, type CheckContext } from '../../src/checks/index.js';
 import { looksLikeInjection } from '../../src/checks/safety.js';
+import { createNetworkPolicy } from '../../src/net/policy.js';
 import { pickPagesToScan } from '../../src/scanner.js';
 import { evaluateAssertion } from '../../src/tasks/assertions.js';
 
@@ -425,10 +426,11 @@ describe('probe() reports when the body was cut', () => {
 
   it('sets truncatedAt only when the response is longer than maxBytes', async () => {
     await withServer(300, async (url) => {
-      const cutResult = await probe(url, 'ua', { maxBytes: 100 });
+      const policy = createNetworkPolicy({ startUrl: url });
+      const cutResult = await probe(url, 'ua', { policy, maxBytes: 100 });
       expect(cutResult.body.length).toBe(100);
       expect(cutResult.truncatedAt).toBe(100);
-      const whole = await probe(url, 'ua', { maxBytes: 300 });
+      const whole = await probe(url, 'ua', { policy, maxBytes: 300 });
       expect(whole.body.length).toBe(300);
       expect(whole.truncatedAt).toBeUndefined();
     });
@@ -549,7 +551,8 @@ describe('probeSite() on a cut robots.txt', () => {
     await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
     try {
       const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
-      return (await probeSite(url, 'ua')).robots;
+      const policy = createNetworkPolicy({ startUrl: url });
+      return (await probeSite(url, 'ua', { policy })).robots;
     } finally {
       await new Promise((r) => server.close(r));
     }

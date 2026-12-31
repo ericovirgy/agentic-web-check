@@ -3,6 +3,9 @@
  * JS-disabled HTML baseline. All requests carry the tool's honest user agent and a short timeout.
  */
 
+import { safeFetch, TooManyRedirectsError } from '../net/fetch.js';
+import type { NetworkPolicy } from '../net/policy.js';
+
 export interface ProbeResult {
   url: string;
   ok: boolean;
@@ -11,6 +14,8 @@ export interface ProbeResult {
   body: string;
   /** Set when the response was longer than `maxBytes`: `body` holds only the first `truncatedAt` bytes. */
   truncatedAt?: number;
+  /** The chain was longer than the redirect limit. */
+  tooManyRedirects?: boolean;
   error?: string;
   ms: number;
 }
@@ -28,8 +33,8 @@ export interface SiteProbes {
 /**
  * Size caps applied to each probe body (bytes). Anything beyond the cap is not read by the checks;
  * the probe reports it in `truncatedAt` and the checks that depend on the full text say so instead
- * of judging a partial document as if it were complete. The whole response is still downloaded
- * before the cap is applied (see docs/SECURITY-MODEL.md, "Remote content limits").
+ * of judging a partial document as if it were complete. The body is read as a stream and reading
+ * stops at the cap (decompressed bytes).
  */
 export const PROBE_MAX_BYTES = {
   robots: 200_000,
@@ -39,31 +44,36 @@ export const PROBE_MAX_BYTES = {
   html: 2_000_000,
 } as const;
 
+export interface ProbeOptions {
+  policy: NetworkPolicy;
+  maxBytes?: number;
+  timeoutMs?: number;
+  accept?: string;
+  insecure?: boolean;
+}
+
 export async function probe(
   url: string,
   userAgent: string,
-  opts: { maxBytes?: number; timeoutMs?: number; accept?: string } = {},
+  opts: ProbeOptions,
 ): Promise<ProbeResult> {
   const started = Date.now();
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? 10_000);
+  const max = opts.maxBytes ?? 512_000;
   try {
-    const res = await fetch(url, {
+    const res = await safeFetch(url, {
+      policy: opts.policy,
       headers: { 'user-agent': userAgent, accept: opts.accept ?? '*/*' },
-      redirect: 'follow',
-      signal: ctrl.signal,
+      maxBytes: max,
+      timeoutMs: opts.timeoutMs ?? 10_000,
+      insecure: opts.insecure,
     });
-    const contentType = res.headers.get('content-type') ?? '';
-    const buf = await res.arrayBuffer();
-    const max = opts.maxBytes ?? 512_000;
-    const body = new TextDecoder('utf-8', { fatal: false }).decode(buf.slice(0, max));
     return {
       url,
-      ok: res.ok,
+      ok: res.status >= 200 && res.status < 300,
       status: res.status,
-      contentType,
-      body,
-      ...(buf.byteLength > max ? { truncatedAt: max } : {}),
+      contentType: res.contentType,
+      body: new TextDecoder('utf-8', { fatal: false }).decode(res.body),
+      ...(res.truncated ? { truncatedAt: max } : {}),
       ms: Date.now() - started,
     };
   } catch (e) {
@@ -73,30 +83,33 @@ export async function probe(
       status: null,
       contentType: '',
       body: '',
+      ...(e instanceof TooManyRedirectsError ? { tooManyRedirects: true } : {}),
       error: String((e as Error).message ?? e),
       ms: Date.now() - started,
     };
-  } finally {
-    clearTimeout(t);
   }
 }
 
 export async function probeSite(
   pageUrl: string,
   userAgent: string,
-  log?: (m: string) => void,
+  opts: { policy: NetworkPolicy; insecure?: boolean; log?: (m: string) => void },
 ): Promise<SiteProbes> {
   const origin = new URL(pageUrl).origin;
   const at = (p: string) => new URL(p, origin).toString();
-  log?.('probing robots.txt, sitemap, llms.txt, well-known manifests');
+  opts.log?.('probing robots.txt, sitemap, llms.txt, well-known manifests');
   const [robots, sitemap, llmsTxt, agentCard, ucp, aiCatalog, rawHtml] = await Promise.all([
-    probe(at('/robots.txt'), userAgent, { maxBytes: PROBE_MAX_BYTES.robots }),
-    probe(at('/sitemap.xml'), userAgent, { maxBytes: PROBE_MAX_BYTES.sitemap }),
-    probe(at('/llms.txt'), userAgent, { maxBytes: PROBE_MAX_BYTES.llmsTxt }),
-    probe(at('/.well-known/agent-card.json'), userAgent, { maxBytes: PROBE_MAX_BYTES.manifest }),
-    probe(at('/.well-known/ucp'), userAgent, { maxBytes: PROBE_MAX_BYTES.manifest }),
-    probe(at('/ai-catalog.json'), userAgent, { maxBytes: PROBE_MAX_BYTES.manifest }),
+    probe(at('/robots.txt'), userAgent, { ...opts, maxBytes: PROBE_MAX_BYTES.robots }),
+    probe(at('/sitemap.xml'), userAgent, { ...opts, maxBytes: PROBE_MAX_BYTES.sitemap }),
+    probe(at('/llms.txt'), userAgent, { ...opts, maxBytes: PROBE_MAX_BYTES.llmsTxt }),
+    probe(at('/.well-known/agent-card.json'), userAgent, {
+      ...opts,
+      maxBytes: PROBE_MAX_BYTES.manifest,
+    }),
+    probe(at('/.well-known/ucp'), userAgent, { ...opts, maxBytes: PROBE_MAX_BYTES.manifest }),
+    probe(at('/ai-catalog.json'), userAgent, { ...opts, maxBytes: PROBE_MAX_BYTES.manifest }),
     probe(pageUrl, userAgent, {
+      ...opts,
       maxBytes: PROBE_MAX_BYTES.html,
       accept: 'text/html,application/xhtml+xml',
     }),

@@ -9,6 +9,7 @@ import {
 import { interactiveNodes } from './browser/snapshot.js';
 import { ALL_CHECKS, type CheckContext, runChecks } from './checks/index.js';
 import { KEY_PAGE_VOCAB, matchesVocab } from './checks/navigation.js';
+import { createNetworkPolicy } from './net/policy.js';
 import { computeScores, suggestedFixes } from './scoring/index.js';
 import { runTasks } from './tasks/runner.js';
 import { isConsequentialName } from './tasks/tools.js';
@@ -80,13 +81,20 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const url = normaliseInputUrl(options.url);
   if (options.outputDir) mkdirSync(options.outputDir, { recursive: true });
+  const insecure = options.ignoreHttpsErrors ?? process.env.AWC_INSECURE === '1';
+  // One policy per scan: it holds the authorised private destinations and the pinned DNS answers.
+  const policy = createNetworkPolicy({
+    startUrl: url,
+    allowPrivateNetwork: options.allowPrivateNetwork,
+    allowPrivateOrigins: options.allowPrivateOrigins,
+  });
 
   const session = await launchBrowser({
     browserPath: options.browserPath,
     headless: options.headless,
     userAgent: options.userAgent,
     version,
-    ignoreHttpsErrors: options.ignoreHttpsErrors ?? process.env.AWC_INSECURE === '1',
+    ignoreHttpsErrors: insecure,
   });
   const pages: LoadedPage[] = [];
   let tasks: TaskResult[] = [];
@@ -102,7 +110,11 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
     );
 
     // robots.txt is fetched first so that additional pages are only picked where our UA may crawl.
-    const probes = await probeSite(start.finalUrl || url, session.userAgent, log);
+    const probes = await probeSite(start.finalUrl || url, session.userAgent, {
+      policy,
+      insecure,
+      log,
+    });
     const robots = probes.robots.ok ? parseRobots(probes.robots.body) : null;
     const allowedByRobots = (candidate: string) =>
       !robots || robotsAllows(robots, TOOL_USER_AGENT_SUFFIX, new URL(candidate).pathname).allowed;

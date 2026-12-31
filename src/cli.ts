@@ -36,6 +36,8 @@ interface CommonFlags {
   browserPath?: string;
   headed?: boolean;
   insecure?: boolean;
+  allowPrivateNetwork?: boolean;
+  allowPrivateOrigin?: string[];
   quiet?: boolean;
   verbose?: boolean;
   color?: boolean;
@@ -83,6 +85,15 @@ function addCommonFlags(cmd: Command): Command {
       '--insecure',
       'accept invalid TLS certificates (staging hosts, corporate proxies); or AWC_INSECURE=1',
     )
+    .option(
+      '--allow-private-network',
+      'let the start URL host name resolve to a private address (that origin only)',
+    )
+    .option(
+      '--allow-private-origin <origin>',
+      'also allow this private origin, e.g. http://10.0.0.5:8080 (repeatable)',
+      (value: string, previous: string[] = []) => [...previous, value],
+    )
     .option('--only <ids>', 'comma-separated check ids to run (debug)')
     .option('-q, --quiet', 'no progress output')
     .option('-v, --verbose', 'show passed checks, evidence and task steps')
@@ -111,6 +122,8 @@ async function execute(url: string, flags: CommonFlags, ciMode: boolean): Promis
     browserPath: flags.browserPath,
     headless: !flags.headed,
     ignoreHttpsErrors: !!flags.insecure,
+    allowPrivateNetwork: !!flags.allowPrivateNetwork,
+    allowPrivateOrigins: flags.allowPrivateOrigin,
     onlyChecks: flags.only ? flags.only.split(',').map((s) => s.trim()) : undefined,
     log,
   };

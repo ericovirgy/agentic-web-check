@@ -220,6 +220,10 @@ export interface ScanOptions {
   headless?: boolean;
   /** Accept invalid TLS certificates (staging hosts, corporate MITM proxies). Off by default. */
   ignoreHttpsErrors?: boolean;
+  /** Let the start URL's DNS name resolve to a private address. It widens nothing else. */
+  allowPrivateNetwork?: boolean;
+  /** Other private origins (scheme://host:port) the scan may connect to. */
+  allowPrivateOrigins?: string[];
   userAgent?: string;
   tasks?: TaskDefinition[];
   agent?: AgentKind;
