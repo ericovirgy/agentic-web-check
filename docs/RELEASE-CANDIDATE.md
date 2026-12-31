@@ -3,18 +3,18 @@
 Commit hashes in this file were updated after a history cleanup on 2027-01-01 (benchmark
 captures regenerated, code unchanged): the checks below ran on the equivalent commits before it.
 
-Date: 2026-12-31. Branch `awc/security-0.2.0`; code under test: `c12ca8b` (later commits change
+Date: 2026-12-31. Branch `awc/security-0.2.0`; code under test: `b87ab2f` (later commits change
 documentation and benchmark results only). Not pushed, tagged or published.
 
 | Item | Status | Evidence |
 |---|---|---|
-| Tests | PASS | 717 tests on Node 22.12.0, 22.24.0 and 26.15.1 with system Chromium 159, and on 26.15.1 with Playwright's bundled Chromium. |
+| Tests | PASS | 720 tests on Node 22.12.0, 22.24.0 and 26.15.1 with system Chromium 159, and on 26.15.1 with Playwright's bundled Chromium. |
 | Lint, typecheck, build | PASS | `npm run lint` (1 info), `tsc --noEmit`, `npm run build`. |
 | Semgrep T3 | PASS | No findings on the changed and security-relevant source and test files. |
-| Security review | PASS with documented limitations | `docs/SECURITY-REVIEW.md`, "Release readiness". |
+| Security review | PASS with documented limitations and one accepted low finding | `docs/SECURITY-REVIEW.md`, "Release readiness". Accepted: a linked page that answers 200 and then moves to a 401 of the same site counts as a login boundary, like a redirect to it. |
 | Credential test review | PARTIAL | `tests/unit/credentials.test.ts` was not opened: a permission rule denies it to the review tool. It runs in the suite and passes. Redirect behaviour is covered independently by `tests/unit/auth-redirect.test.ts`. The absence of real secrets in that file's fixtures is not verified. |
 | Benchmark | PASS | `dev-fixtures`, 8 entries x 3 runs, methodology 2: mean 82.8, PASS 36 / FAIL 3 / BLOCKED 15 / INCONCLUSIVE 0, flakiness 0. |
-| Package | PASS (local) | `npm pack` from two clean clones gives the same file (at `c12ca8b`); 11 files; installed in an empty directory, `awc ci` and a forced memory failure behave as documented. Dependency ranges are not locked for consumers. |
+| Package | PASS (local) | `npm pack` from two clean clones gives the same file (at `b87ab2f`); 11 files; installed in an empty directory, `awc ci` and a forced memory failure behave as documented. Dependency ranges are not locked for consumers. |
 | GitHub CI on this branch | NOT RUN | Needs a push or pull request, which was not authorised. `ci.yml` runs only on `main` and pull requests. |
 | Platforms | NOT TESTED | macOS, Windows, Node 24, Playwright other than 1.63.0, a real LLM. |
 

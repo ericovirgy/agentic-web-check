@@ -396,7 +396,10 @@ wall failure with `na`. A last round found, and fixes: a broken linked page hidd
 or by serving the error as a download, and a `--timeout` or `--pages` that was not a number
 disabling the default time limit; and, on linked pages that never finished loading, the worst
 status of the redirect chain being lost; and a 401 followed by a page that failed to load being
-counted as reachable.
+counted as reachable; and two cases where the 401
+exemption was too narrow or too wide for a login page that sends the visitor elsewhere. One low
+finding is accepted: a linked page that moves from 200 to a 401 of the same site counts as a login
+boundary.
 
 Open: Chromium runs without its sandbox and with the operator's environment; the process limits are
 resource limits, not a security boundary; see `docs/SECURITY-MODEL.md`.

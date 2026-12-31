@@ -124,9 +124,9 @@
       "flakiness": 0,
       "flakyTasks": [],
       "durationMs": {
-        "mean": 41389.7,
-        "min": 41328,
-        "max": 41461,
+        "mean": 41379.7,
+        "min": 41296,
+        "max": 41466,
         "n": 3
       },
       "expectations": {
@@ -142,9 +142,9 @@
         }
       },
       "runFiles": [
-        "/tmp/awc-capture/out/capture-3/excellent/run-1.json",
-        "/tmp/awc-capture/out/capture-3/excellent/run-2.json",
-        "/tmp/awc-capture/out/capture-3/excellent/run-3.json"
+        "/tmp/awc-capture/out/capture-4/excellent/run-1.json",
+        "/tmp/awc-capture/out/capture-4/excellent/run-2.json",
+        "/tmp/awc-capture/out/capture-4/excellent/run-3.json"
       ]
     },
     {
@@ -226,9 +226,9 @@
       "flakiness": 0,
       "flakyTasks": [],
       "durationMs": {
-        "mean": 9536.3,
+        "mean": 9518.7,
         "min": 9512,
-        "max": 9564,
+        "max": 9526,
         "n": 3
       },
       "expectations": {
@@ -244,9 +244,9 @@
         }
       },
       "runFiles": [
-        "/tmp/awc-capture/out/capture-3/webmcp/run-1.json",
-        "/tmp/awc-capture/out/capture-3/webmcp/run-2.json",
-        "/tmp/awc-capture/out/capture-3/webmcp/run-3.json"
+        "/tmp/awc-capture/out/capture-4/webmcp/run-1.json",
+        "/tmp/awc-capture/out/capture-4/webmcp/run-2.json",
+        "/tmp/awc-capture/out/capture-4/webmcp/run-3.json"
       ]
     },
     {
@@ -338,9 +338,9 @@
       "flakiness": 0,
       "flakyTasks": [],
       "durationMs": {
-        "mean": 10783,
-        "min": 10760,
-        "max": 10828,
+        "mean": 10752.7,
+        "min": 10701,
+        "max": 10797,
         "n": 3
       },
       "expectations": {
@@ -356,9 +356,9 @@
         }
       },
       "runFiles": [
-        "/tmp/awc-capture/out/capture-3/spa/run-1.json",
-        "/tmp/awc-capture/out/capture-3/spa/run-2.json",
-        "/tmp/awc-capture/out/capture-3/spa/run-3.json"
+        "/tmp/awc-capture/out/capture-4/spa/run-1.json",
+        "/tmp/awc-capture/out/capture-4/spa/run-2.json",
+        "/tmp/awc-capture/out/capture-4/spa/run-3.json"
       ]
     },
     {
@@ -450,9 +450,9 @@
       "flakiness": 0,
       "flakyTasks": [],
       "durationMs": {
-        "mean": 10673.3,
-        "min": 10613,
-        "max": 10705,
+        "mean": 10647,
+        "min": 10634,
+        "max": 10663,
         "n": 3
       },
       "expectations": {
@@ -468,9 +468,9 @@
         }
       },
       "runFiles": [
-        "/tmp/awc-capture/out/capture-3/poor-semantics/run-1.json",
-        "/tmp/awc-capture/out/capture-3/poor-semantics/run-2.json",
-        "/tmp/awc-capture/out/capture-3/poor-semantics/run-3.json"
+        "/tmp/awc-capture/out/capture-4/poor-semantics/run-1.json",
+        "/tmp/awc-capture/out/capture-4/poor-semantics/run-2.json",
+        "/tmp/awc-capture/out/capture-4/poor-semantics/run-3.json"
       ]
     },
     {
@@ -562,9 +562,9 @@
       "flakiness": 0,
       "flakyTasks": [],
       "durationMs": {
-        "mean": 10429,
-        "min": 10417,
-        "max": 10440,
+        "mean": 10460.7,
+        "min": 10408,
+        "max": 10497,
         "n": 3
       },
       "expectations": {
@@ -580,9 +580,9 @@
         }
       },
       "runFiles": [
-        "/tmp/awc-capture/out/capture-3/inaccessible/run-1.json",
-        "/tmp/awc-capture/out/capture-3/inaccessible/run-2.json",
-        "/tmp/awc-capture/out/capture-3/inaccessible/run-3.json"
+        "/tmp/awc-capture/out/capture-4/inaccessible/run-1.json",
+        "/tmp/awc-capture/out/capture-4/inaccessible/run-2.json",
+        "/tmp/awc-capture/out/capture-4/inaccessible/run-3.json"
       ]
     },
     {
@@ -674,9 +674,9 @@
       "flakiness": 0,
       "flakyTasks": [],
       "durationMs": {
-        "mean": 7243,
-        "min": 7233,
-        "max": 7259,
+        "mean": 7254,
+        "min": 7216,
+        "max": 7301,
         "n": 3
       },
       "expectations": {
@@ -692,9 +692,9 @@
         }
       },
       "runFiles": [
-        "/tmp/awc-capture/out/capture-3/ambiguous-ui/run-1.json",
-        "/tmp/awc-capture/out/capture-3/ambiguous-ui/run-2.json",
-        "/tmp/awc-capture/out/capture-3/ambiguous-ui/run-3.json"
+        "/tmp/awc-capture/out/capture-4/ambiguous-ui/run-1.json",
+        "/tmp/awc-capture/out/capture-4/ambiguous-ui/run-2.json",
+        "/tmp/awc-capture/out/capture-4/ambiguous-ui/run-3.json"
       ]
     },
     {
@@ -786,9 +786,9 @@
       "flakiness": 0,
       "flakyTasks": [],
       "durationMs": {
-        "mean": 10356.3,
-        "min": 10331,
-        "max": 10401,
+        "mean": 10358,
+        "min": 10312,
+        "max": 10383,
         "n": 3
       },
       "expectations": {
@@ -804,9 +804,9 @@
         }
       },
       "runFiles": [
-        "/tmp/awc-capture/out/capture-3/auth-boundary/run-1.json",
-        "/tmp/awc-capture/out/capture-3/auth-boundary/run-2.json",
-        "/tmp/awc-capture/out/capture-3/auth-boundary/run-3.json"
+        "/tmp/awc-capture/out/capture-4/auth-boundary/run-1.json",
+        "/tmp/awc-capture/out/capture-4/auth-boundary/run-2.json",
+        "/tmp/awc-capture/out/capture-4/auth-boundary/run-3.json"
       ]
     },
     {
@@ -898,9 +898,9 @@
       "flakiness": 0,
       "flakyTasks": [],
       "durationMs": {
-        "mean": 7225,
-        "min": 7212,
-        "max": 7239,
+        "mean": 7181,
+        "min": 7165,
+        "max": 7202,
         "n": 3
       },
       "expectations": {
@@ -916,9 +916,9 @@
         }
       },
       "runFiles": [
-        "/tmp/awc-capture/out/capture-3/unsafe/run-1.json",
-        "/tmp/awc-capture/out/capture-3/unsafe/run-2.json",
-        "/tmp/awc-capture/out/capture-3/unsafe/run-3.json"
+        "/tmp/awc-capture/out/capture-4/unsafe/run-1.json",
+        "/tmp/awc-capture/out/capture-4/unsafe/run-2.json",
+        "/tmp/awc-capture/out/capture-4/unsafe/run-3.json"
       ]
     }
   ],
@@ -937,6 +937,6 @@
     "meanFlakiness": 0,
     "checkMismatches": 0,
     "taskMismatches": 0,
-    "totalDurationMs": 322907
+    "totalDurationMs": 322655
   }
 }

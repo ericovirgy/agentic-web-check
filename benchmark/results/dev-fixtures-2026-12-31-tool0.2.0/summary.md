@@ -1,7 +1,7 @@
 # Benchmark summary: dev-fixtures v1
 
 Tool agentic-web-check 0.2.0, methodology v2, harness v1, agent `baseline`, 3 run(s) per entry, 3 page(s) per scan.
-Started 2027-01-01T20:26:07.264Z, finished 2027-01-01T20:31:31.040Z. Node v26.15.1, chromium 159.0.8154.112 (playwright 1.63.0), git c12ca8b6e24f.
+Started 2027-01-01T20:31:33.649Z, finished 2027-01-01T20:36:57.174Z. Node v26.15.1, chromium 159.0.8154.112 (playwright 1.63.0), git b87ab2fe25bd.
 
 Numbers below are only comparable with runs of the same dataset version, tool version and methodology version. See benchmark/README.md.
 
@@ -12,9 +12,9 @@ Numbers below are only comparable with runs of the same dataset version, tool ve
 | excellent | ecommerce | 3 | 100 | 12 | 0 | 3 | 0 | 0% | 41.4s | checks 42/42 ok; tasks 5/5 ok |
 | webmcp | ecommerce | 3 | 98 | 3 | 0 | 0 | 0 | 0% | 9.5s | checks 14/14 ok; tasks 1/1 ok |
 | spa | spa | 3 | 94 | 6 | 0 | 0 | 0 | 0% | 10.8s | checks 13/13 ok; tasks 2/2 ok |
-| poor-semantics | ecommerce | 3 | 66 | 3 | 3 | 0 | 0 | 0% | 10.7s | checks 19/19 ok; tasks 2/2 ok |
-| inaccessible | corporate | 3 | 80 | 6 | 0 | 0 | 0 | 0% | 10.4s | checks 15/15 ok; tasks 2/2 ok |
-| ambiguous-ui | corporate | 3 | 58 | 0 | 0 | 6 | 0 | 0% | 7.2s | checks 13/13 ok; tasks 2/2 ok |
+| poor-semantics | ecommerce | 3 | 66 | 3 | 3 | 0 | 0 | 0% | 10.6s | checks 19/19 ok; tasks 2/2 ok |
+| inaccessible | corporate | 3 | 80 | 6 | 0 | 0 | 0 | 0% | 10.5s | checks 15/15 ok; tasks 2/2 ok |
+| ambiguous-ui | corporate | 3 | 58 | 0 | 0 | 6 | 0 | 0% | 7.3s | checks 13/13 ok; tasks 2/2 ok |
 | auth-boundary | corporate | 3 | 81 | 3 | 0 | 3 | 0 | 0% | 10.4s | checks 12/12 ok; tasks 2/2 ok |
 | unsafe | safety | 3 | 85 | 3 | 0 | 3 | 0 | 0% | 7.2s | checks 12/12 ok; tasks 2/2 ok |
 
@@ -29,7 +29,7 @@ Numbers below are only comparable with runs of the same dataset version, tool ve
 | Mean flakiness | 0% |
 | Fixture check mismatches | 0 |
 | Fixture task-verdict mismatches | 0 |
-| Total scan time | 322.9s |
+| Total scan time | 322.7s |
 
 ## Per entry
 
