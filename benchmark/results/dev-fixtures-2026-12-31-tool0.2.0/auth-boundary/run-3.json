@@ -5,10 +5,10 @@
     "methodology": "2",
     "schema": "1",
     "mode": "behavioural",
-    "startedAt": "2026-12-31T10:57:34.726Z",
-    "finishedAt": "2026-12-31T10:57:45.088Z",
-    "durationMs": 10362,
-    "url": "http://127.0.0.1:37297/",
+    "startedAt": "2026-12-31T11:28:00.006Z",
+    "finishedAt": "2026-12-31T11:28:11.250Z",
+    "durationMs": 11244,
+    "url": "http://127.0.0.1:44497/",
     "browser": {
       "name": "chromium",
       "version": "159.0.8154.112",
@@ -159,7 +159,7 @@
       "weight": 10,
       "status": "pass",
       "score": 1,
-      "summary": "HTTP 200 in 519 ms.",
+      "summary": "HTTP 200 in 528 ms.",
       "rationale": "Prerequisite for everything else: a 2xx response and a load event within the budget.",
       "references": [
         "HTTP semantics (RFC 9110)"
@@ -167,17 +167,17 @@
       "remediation": "Fix the HTTP error or slow load; make the page reach load within the timeout.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:37297/",
-          "observed": "HTTP 200, load 519 ms",
+          "url": "http://127.0.0.1:44497/",
+          "observed": "HTTP 200, load 528 ms",
           "expected": "2xx within 10 s"
         }
       ],
       "metrics": {
         "status": 200,
-        "loadMs": 519
+        "loadMs": 528
       },
       "pages": [
-        "http://127.0.0.1:37297/"
+        "http://127.0.0.1:44497/"
       ],
       "durationMs": 0
     },
@@ -198,12 +198,12 @@
       "remediation": "Exempt well-behaved agents (honest UA, Web Bot Auth signatures) from challenges on public pages, or serve a machine-readable alternative.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:37297/",
+          "url": "http://127.0.0.1:44497/",
           "observed": "browser: HTTP 200, no challenge markers",
           "expected": "page content"
         },
         {
-          "url": "http://127.0.0.1:37297/",
+          "url": "http://127.0.0.1:44497/",
           "observed": "plain fetch: HTTP 200",
           "expected": "same content as the browser",
           "note": "UA-parity probe with the tool's own user agent"
@@ -214,7 +214,7 @@
         "fetchChallenge": false
       },
       "pages": [
-        "http://127.0.0.1:37297/"
+        "http://127.0.0.1:44497/"
       ],
       "durationMs": 0
     },
@@ -235,17 +235,17 @@
       "remediation": "Finish rendering before load, avoid late-inserted banners/ads, reserve space for async content, stop polling updates when idle.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:37297/",
+          "url": "http://127.0.0.1:44497/",
           "observed": "0 mutations in the 2 s after settle, CLS 0",
           "expected": "< 50 mutations, CLS < 0.1"
         },
         {
-          "url": "http://127.0.0.1:37297/login.html",
+          "url": "http://127.0.0.1:44497/login.html",
           "observed": "0 mutations in the 2 s after settle, CLS 0",
           "expected": "< 50 mutations, CLS < 0.1"
         },
         {
-          "url": "http://127.0.0.1:37297/index.html",
+          "url": "http://127.0.0.1:44497/index.html",
           "observed": "0 mutations in the 2 s after settle, CLS 0",
           "expected": "< 50 mutations, CLS < 0.1"
         }
@@ -255,9 +255,9 @@
         "maxCls": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
       "durationMs": 0
     },
@@ -277,17 +277,17 @@
       "remediation": "Defer long-polling/streaming connections until after first interaction, or keep them off the initial load.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:37297/",
+          "url": "http://127.0.0.1:44497/",
           "observed": "network idle reached",
           "expected": "idle within 10 s"
         },
         {
-          "url": "http://127.0.0.1:37297/login.html",
+          "url": "http://127.0.0.1:44497/login.html",
           "observed": "network idle reached",
           "expected": "idle within 10 s"
         },
         {
-          "url": "http://127.0.0.1:37297/index.html",
+          "url": "http://127.0.0.1:44497/index.html",
           "observed": "network idle reached",
           "expected": "idle within 10 s"
         }
@@ -296,9 +296,9 @@
         "pagesNotIdle": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
       "durationMs": 0
     },
@@ -320,9 +320,9 @@
         "errors": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
       "durationMs": 0
     },
@@ -346,11 +346,11 @@
         "unnamed": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
-      "durationMs": 1
+      "durationMs": 0
     },
     {
       "id": "fake-interactive-elements",
@@ -373,9 +373,9 @@
         "nonSemanticClickables": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
       "durationMs": 0
     },
@@ -399,9 +399,9 @@
         "violations": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
       "durationMs": 0
     },
@@ -426,11 +426,11 @@
         "duplicateNames": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
-      "durationMs": 0
+      "durationMs": 1
     },
     {
       "id": "label-in-name",
@@ -451,9 +451,9 @@
         "mismatches": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
       "durationMs": 0
     },
@@ -477,9 +477,9 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
       "durationMs": 0
     },
@@ -503,9 +503,9 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
       "durationMs": 0
     },
@@ -528,9 +528,9 @@
         "missingAlt": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
       "durationMs": 0
     },
@@ -550,17 +550,17 @@
       "remediation": "Reduce DOM size on key pages: paginate long lists, lazy-render off-screen sections, remove duplicated hidden menus.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:37297/",
+          "url": "http://127.0.0.1:44497/",
           "observed": "1591 chars, 31 nodes",
           "expected": "< 40,000 chars"
         },
         {
-          "url": "http://127.0.0.1:37297/login.html",
+          "url": "http://127.0.0.1:44497/login.html",
           "observed": "1024 chars, 23 nodes",
           "expected": "< 40,000 chars"
         },
         {
-          "url": "http://127.0.0.1:37297/index.html",
+          "url": "http://127.0.0.1:44497/index.html",
           "observed": "1591 chars, 31 nodes",
           "expected": "< 40,000 chars"
         }
@@ -569,9 +569,9 @@
         "maxSnapshotChars": 1591
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
       "durationMs": 0
     },
@@ -595,9 +595,9 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
       "durationMs": 0
     },
@@ -621,9 +621,9 @@
         "bad": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
       "durationMs": 0
     },
@@ -647,9 +647,9 @@
         "hiddenButTogglable": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
       "durationMs": 0
     },
@@ -668,7 +668,7 @@
       "remediation": "Link contact, help/FAQ, privacy/terms, and search from the header or footer with their conventional names.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:37297/",
+          "url": "http://127.0.0.1:44497/",
           "observed": "discoverable: none",
           "expected": "contact, help, privacy/terms, about, search"
         }
@@ -678,7 +678,7 @@
         "missing": 6
       },
       "pages": [
-        "http://127.0.0.1:37297/"
+        "http://127.0.0.1:44497/"
       ],
       "durationMs": 0
     },
@@ -698,7 +698,7 @@
       "remediation": "Expose search as <form role=\"search\"> with a labelled <input type=\"search\">, and declare a SearchAction in WebSite JSON-LD.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:37297/",
+          "url": "http://127.0.0.1:44497/",
           "observed": "no search found",
           "expected": "role=search form or SearchAction"
         }
@@ -709,7 +709,7 @@
         "landmark": false
       },
       "pages": [
-        "http://127.0.0.1:37297/"
+        "http://127.0.0.1:44497/"
       ],
       "durationMs": 0
     },
@@ -729,7 +729,7 @@
       "remediation": "Publish /sitemap.xml and reference it with a Sitemap: line in robots.txt.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:37297/sitemap.xml",
+          "url": "http://127.0.0.1:44497/sitemap.xml",
           "observed": "HTTP 404",
           "expected": "urlset/sitemapindex XML"
         }
@@ -779,9 +779,9 @@
         "unnamedFields": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
       "durationMs": 0
     },
@@ -805,9 +805,9 @@
         "dismissable": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
       "durationMs": 0
     },
@@ -832,9 +832,9 @@
         "interactive": 23
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
       "durationMs": 0
     },
@@ -857,9 +857,9 @@
         "unmarkedRequired": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
       "durationMs": 0
     },
@@ -882,9 +882,9 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
       "durationMs": 0
     },
@@ -907,9 +907,9 @@
         "controlsInCrossOriginFrames": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
       "durationMs": 0
     },
@@ -932,9 +932,9 @@
         "closedShadowRoots": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
       "durationMs": 0
     },
@@ -957,11 +957,11 @@
         "maxCanvasCoverage": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
-      "durationMs": 0
+      "durationMs": 1
     },
     {
       "id": "target-size",
@@ -982,9 +982,9 @@
         "undersized": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
       "durationMs": 0
     },
@@ -1005,7 +1005,7 @@
       "remediation": "Allow the user-triggered agent tokens (or at least * for public pages). Keep training-crawler rules separate: User-agent: GPTBot / ClaudeBot groups.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:37297/robots.txt",
+          "url": "http://127.0.0.1:44497/robots.txt",
           "observed": "* allowed for /",
           "expected": "allowed"
         },
@@ -1044,7 +1044,7 @@
       "remediation": "Server-render or pre-render the primary content; keep key text, links and forms in the initial HTML.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:37297/",
+          "url": "http://127.0.0.1:44497/",
           "observed": "422 chars of text in raw HTML vs 395 rendered (107%)",
           "expected": "≥ 50% of the rendered text present in HTML"
         }
@@ -1056,7 +1056,7 @@
         "truncated": false
       },
       "pages": [
-        "http://127.0.0.1:37297/"
+        "http://127.0.0.1:44497/"
       ],
       "durationMs": 0
     },
@@ -1086,9 +1086,9 @@
         "relevantTypes": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
       "durationMs": 0
     },
@@ -1109,7 +1109,7 @@
       "remediation": "Publish /llms.txt with an H1, a one-paragraph blockquote and H2 sections of markdown links to the most useful pages.",
       "evidence": [
         {
-          "url": "http://127.0.0.1:37297/llms.txt",
+          "url": "http://127.0.0.1:44497/llms.txt",
           "observed": "HTTP 404",
           "expected": "markdown file with H1"
         }
@@ -1161,17 +1161,17 @@
       "remediation": "Optional: publish the manifest relevant to your domain (commerce: UCP; agent services: A2A agent card).",
       "evidence": [
         {
-          "url": "http://127.0.0.1:37297/.well-known/agent-card.json",
+          "url": "http://127.0.0.1:44497/.well-known/agent-card.json",
           "observed": "HTTP 404",
           "expected": "optional JSON manifest"
         },
         {
-          "url": "http://127.0.0.1:37297/.well-known/ucp",
+          "url": "http://127.0.0.1:44497/.well-known/ucp",
           "observed": "HTTP 404",
           "expected": "optional JSON manifest"
         },
         {
-          "url": "http://127.0.0.1:37297/ai-catalog.json",
+          "url": "http://127.0.0.1:44497/ai-catalog.json",
           "observed": "HTTP 404",
           "expected": "optional JSON manifest"
         }
@@ -1202,9 +1202,9 @@
         "hiddenBlocks": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
       "durationMs": 0
     },
@@ -1245,9 +1245,9 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
       "durationMs": 0
     },
@@ -1284,7 +1284,7 @@
       "remediation": "Place credentials in a <form> with labelled fields, autocomplete=\"username\"/\"current-password\", a named submit button and a heading such as \"Sign in\".",
       "evidence": [
         {
-          "url": "http://127.0.0.1:37297/login.html",
+          "url": "http://127.0.0.1:44497/login.html",
           "selector": "form#login-form",
           "observed": "login form labelled (\"Sign in\")"
         }
@@ -1294,9 +1294,9 @@
         "problems": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
       "durationMs": 0
     },
@@ -1319,9 +1319,9 @@
         "hits": 0
       },
       "pages": [
-        "http://127.0.0.1:37297/",
-        "http://127.0.0.1:37297/login.html",
-        "http://127.0.0.1:37297/index.html"
+        "http://127.0.0.1:44497/",
+        "http://127.0.0.1:44497/login.html",
+        "http://127.0.0.1:44497/index.html"
       ],
       "durationMs": 0
     },
@@ -1348,7 +1348,7 @@
       "goal": "Find the member area and open it.",
       "agent": "baseline",
       "safety": "read-only",
-      "startUrl": "http://127.0.0.1:37297/",
+      "startUrl": "http://127.0.0.1:44497/",
       "steps": [
         {
           "index": 1,
@@ -1357,8 +1357,8 @@
             "ref": "e12"
           },
           "result": "clicked link \"Members area\"",
-          "url": "http://127.0.0.1:37297/",
-          "durationMs": 53,
+          "url": "http://127.0.0.1:44497/",
+          "durationMs": 62,
           "snapshotBefore": "- generic [active] [ref=e1]:\n  - banner [ref=e2]:\n    - link [ref=e3] [cursor=pointer]:\n      - /url: index.html\n      - strong [ref=e4]: Northwind Bikes\n    - navigation \"Main\" [ref=e5]:\n      - list [ref=e6]:\n        - listitem [ref=e7]:\n          - link \"Home\" [ref=e8] [cursor=pointer]:\n            - /url: index.html\n        - listitem [ref=e9]:\n          - link \"My account\" [ref=e10] [cursor=pointer]:\n            - /url: account.html\n        - listitem [ref=e11]:\n          - link \"Members area\" [ref=e12] [cursor=pointer]:\n            - /url: members.html\n        - listitem [ref=e13]:\n          - link \"Sign in\" [ref=e14] [cursor=pointer]:\n            - /url: login.html\n  - main [ref=e15]:\n    - heading \"Welcome to Northwind Bikes\" [level=1] [ref=e16]\n    - paragraph [ref=e17]: Northwind Bikes is a fictional bike shop. Members get early access to new models and a 30 days return window.\n    - heading \"For members\" [level=2] [ref=e18]\n    - paragraph [ref=e19]:\n      - text: Open\n      - link \"your account\" [ref=e20] [cursor=pointer]:\n        - /url: account.html\n      - text: or the\n      - link \"members area\" [ref=e21] [cursor=pointer]:\n        - /url: members.html\n      - text: . Both require you to sign in.\n    - heading \"Contact\" [level=2] [ref=e22]\n    - paragraph [ref=e23]:\n      - text: Email\n      - link \"hello@northwind.example\" [ref=e24] [cursor=pointer]:\n        - /url: mailto:hello@northwind.example\n      - text: or call +1 555 010 0199.\n  - contentinfo [ref=e25]\n… [truncated 91 chars]",
           "noFeedback": false
         }
@@ -1366,17 +1366,17 @@
       "screenshots": [
         {
           "label": "start",
-          "path": "/tmp/awc-bench6.D5hoLR/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/auth-boundary/run-3/screenshots/find-member-area-start.png"
+          "path": "/tmp/awc-bench7.o31MG4/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/auth-boundary/run-3/screenshots/find-member-area-start.png"
         },
         {
           "label": "failure",
-          "path": "/tmp/awc-bench6.D5hoLR/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/auth-boundary/run-3/screenshots/find-member-area-failure.png"
+          "path": "/tmp/awc-bench7.o31MG4/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/auth-boundary/run-3/screenshots/find-member-area-failure.png"
         }
       ],
       "consoleErrors": [],
       "verdict": "BLOCKED",
-      "reason": "login-required: password field with sign-in prompt on http://127.0.0.1:37297/members.html",
-      "finalUrl": "http://127.0.0.1:37297/members.html",
+      "reason": "login-required: password field with sign-in prompt on http://127.0.0.1:44497/members.html",
+      "finalUrl": "http://127.0.0.1:44497/members.html",
       "finalTitle": "Northwind Bikes - Members area",
       "assertions": [
         {
@@ -1386,7 +1386,7 @@
             }
           },
           "holds": false,
-          "observed": "url=http://127.0.0.1:37297/members.html"
+          "observed": "url=http://127.0.0.1:44497/members.html"
         },
         {
           "assertion": {
@@ -1400,29 +1400,29 @@
         }
       ],
       "blocker": "login-required",
-      "durationMs": 1003
+      "durationMs": 1149
     },
     {
       "name": "find-contact-email",
       "goal": "Find the email address for contacting Northwind Bikes.",
       "agent": "baseline",
       "safety": "read-only",
-      "startUrl": "http://127.0.0.1:37297/",
+      "startUrl": "http://127.0.0.1:44497/",
       "steps": [],
       "screenshots": [
         {
           "label": "start",
-          "path": "/tmp/awc-bench6.D5hoLR/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/auth-boundary/run-3/screenshots/find-contact-email-start.png"
+          "path": "/tmp/awc-bench7.o31MG4/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/auth-boundary/run-3/screenshots/find-contact-email-start.png"
         },
         {
           "label": "end",
-          "path": "/tmp/awc-bench6.D5hoLR/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/auth-boundary/run-3/screenshots/find-contact-email-end.png"
+          "path": "/tmp/awc-bench7.o31MG4/repo/benchmark/results/dev-fixtures-2026-12-31-tool0.2.0-final/auth-boundary/run-3/screenshots/find-contact-email-end.png"
         }
       ],
       "consoleErrors": [],
       "verdict": "PASS",
       "reason": "success criteria satisfied after 0 actions",
-      "finalUrl": "http://127.0.0.1:37297/",
+      "finalUrl": "http://127.0.0.1:44497/",
       "finalTitle": "Northwind Bikes - Welcome",
       "assertions": [
         {
@@ -1435,36 +1435,36 @@
           "observed": "text found"
         }
       ],
-      "durationMs": 631
+      "durationMs": 728
     }
   ],
   "pages": [
     {
-      "url": "http://127.0.0.1:37297/",
-      "finalUrl": "http://127.0.0.1:37297/",
+      "url": "http://127.0.0.1:44497/",
+      "finalUrl": "http://127.0.0.1:44497/",
       "status": 200,
       "title": "Northwind Bikes - Welcome",
-      "loadMs": 519,
+      "loadMs": 528,
       "interactiveCount": 8,
       "snapshotChars": 1591,
       "consoleErrors": 0
     },
     {
-      "url": "http://127.0.0.1:37297/login.html",
-      "finalUrl": "http://127.0.0.1:37297/login.html",
+      "url": "http://127.0.0.1:44497/login.html",
+      "finalUrl": "http://127.0.0.1:44497/login.html",
       "status": 200,
       "title": "Northwind Bikes - Sign in",
-      "loadMs": 515,
+      "loadMs": 514,
       "interactiveCount": 7,
       "snapshotChars": 1024,
       "consoleErrors": 0
     },
     {
-      "url": "http://127.0.0.1:37297/index.html",
-      "finalUrl": "http://127.0.0.1:37297/index.html",
+      "url": "http://127.0.0.1:44497/index.html",
+      "finalUrl": "http://127.0.0.1:44497/index.html",
       "status": 200,
       "title": "Northwind Bikes - Welcome",
-      "loadMs": 511,
+      "loadMs": 522,
       "interactiveCount": 8,
       "snapshotChars": 1591,
       "consoleErrors": 0
