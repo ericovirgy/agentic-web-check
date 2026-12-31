@@ -45,6 +45,10 @@ async function runTask(
     'pageerror',
     (e) => consoleErrors.length < 20 && consoleErrors.push(String(e.message).slice(0, 200)),
   );
+  let crashed = false;
+  page.on('crash', () => {
+    crashed = true;
+  });
   const screenshots: { label: string; path: string }[] = [];
   const shotDir = opts.outputDir ? join(opts.outputDir, 'screenshots') : null;
   if (shotDir && opts.screenshots !== false) mkdirSync(shotDir, { recursive: true });
@@ -126,6 +130,7 @@ async function runTask(
       status: 'error',
       reason: 'task time limit exceeded (unresponsive page or slow agent)',
     };
+  if (crashed) outcome = { status: 'error', reason: 'the page crashed' };
   if (state && outcome.status !== 'error')
     assertions = evaluateAll(task.success, state, outcome.answer);
   const allHold = assertions.length > 0 && assertions.every((a) => a.holds);
