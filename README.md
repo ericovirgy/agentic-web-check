@@ -153,8 +153,9 @@ Requirements: Node >= 22.12. Playwright needs a Chromium build; on first use run
 Last checked 2026-12-30 on Linux x64, always with the system Chromium 159.0.8154.112 through
 `AWC_BROWSER_PATH` (Playwright's own downloaded Chromium was not part of this check).
 
-The table was measured on 0.1.x code. For 0.2.0 (2026-12-31) the full test suite ran on Node
-22.12.0, 22.24.0 and 26.15.1 and the `dev-fixtures` benchmark on 26.15.1; the 8-fixture matrix and the other
+The table was measured on 0.1.x code. For 0.2.0 (2027-01-01) the full test suite ran on Node
+22.12.0 and 26.15.1 and the `dev-fixtures` benchmark on 26.15.1
+([release record](docs/RELEASE-CANDIDATE.md)); the 8-fixture matrix and the other Node and
 Playwright versions were not repeated.
 
 | Component | Verified | Not verified |

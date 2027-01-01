@@ -3,23 +3,31 @@
 Commit hashes in this file were updated after a history cleanup on 2027-01-01 (benchmark
 captures regenerated, code unchanged): the checks below ran on the equivalent commits before it.
 
-Date: 2026-12-31. Branch `awc/security-0.2.0`; code under test: `b87ab2f` (later commits change
+Date: 2027-01-01. Branch `awc/security-0.2.0`; code under test: `d69c7e0` (later commits change
 documentation and benchmark results only). Not pushed, tagged or published.
+
+**Readiness: BLOCKED.** See "Blockers" below.
 
 | Item | Status | Evidence |
 |---|---|---|
-| Tests | PASS | 720 tests on Node 22.12.0, 22.24.0 and 26.15.1 with system Chromium 159, and on 26.15.1 with Playwright's bundled Chromium. |
-| Lint, typecheck, build | PASS | `npm run lint` (1 info), `tsc --noEmit`, `npm run build`. |
-| Semgrep T3 | PASS | No findings on the changed and security-relevant source and test files. |
-| Security review | PASS with documented limitations and one accepted low finding | `docs/SECURITY-REVIEW.md`, "Release readiness". Accepted: a linked page that answers 200 and then moves to a 401 of the same site counts as a login boundary, like a redirect to it. |
-| Credential test review | PARTIAL | `tests/unit/credentials.test.ts` was not opened: a permission rule denies it to the review tool. It runs in the suite and passes. Redirect behaviour is covered independently by `tests/unit/auth-redirect.test.ts`. The absence of real secrets in that file's fixtures is not verified. |
-| Benchmark | PASS | `dev-fixtures`, 8 entries x 3 runs, methodology 2: mean 82.8, PASS 36 / FAIL 3 / BLOCKED 15 / INCONCLUSIVE 0, flakiness 0. |
-| Package | PASS (local) | `npm pack` from two clean clones gives the same file (at `b87ab2f`); 11 files; installed in an empty directory, `awc ci` and a forced memory failure behave as documented. Dependency ranges are not locked for consumers. |
-| GitHub CI on this branch | NOT RUN | Needs a push or pull request, which was not authorised. `ci.yml` runs only on `main` and pull requests. |
-| Platforms | NOT TESTED | macOS, Windows, Node 24, Playwright other than 1.63.0, a real LLM. |
+| Tests | PASS | 741 tests. Clean clone, `pnpm install --frozen-lockfile`: Node 26.15.1 with Playwright 1.63.0's Chromium, and Node 22.12.0 with system Chromium 159. Working tree: Node 26.15.1 and 22.12.0 with Playwright 1.64.0. |
+| Lint, typecheck, build | PASS | Node 26.15.1 and 22.12.0. |
+| Semgrep T3 | PASS, partial coverage | No findings in the 11 changed TypeScript files. Shell and YAML are not covered by the rules and were reviewed by hand. Not rerun on the final build output; an earlier build had no findings. |
+| Security review and verification | PASS on the sources | No critical or high findings; the verifier's blocker (a 204 or a download after an error page passing the link) is fixed and tested. The build output (`dist/`) was not reviewed. Accepted residuals: `docs/SECURITY-REVIEW.md`. |
+| Browser sandbox, Linux without the AppArmor restriction | PASS | Renderer with seccomp mode 2 and its own user, PID and network namespaces; without the sandbox, mode 0 and the host's namespaces. Fails closed with a wrapper adding `--no-sandbox`, one removing the seccomp filter and one removing the namespace sandbox (`tests/integration/sandbox.test.ts`). Playwright 1.63.0's Chromium, system Chromium 159 and Chromium 161 (Playwright 1.66.1) start sandboxed. |
+| Browser sandbox, Ubuntu 24.04 | NOT VERIFIED | `action/scripts/allow-sandbox.sh` has never run on a system with the restriction; its AppArmor profile was never loaded. Root, containers, macOS and Windows not tested. |
+| Credential test review | NOT DONE | `tests/unit/credentials.test.ts` was not reviewed. A secret scan of the branch has an untriaged result; the owner has the details. |
+| Benchmark | PASS | `benchmark/results/dev-fixtures-2027-01-01-tool0.2.0`: mean 82.8, PASS 36 / FAIL 3 / BLOCKED 15, flakiness 0, equal to the previous baseline in all 24 runs. |
+| Package | PASS (local) | `npm pack` in two clean clones of `d69c7e0` gives the same file, 11 files, SHA-256 `bbf4d600ebc85adcfd1e499115a2ee54b5dc3087a4f0ccd57f3a7be014fb1e22`. Installed in an empty directory: sandboxed scan and tasks pass, the `--no-sandbox` wrapper is refused, a forced memory failure behaves as documented. Consumers get Playwright 1.66.1 today and must run `npx playwright install chromium`; dependency ranges are not locked for them. |
+| GitHub CI | NOT RUN | The branch was not pushed (credential review). |
 
-Known limitations accepted or to accept before release: see `docs/SECURITY-MODEL.md`. The main one
-is that Chromium runs without its sandbox and with the operator's environment.
+## Blockers
+
+1. Review `tests/unit/credentials.test.ts` and triage the secret scan before the branch is
+   published. A real secret must be revoked and removed from history first.
+2. Push, open the pull request and get CI green.
+3. Prove the sandbox on Ubuntu 24.04. CI runs the sandbox tests on `ubuntu-latest`: check in the
+   log which version ran, and that the AppArmor profile was loaded.
 
 ---
 
