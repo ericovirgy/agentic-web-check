@@ -6,11 +6,13 @@ import { createSocket, type Socket as UdpSocket } from 'node:dgram';
 import { createServer, type RequestListener, type Server } from 'node:http';
 import {
   type AddressInfo,
+  connect,
   createServer as createTcpServer,
+  Socket,
   type Server as TcpServer,
 } from 'node:net';
 import { chromium } from 'playwright';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { type BrowserSession, launchBrowser, loadPage } from '../../src/browser/session.js';
 import { safeFetch } from '../../src/net/fetch.js';
 import { createNetworkPolicy } from '../../src/net/policy.js';
@@ -285,4 +287,92 @@ describe('guard proxy', () => {
       await browser.close();
     }
   }, 60_000);
+
+  it.each([
+    ['a tunnel', (to: string) => `CONNECT ${to} HTTP/1.1\r\nHost: ${to}\r\n\r\n`],
+    ['a request', (to: string) => `GET http://${to}/ HTTP/1.1\r\nHost: ${to}\r\n\r\n`],
+  ])('drops %s whose connection was closed while the name resolved', async (_label, request) => {
+    let connections = 0;
+    const port = await listen(
+      createTcpServer((socket) => {
+        connections++;
+        socket.end('HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok');
+      }),
+      '127.0.0.1',
+    );
+    let asked = () => {};
+    let answer = () => {};
+    const resolving = new Promise<void>((r) => {
+      asked = r;
+    });
+    const answered = new Promise<void>((r) => {
+      answer = r;
+    });
+    const proxy = await startGuardProxy({
+      blocked: [],
+      resolve: async () => {
+        asked();
+        await answered;
+        return [{ address: '127.0.0.1', family: 4 }];
+      },
+    });
+    const uncaught: Error[] = [];
+    const record = (error: Error) => uncaught.push(error);
+    process.on('uncaughtException', record);
+    const client = connect(Number(new URL(proxy.url).port), '127.0.0.1');
+    client.on('error', () => {});
+    client.write(request(`site.test:${port}`));
+    await resolving;
+    await proxy.close();
+    // The proxy's side of the connection finishes closing before the name resolves.
+    await new Promise((r) => setTimeout(r, 100));
+    answer();
+    // Long enough for a connection that should not happen, and for what it would throw.
+    await new Promise((r) => setTimeout(r, 300));
+    process.off('uncaughtException', record);
+    expect(uncaught).toEqual([]);
+    expect(connections).toBe(0);
+  });
+
+  it('survives a tunnel whose browser side is destroyed as the connection opens', async () => {
+    const port = await listen(
+      createTcpServer((socket) => socket.on('error', () => {})),
+      '127.0.0.1',
+    );
+    const proxy = await startGuardProxy({
+      blocked: [],
+      resolve: async () => [{ address: '127.0.0.1', family: 4 }],
+    });
+    // A write to a socket the browser has reset destroys it at once; that timing cannot be
+    // arranged from outside, so the proxy's own answer to CONNECT does it here.
+    const write = Socket.prototype.write;
+    let destroyed = false;
+    const spy = vi.spyOn(Socket.prototype, 'write').mockImplementation(function (
+      this: Socket,
+      ...args: unknown[]
+    ) {
+      if (String(args[0]).startsWith('HTTP/1.1 200 Connection Established')) {
+        destroyed = true;
+        this.destroy();
+        return false;
+      }
+      return Reflect.apply(write, this, args) as boolean;
+    } as typeof write);
+    const uncaught: Error[] = [];
+    const record = (error: Error) => uncaught.push(error);
+    process.on('uncaughtException', record);
+    const client = connect(Number(new URL(proxy.url).port), '127.0.0.1');
+    client.on('error', () => {});
+    try {
+      client.write(`CONNECT site.test:${port} HTTP/1.1\r\nHost: site.test:${port}\r\n\r\n`);
+      await new Promise((r) => setTimeout(r, 300));
+      expect(destroyed).toBe(true);
+      expect(uncaught).toEqual([]);
+    } finally {
+      process.off('uncaughtException', record);
+      spy.mockRestore();
+      client.destroy();
+      await proxy.close();
+    }
+  });
 });

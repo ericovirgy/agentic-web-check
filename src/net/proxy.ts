@@ -52,6 +52,8 @@ export async function startGuardProxy(policy: NetworkPolicy): Promise<GuardProxy
       const host = canonicalHost(target.hostname);
       const port = portOf(target);
       const addresses = await policy.resolve(host, port);
+      // The browser, or close(), can end the connection while the name resolves.
+      if (req.socket.destroyed) return;
       const upstream = httpRequest({
         host,
         port,
@@ -71,12 +73,12 @@ export async function startGuardProxy(policy: NetworkPolicy): Promise<GuardProxy
         try {
           res.writeHead(answer.statusCode ?? 502, endToEnd(answer.rawHeaders));
           res.flushHeaders();
+          pipeline(answer, res, () => {});
         } catch {
-          // A status or header Node refuses to send (e.g. status 000) must not end the process.
+          // A status or header Node refuses to send (e.g. status 000), or a response that is
+          // already destroyed, must not end the process.
           res.destroy();
-          return;
         }
-        pipeline(answer, res, () => {});
       });
       res.once('close', () => upstream.destroy());
       pipeline(req, upstream, () => {});
@@ -93,15 +95,22 @@ export async function startGuardProxy(policy: NetworkPolicy): Promise<GuardProxy
       const host = canonicalHost(target.hostname);
       const port = portOf(target);
       const addresses = await policy.resolve(host, port);
+      if (client.destroyed) return;
       const upstream = connect({ host, port, lookup: pinnedLookup(addresses) });
       track(upstream);
       upstream.on('error', () => client.destroy());
       client.once('close', () => upstream.destroy());
       upstream.once('connect', () => {
-        client.write('HTTP/1.1 200 Connection Established\r\n\r\n');
-        if (head.length) upstream.write(head);
-        pipeline(client, upstream, () => {});
-        pipeline(upstream, client, () => {});
+        try {
+          client.write('HTTP/1.1 200 Connection Established\r\n\r\n');
+          if (head.length) upstream.write(head);
+          pipeline(client, upstream, () => {});
+          pipeline(upstream, client, () => {});
+        } catch {
+          // The browser went while the connection opened: pipeline() throws on a destroyed socket.
+          client.destroy();
+          upstream.destroy();
+        }
       });
     } catch {
       client.end('HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n');

@@ -95,6 +95,9 @@ its changes are included here.
 
 ### Fixed
 
+- The guard proxy ended the process with an uncaught `ERR_STREAM_UNABLE_TO_PIPE` when the browser
+  side of a tunnel was gone by the time the connection opened (a reset, or the proxy closing), and
+  still connected to the destination after the proxy was closed.
 - `navigation-links-usable` gave different results depending on the Playwright version npm
   resolved. Playwright 1.66 changed the `url` of links in its AI snapshot (a link to the current
   page became `""`, `rel/x` became `/rel/x`), so a "Home" link on `/index.html` was flagged as having
