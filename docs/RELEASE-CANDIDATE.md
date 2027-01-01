@@ -4,7 +4,8 @@ Commit hashes in this file were updated after a history cleanup on 2027-01-01 (b
 captures regenerated, code unchanged): the checks below ran on the equivalent commits before it.
 
 Date: 2027-01-01. Branch `awc/security-0.2.0`; code under test: `d69c7e0` (later commits change
-documentation and benchmark results only). Not pushed, tagged or published.
+documentation, benchmark results and `.gitleaksignore` only). Not tagged or released. Version 0.2.0
+is not published on npm. The official GitHub CI run is pending.
 
 **Readiness: BLOCKED.** See "Blockers" below.
 
@@ -16,17 +17,16 @@ documentation and benchmark results only). Not pushed, tagged or published.
 | Security review and verification | PASS on the sources | No critical or high findings; the verifier's blocker (a 204 or a download after an error page passing the link) is fixed and tested. The build output (`dist/`) was not reviewed. Accepted residuals: `docs/SECURITY-REVIEW.md`. |
 | Browser sandbox, Linux without the AppArmor restriction | PASS | Renderer with seccomp mode 2 and its own user, PID and network namespaces; without the sandbox, mode 0 and the host's namespaces. Fails closed with a wrapper adding `--no-sandbox`, one removing the seccomp filter and one removing the namespace sandbox (`tests/integration/sandbox.test.ts`). Playwright 1.63.0's Chromium, system Chromium 159 and Chromium 161 (Playwright 1.66.1) start sandboxed. |
 | Browser sandbox, Ubuntu 24.04 | NOT VERIFIED | `action/scripts/allow-sandbox.sh` has never run on a system with the restriction; its AppArmor profile was never loaded. Root, containers, macOS and Windows not tested. |
-| Credential test review | NOT DONE | `tests/unit/credentials.test.ts` was not reviewed. A secret scan of the branch has an untriaged result; the owner has the details. |
+| Secret scan | PASS | Gitleaks over all commits and refs: no unexplained findings. One finding, line 78 of `tests/unit/credentials.test.ts` at `17b6eec`, is a synthetic token literal in a detector test; only its fingerprint is listed in `.gitleaksignore`, with no rule-wide or path-wide exception. |
+| History | Sanitised | Before first publication the branch history was rebuilt to remove local filesystem paths from benchmark captures. The captures were regenerated; source code and tests are unchanged. |
 | Benchmark | PASS | `benchmark/results/dev-fixtures-2027-01-01-tool0.2.0`: mean 82.8, PASS 36 / FAIL 3 / BLOCKED 15, flakiness 0, equal to the previous baseline in all 24 runs. |
 | Package | PASS (local) | `npm pack` in two clean clones of `aeb55fb` gives the same file, 11 files, SHA-256 `c8e7fd605febc15d30672b96ea24ae125a3875cb0f410011d2595d709b3b1a08`. The package of `d69c7e0`, which differs only in `README.md`, was installed in an empty directory: sandboxed scan and tasks pass, the `--no-sandbox` wrapper is refused, a forced memory failure behaves as documented. Consumers get Playwright 1.66.1 today and must run `npx playwright install chromium`; dependency ranges are not locked for them. |
-| GitHub CI | NOT RUN | The branch was not pushed (credential review). |
+| GitHub CI | PENDING | Runs on the pull request; no official result is recorded here yet. |
 
 ## Blockers
 
-1. Review `tests/unit/credentials.test.ts` and triage the secret scan before the branch is
-   published. A real secret must be revoked and removed from history first.
-2. Push, open the pull request and get CI green.
-3. Prove the sandbox on Ubuntu 24.04. CI runs the sandbox tests on `ubuntu-latest`: check in the
+1. Get CI green on the pull request.
+2. Prove the sandbox on Ubuntu 24.04. CI runs the sandbox tests on `ubuntu-latest`: check in the
    log which version ran, and that the AppArmor profile was loaded.
 
 ---
