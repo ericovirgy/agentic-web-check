@@ -18,7 +18,7 @@ documentation and benchmark results only). Not pushed, tagged or published.
 | Browser sandbox, Ubuntu 24.04 | NOT VERIFIED | `action/scripts/allow-sandbox.sh` has never run on a system with the restriction; its AppArmor profile was never loaded. Root, containers, macOS and Windows not tested. |
 | Credential test review | NOT DONE | `tests/unit/credentials.test.ts` was not reviewed. A secret scan of the branch has an untriaged result; the owner has the details. |
 | Benchmark | PASS | `benchmark/results/dev-fixtures-2027-01-01-tool0.2.0`: mean 82.8, PASS 36 / FAIL 3 / BLOCKED 15, flakiness 0, equal to the previous baseline in all 24 runs. |
-| Package | PASS (local) | `npm pack` in two clean clones of `d69c7e0` gives the same file, 11 files, SHA-256 `bbf4d600ebc85adcfd1e499115a2ee54b5dc3087a4f0ccd57f3a7be014fb1e22`. Installed in an empty directory: sandboxed scan and tasks pass, the `--no-sandbox` wrapper is refused, a forced memory failure behaves as documented. Consumers get Playwright 1.66.1 today and must run `npx playwright install chromium`; dependency ranges are not locked for them. |
+| Package | PASS (local) | `npm pack` in two clean clones of `aeb55fb` gives the same file, 11 files, SHA-256 `c8e7fd605febc15d30672b96ea24ae125a3875cb0f410011d2595d709b3b1a08`. The package of `d69c7e0`, which differs only in `README.md`, was installed in an empty directory: sandboxed scan and tasks pass, the `--no-sandbox` wrapper is refused, a forced memory failure behaves as documented. Consumers get Playwright 1.66.1 today and must run `npx playwright install chromium`; dependency ranges are not locked for them. |
 | GitHub CI | NOT RUN | The branch was not pushed (credential review). |
 
 ## Blockers
