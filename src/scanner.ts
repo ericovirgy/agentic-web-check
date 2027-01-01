@@ -11,6 +11,7 @@ import {
   launchBrowser,
   loadPage,
   TOOL_USER_AGENT_SUFFIX,
+  withoutQuery,
 } from './browser/session.js';
 import { interactiveNodes } from './browser/snapshot.js';
 import { ALL_CHECKS, type CheckContext, runChecks } from './checks/index.js';
@@ -109,6 +110,7 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
     userAgent: options.userAgent,
     version,
     ignoreHttpsErrors: insecure,
+    unsafeNoSandbox: options.unsafeNoSandbox,
     network: policy,
   });
   const pages: LoadedPage[] = [];
@@ -162,13 +164,13 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
       const servedOwn = served.some((u) => sameSite(u) && allowedByRobots(u));
       // A linked page that redirects to another origin (SSO, external login) is not part of the site.
       if (!loaded.error && !sameSite(loaded.finalUrl)) {
-        loaded.error = `redirected off-origin to ${loaded.finalUrl}`;
+        loaded.error = `redirected off-origin to ${withoutQuery(loaded.finalUrl)}`;
         loaded.movedAway = true;
         loaded.summary.error = loaded.error;
         loaded.skipped = !servedOwn;
         log(`skipping ${extraUrl}: ${loaded.error}`);
       } else if (!loaded.error && forbidden()) {
-        loaded.error = `redirected to a path robots.txt disallows: ${forbidden()}`;
+        loaded.error = `redirected to a path robots.txt disallows: ${withoutQuery(forbidden() as string)}`;
         loaded.movedAway = true;
         loaded.summary.error = loaded.error;
         loaded.skipped = !servedOwn;
@@ -225,6 +227,7 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
           tasks: options.tasks?.length ?? 0,
           allowForms: !!options.allowForms,
           allowConsequential: !!options.allowConsequential,
+          ...(options.unsafeNoSandbox ? { unsafeNoSandbox: true } : {}),
         },
         node: process.version,
       },

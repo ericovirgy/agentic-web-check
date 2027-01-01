@@ -158,6 +158,7 @@ function taskLines(t: TaskResult, c: Colors, verbose?: boolean): string[] {
     `  ${t.goal.length > 70 ? `${t.goal.slice(0, 67)}…` : t.goal}: ${v} ${c.dim(`(${t.steps.length} steps, ${(t.durationMs / 1000).toFixed(1)} s)`)}`,
   ];
   out.push(c.dim(`    ${t.reason}`));
+  for (const w of t.warnings ?? []) out.push(c.yellow(`    warning: ${w}`));
   if (verbose)
     for (const s of t.steps)
       out.push(

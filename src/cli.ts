@@ -36,6 +36,7 @@ interface CommonFlags {
   browserPath?: string;
   headed?: boolean;
   insecure?: boolean;
+  unsafeNoSandbox?: boolean;
   allowPrivateNetwork?: boolean;
   allowPrivateOrigin?: string[];
   quiet?: boolean;
@@ -89,6 +90,10 @@ function addCommonFlags(cmd: Command): Command {
       'accept invalid TLS certificates (staging hosts, corporate proxies); or AWC_INSECURE=1',
     )
     .option(
+      '--unsafe-no-sandbox',
+      'run Chromium without its sandbox: only for targets you trust, never for arbitrary sites',
+    )
+    .option(
       '--allow-private-network',
       'let the start URL host name resolve to a private address (that origin only)',
     )
@@ -133,6 +138,7 @@ async function execute(url: string, flags: CommonFlags, ciMode: boolean): Promis
     browserPath: flags.browserPath,
     headless: !flags.headed,
     ignoreHttpsErrors: !!flags.insecure,
+    unsafeNoSandbox: !!flags.unsafeNoSandbox,
     allowPrivateNetwork: !!flags.allowPrivateNetwork,
     allowPrivateOrigins: flags.allowPrivateOrigin,
     onlyChecks: flags.only ? flags.only.split(',').map((s) => s.trim()) : undefined,
@@ -140,6 +146,10 @@ async function execute(url: string, flags: CommonFlags, ciMode: boolean): Promis
   };
   if (options.llm && !options.llm.model)
     options.llm = { ...options.llm, model: undefined as unknown as string };
+  if (options.unsafeNoSandbox)
+    process.stderr.write(
+      pc.yellow('warning: Chromium runs WITHOUT its sandbox; scan only targets you trust\n'),
+    );
   // A failure report left by an earlier run would sit next to this run's results.
   if (out) rmSync(join(out, 'failure.json'), { force: true });
   const result = await scanIsolated(options, limitsFrom(flags)).catch((e: unknown) => {

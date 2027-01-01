@@ -1,10 +1,11 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { AxeBuilder } from '@axe-core/playwright';
 import type { AxeResults } from 'axe-core';
 import {
   type Browser,
   type BrowserContext,
   chromium,
+  type Frame,
   type Page,
   type Request,
   type Response,
@@ -30,6 +31,8 @@ export interface BrowserOptions {
   userAgent?: string;
   version: string;
   ignoreHttpsErrors?: boolean;
+  /** Run Chromium without its sandbox. Only for targets that are trusted. */
+  unsafeNoSandbox?: boolean;
   /** Where the browser may connect. Without one, only public addresses are reachable. */
   network?: NetworkPolicy;
 }
@@ -52,12 +55,49 @@ export interface BrowserSession {
   close(): Promise<void>;
 }
 
+const SANDBOX_HELP = [
+  'The scan did not start: Chromium cannot be run with a working sandbox on this system.',
+  '- Running as root (common in containers): run the scan as an unprivileged user.',
+  '- Ubuntu 23.10 or later: give the browser binary an AppArmor profile with "userns" (https://github.com/ericovirgy/agentic-web-check/blob/main/docs/SECURITY-MODEL.md#browser-sandbox).',
+  '- Container: the seccomp profile and the kernel must allow unprivileged user namespaces.',
+  'For targets you trust, and only those, --unsafe-no-sandbox runs without the sandbox.',
+].join('\n');
+
+/**
+ * The flag alone proves nothing: a wrapper script can add --no-sandbox behind it. On Linux, read
+ * what the kernel says about the renderers: a seccomp filter, and a PID namespace below the
+ * browser's.
+ */
+async function assertRendererSandbox(browser: Browser): Promise<void> {
+  const cdp = await browser.newBrowserCDPSession();
+  const { processInfo } = await cdp.send('SystemInfo.getProcessInfo');
+  await cdp.detach();
+  const read = (pid: number) => {
+    const status = readFileSync(`/proc/${pid}/status`, 'utf8');
+    return {
+      seccomp: /^Seccomp:\s+(\d)/m.exec(status)?.[1],
+      depth: /^NSpid:(.*)$/m.exec(status)?.[1]?.trim().split(/\s+/).length ?? 0,
+    };
+  };
+  const main = processInfo.find((p) => p.type === 'browser');
+  const renderers = processInfo.filter((p) => p.type === 'renderer');
+  if (!main || renderers.length === 0) throw new Error('no renderer process to verify');
+  const depth = read(main.id).depth;
+  for (const { id } of renderers) {
+    const r = read(id);
+    if (r.seccomp !== '2' || r.depth <= depth)
+      throw new Error(`renderer ${id} is not sandboxed (seccomp mode ${r.seccomp})`);
+  }
+}
+
 export async function launchBrowser(opts: BrowserOptions): Promise<BrowserSession> {
   const executablePath = resolveBrowserPath(opts.browserPath);
   const proxy = await startGuardProxy(opts.network ?? createNetworkPolicy());
   const launching = chromium.launch({
     headless: opts.headless ?? true,
     executablePath,
+    // Playwright's default is false, which adds --no-sandbox.
+    chromiumSandbox: !opts.unsafeNoSandbox,
     // Every connection goes through the guard proxy; "<-loopback>" removes Chromium's implicit
     // bypass for localhost and link-local addresses.
     proxy: { server: proxy.url, bypass: '<-loopback>' },
@@ -82,11 +122,21 @@ export async function launchBrowser(opts: BrowserOptions): Promise<BrowserSessio
   });
   const browser = await launching.catch(async (e) => {
     await proxy.close();
+    // Chromium's own words, and Playwright's rewording of them. A path may contain "sandbox".
+    const refused = /No usable sandbox|without --no-sandbox|chromiumSandbox/i;
+    if (!opts.unsafeNoSandbox && refused.test(String((e as Error).message)))
+      throw new Error(`${SANDBOX_HELP}\n\n${(e as Error).message}`);
     throw e;
   });
   const probe = await browser.newContext({ serviceWorkers: 'block' });
   const probePage = await probe.newPage();
   const defaultUa = await probePage.evaluate(() => navigator.userAgent);
+  if (!opts.unsafeNoSandbox && process.platform === 'linux')
+    await assertRendererSandbox(browser).catch(async (e) => {
+      await browser.close().catch(() => {});
+      await proxy.close();
+      throw new Error(`${SANDBOX_HELP}\n\n${(e as Error).message}`);
+    });
   await probe.close();
   // Honest UA: default Chromium UA plus our token, as crawlers conventionally do.
   const userAgent =
@@ -137,6 +187,12 @@ export interface LoadedPage {
   documentUrls?: string[];
   /** HTTP error status the page moved on to after its first answer. */
   movedTo?: number;
+  /** Status the last main-frame navigation answered with, redirects followed. */
+  finalStatus?: number;
+  /** The last main-frame navigation got no answer at all. */
+  unanswered?: boolean;
+  /** Every main-frame answer in order, redirects included (no query strings). */
+  chain?: string[];
   /** Loaded, then found to have gone off-origin or to a path robots.txt disallows. */
   movedAway?: boolean;
   /** Loaded, then left out on purpose (off-origin or disallowed redirect). */
@@ -273,14 +329,36 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
   const documents: string[] = [];
   // Kept for a navigation that then fails (empty error body) and for a page that moves on.
   const documentStatuses: number[] = [];
+  const chain: string[] = [];
+  // The main-frame navigation still waiting for an answer, or that ended without one.
+  let pending: Request | undefined;
+  // A later success answer is where the page ends up only once it replaces the document: a 204 or
+  // a download leaves the one in place.
+  let arriving: Response | undefined;
+  const count = (res: Response) => {
+    documents.push(res.url());
+    documentStatuses.push(res.status());
+  };
+  const onNavigated = (frame: Frame) => {
+    if (frame !== page.mainFrame() || !arriving) return;
+    if (frame.url().split('#')[0] !== arriving.url().split('#')[0]) return;
+    count(arriving);
+    arriving = undefined;
+  };
   const onResponse = (res: Response) => {
     if (res.request().isNavigationRequest() && res.frame() === page.mainFrame()) {
+      pending = undefined;
+      arriving = undefined;
+      chain.push(`${res.status()} ${withoutQuery(res.url()).slice(0, 300)}`);
+      // Too long: drop from the middle, so that the start and the destination stay.
+      if (chain.length > 25) chain.splice(12, 1);
       documentType = res.headers()['content-type'] ?? '';
       // A 3xx without "Location" is rendered like any other document.
       const followed = [301, 302, 303, 307, 308].includes(res.status()) && !!res.headers().location;
       if (!followed) {
-        documents.push(res.url());
-        documentStatuses.push(res.status());
+        // The first answer and an error count as they come; so does any download of the first.
+        if (documentStatuses.length === 0 || res.status() >= 400) count(res);
+        else arriving = res;
       }
     }
     const type = res.request().resourceType();
@@ -296,13 +374,16 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
     if (consoleErrors.length < 50)
       consoleErrors.push(`Uncaught: ${String(err.message ?? err).slice(0, 300)}`);
   };
-  const onRequestFailed = (req: { url(): string; resourceType(): string }) => {
+  const onRequestFailed = (req: Request) => {
+    // Cancelled (window.stop, a download): nothing is left waiting, the document stays.
+    if (req === pending && req.failure()?.errorText === 'net::ERR_ABORTED') pending = undefined;
     if (req.resourceType() === 'script' && failedScripts.length < 20) failedScripts.push(req.url());
   };
   page.on('console', onConsole);
   page.on('pageerror', onPageError);
   page.on('requestfailed', onRequestFailed);
   page.on('response', onResponse);
+  page.on('framenavigated', onNavigated);
 
   const started = Date.now();
   let status: number | null = null;
@@ -313,6 +394,7 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
   const navigated = new Set<string>();
   const onRequest = (req: Request) => {
     if (!req.isNavigationRequest() || req.frame() !== page.mainFrame()) return;
+    pending = req;
     const u = new URL(req.url());
     navigated.add(`${canonicalHost(u.hostname)}|${portOf(u)}`);
   };
@@ -429,6 +511,7 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
   page.off('pageerror', onPageError);
   page.off('requestfailed', onRequestFailed);
   page.off('response', onResponse);
+  page.off('framenavigated', onNavigated);
   page.off('request', onRequest);
   page.off('crash', onCrash);
 
@@ -462,7 +545,15 @@ export async function loadPage(page: Page, url: string, opts: LoadOptions): Prom
     documents,
     documentUrls,
     movedTo,
+    finalStatus: documentStatuses.at(-1),
+    unanswered: pending !== undefined,
+    chain,
   };
+}
+
+/** Origin and path: query strings can carry session or sign-in tokens. */
+export function withoutQuery(url: string): string {
+  return url.split(/[?#]/)[0] ?? url;
 }
 
 /** The worst HTTP error among answers; a 401 (the login boundary) counts only when alone. */

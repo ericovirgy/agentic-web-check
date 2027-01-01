@@ -38,6 +38,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: npx playwright install --with-deps chromium
+      - run: bash action/scripts/allow-sandbox.sh
       - name: Run the real-world validation dataset
         run: |
           pnpm bench --dataset benchmark/datasets/real-world-validation.json --out validation/real-world --pages 3 --timeout 45000
@@ -80,6 +81,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: npx playwright install --with-deps chromium
+      - run: bash action/scripts/allow-sandbox.sh
       - run: pnpm build
       - name: Install Ollama and pull the model
         run: |

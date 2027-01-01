@@ -173,6 +173,7 @@ runs:
         fi
         echo "Installing Playwright Chromium"
         npx playwright install --with-deps chromium
+        bash "$GITHUB_ACTION_PATH/scripts/allow-sandbox.sh"
 
     - name: Run agentic-web-check ci
       id: run

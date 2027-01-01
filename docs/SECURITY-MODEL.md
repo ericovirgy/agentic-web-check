@@ -17,10 +17,8 @@ Report vulnerabilities in the tool as described in `SECURITY.md`.
 
 ## What page content can reach
 
-**Browser.** Pages run only inside Playwright's Chromium, which is started **without the Chromium
-sandbox** (Playwright's default, `--no-sandbox`): a renderer exploit would run with the rights of
-the user who started the scan, including the environment variables. Scan sites you do not trust
-inside a VM or container with no secrets. The tool never evaluates page
+**Browser.** Pages run inside Playwright's Chromium **with the Chromium sandbox on** (see "Browser
+sandbox"). The tool never evaluates page
 content outside the browser: no `eval` of page strings in Node, no execution of downloaded files.
 Data leaves the page through `page.evaluate` as plain JSON (`PAGE_DATA_SCRIPT`, `INIT_SCRIPT` state)
 and through Playwright's accessibility snapshot, and is handled as data. Snapshots and evidence are
@@ -59,13 +57,46 @@ passes `--insecure` (or `AWC_INSECURE=1`), which should not be used against the 
 extensions. At most 200 candidates, best first, are checked against robots.txt (see below), and a
 page that redirects to a disallowed path is discarded. A linked page that answers with an error or
 cannot be reached is reported by `linked-pages-load` and changes no other check; a task that ends
-on one is `BLOCKED` (or `FAIL`), never `PASS`. The start URL itself is always loaded:
+on one is never `PASS` (`docs/SCORING.md` §1, Linked pages). The start URL itself is always loaded:
 robots.txt governs discovery, not the page you asked for. The fixed well-known files above are
 requested regardless of robots rules, and behavioural tasks follow their own instructions.
 
 **HTML report.** `report.html` embeds page-derived strings (accessible names, selectors, snippets).
 They are HTML-escaped before insertion; the report has no external requests and a few lines of inline
 script of its own. Open it like any report you generated yourself.
+
+## Browser sandbox
+
+The renderer, which parses everything the site serves, runs confined: on Linux in namespaces of its
+own (user, PID and network with the user-namespace sandbox) with a seccomp-bpf filter. At every start the scanner reads `/proc` to
+confirm that each renderer has a seccomp filter and a PID namespace below the browser's; the launch
+option alone is not trusted, because a browser executable that is a wrapper script can add
+`--no-sandbox`. If the sandbox cannot start or cannot be confirmed, the scan does not run. There is
+no fallback.
+
+`--unsafe-no-sandbox` (library: `unsafeNoSandbox`) turns the sandbox and the check off. Use it only
+for targets you trust, such as your own development server: a renderer exploit then runs with your
+user's rights and environment variables. The CLI prints a warning, and the result records the option.
+
+Requirements and limits:
+
+- **Root** cannot use the sandbox. Run as an unprivileged user.
+- **Ubuntu 23.10 and later** allow unprivileged user namespaces only to programs with an AppArmor
+  profile. `action/scripts/allow-sandbox.sh` adds one for the browsers in Playwright's cache (needs
+  sudo); the GitHub Action runs it. Do not turn the restriction off system-wide. The profile applies
+  to the browser executable names under that cache path, which the same user can write to, and it
+  stays installed: narrower than the system-wide setting, but still an exception. On a self-hosted
+  machine, remove `/etc/apparmor.d/agentic-web-check-chromium` to undo it.
+- **Containers** need a seccomp profile and a kernel that allow unprivileged user namespaces.
+- **macOS and Windows** use the platform's Chromium sandbox through the same option. The scanner
+  does not verify it there; untested.
+- A sandbox limits what a compromised renderer can do. It does not make a browser exploit
+  impossible, and it does not confine the scanner process, the browser process or the GPU process.
+  For hostile targets a VM or container with no secrets is still the stronger boundary.
+
+**Resource isolation is not security isolation.** The worker process described under "Process
+isolation" bounds time, memory and CPU. It has your user's rights. Only the browser sandbox (and a
+VM or container you provide) restricts what compromised page code can reach.
 
 ## The LLM agent and prompt injection
 
@@ -241,8 +272,9 @@ failure (reason `timeout`, `memory`, `cpu`, `output` or `crash`), exit code 2 an
 
 What it does not do:
 
-- It is not a security boundary. The worker and the browser have the rights of the user; there is
-  no namespace, seccomp filter, cgroup or separate account.
+- It is not a security boundary. The worker and the browser process have the rights of the user;
+  the worker adds no namespace, seccomp filter, cgroup or separate account. The renderer's
+  confinement comes from the Chromium sandbox, not from this.
 - Limits are sampled every 200 ms, so use can pass a limit briefly. Memory shared between
   processes is counted once per process.
 - A descendant that leaves its parent and its process group between two samples is not found.
@@ -277,4 +309,5 @@ These are properties of the design:
 - Keep `--insecure` off outside private networks.
 - Do not expose the scanner as a public service that scans attacker-chosen URLs without
   operating-system isolation (VM or container, no secrets, restricted network). The process limits
-  above are not that isolation.
+  above are not that isolation, and the browser sandbox does not replace it.
+- Never pass `--unsafe-no-sandbox` for a site you do not control.

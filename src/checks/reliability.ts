@@ -1,5 +1,5 @@
 import { CHALLENGE_MARKERS } from '../browser/page-data.js';
-import { worstError } from '../browser/session.js';
+import type { LoadedPage } from '../browser/session.js';
 import type { EvidenceItem } from '../types.js';
 import { type CheckDefinition, okPages, pagesOf } from './framework.js';
 
@@ -20,6 +20,25 @@ export function detectChallenge(
   if ((status === 403 || status === 429 || status === 503) && hits.size === 0)
     hits.add(`HTTP ${status}`);
   return [...hits];
+}
+
+/**
+ * How a linked page counts, by where the link ended up. 401 is the authentication boundary, except
+ * when a script of a page that loaded sends the visitor to another site's.
+ */
+function classifyLink(p: LoadedPage): 'fail' | 'warn' | undefined {
+  const status = p.finalStatus ?? p.status ?? 0;
+  // A navigation that got no answer afterwards does not improve on a server error.
+  if (status >= 500) return 'fail';
+  if (p.unanswered) return 'warn';
+  if (status === 401) {
+    const last = p.documents?.at(-1);
+    const foreign = !!last && new URL(last).origin !== new URL(p.url).origin;
+    return foreign && p.chain?.some((c) => c.startsWith('2')) ? 'warn' : undefined;
+  }
+  if (status >= 400) return 'warn';
+  // It answered, and then could not be used (hang, crash, download). Leaving the site is not that.
+  return p.error && !p.movedAway ? 'warn' : undefined;
 }
 
 export const reliabilityChecks: CheckDefinition[] = [
@@ -68,24 +87,30 @@ export const reliabilityChecks: CheckDefinition[] = [
     references: ['HTTP semantics (RFC 9110)'],
     remediation: 'Fix or remove the links that answer with an error.',
     run(ctx) {
-      const linked = ctx.pages.filter((p) => p !== ctx.start && !p.skipped);
+      // A link left out of the scan (off-origin, disallowed path) is still listed when it ends
+      // with an HTTP error, a 401 included.
+      const linked = ctx.pages.filter(
+        (p) => p !== ctx.start && (!p.skipped || (p.finalStatus ?? 0) >= 400),
+      );
       if (linked.length === 0) return { status: 'na', summary: 'No linked page was scanned.' };
       let failed = 0;
       let warned = 0;
       const evidence: EvidenceItem[] = linked.map((p) => {
-        // Moving on to a 401 does not excuse a broken link.
-        const status = worstError([p.status ?? 0, p.movedTo ?? 0]) ?? p.status ?? 0;
-        // A 401 that loads is the authentication boundary, not a broken link, also when it goes on
-        // to a login elsewhere. One that then fails to load is not.
-        // The 401 must be the linked page's own answer, not one it was sent on to.
-        const error = status === 401 && p.status === 401 && p.movedAway ? undefined : p.error;
-        const level =
-          status >= 500 ? 'fail' : error || (status >= 400 && status !== 401) ? 'warn' : undefined;
+        const level = classifyLink(p);
         if (level === 'fail') failed++;
         if (level === 'warn') warned++;
+        const last = p.finalStatus ?? p.status ?? 0;
+        const status = p.unanswered && last < 500 ? 0 : last;
+        const answered =
+          status >= 400 || !p.error
+            ? status === 0
+              ? 'no answer'
+              : `HTTP ${status}${status === 401 && !level ? ' (authentication required)' : ''}`
+            : p.error;
         return {
           url: p.url,
-          observed: error && (status < 400 || status === 401) ? error : `HTTP ${status}`,
+          observed:
+            (p.chain?.length ?? 0) > 1 ? `${answered}; chain: ${p.chain?.join(' -> ')}` : answered,
           expected: 'a reachable page',
           ...(level ? { note: level } : {}),
         };

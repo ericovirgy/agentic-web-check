@@ -67,7 +67,7 @@ export function renderMarkdownSummary(
     lines.push('|---|---|---:|---|');
     for (const t of result.tasks)
       lines.push(
-        `| ${markdownCell(t.goal)} | ${t.verdict} | ${t.steps.length} | ${markdownCell(t.reason.slice(0, 120))} |`,
+        `| ${markdownCell(t.goal)} | ${t.verdict} | ${t.steps.length} | ${markdownCell(t.reason.slice(0, 120))}${t.warnings?.length ? ` (warning: ${markdownCell(t.warnings.join('; ').slice(0, 160))})` : ''} |`,
       );
     lines.push('');
   }

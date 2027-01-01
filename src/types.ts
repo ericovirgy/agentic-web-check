@@ -159,6 +159,8 @@ export interface TaskResult {
   assertions: AssertionResult[];
   answer?: string;
   blocker?: BlockerKind;
+  /** Navigations that failed on the way, also when the task then passed. */
+  warnings?: string[];
   screenshots: { label: string; path: string }[];
   consoleErrors: string[];
   durationMs: number;
@@ -220,6 +222,8 @@ export interface ScanOptions {
   headless?: boolean;
   /** Accept invalid TLS certificates (staging hosts, corporate MITM proxies). Off by default. */
   ignoreHttpsErrors?: boolean;
+  /** Run Chromium without its sandbox. Only for targets that are trusted. Off by default. */
+  unsafeNoSandbox?: boolean;
   /** Let the start URL's DNS name resolve to a private address. It widens nothing else. */
   allowPrivateNetwork?: boolean;
   /** Other private origins (scheme://host:port) the scan may connect to. */

@@ -83,6 +83,17 @@ const PAGES: Record<string, string> = {
   '/to-gone-busy': '<a href="/gone-busy">Products</a>',
   '/to-html-file': '<a href="/html-file">Products</a>',
   '/to-untyped-file': '<a href="/untyped-file">Products</a>',
+  '/to-broken-then-ok': '<a href="/broken-then-ok">Products</a>',
+  '/to-off-gone': '<a href="/off-gone">Products</a>',
+  '/to-off-broken': '<a href="/off-broken">Products</a>',
+  '/to-off-login': '<a href="/off-login">Products</a>',
+  '/to-redirect-members': '<a href="/redirect-members">Products</a>',
+  '/to-detour': '<a href="/detour">Products</a>',
+  '/to-broken-then-204': '<a href="/broken-then-204">Products</a>',
+  '/to-gone-then-file': '<a href="/gone-then-file">Products</a>',
+  '/to-broken-then-unnamed-file': '<a href="/broken-then-unnamed-file">Products</a>',
+  '/to-stopped': '<a href="/stopped">Products</a>',
+  '/to-broken-then-stopped': '<a href="/broken-then-stopped">Products</a>',
 };
 
 let site: string;
@@ -90,7 +101,8 @@ let away: string;
 beforeAll(async () => {
   away = await listen(
     createServer((q, res) => {
-      res.statusCode = q.url === '/login' ? 401 : 200;
+      const answers: Record<string, number> = { '/login': 401, '/gone': 404, '/broken': 503 };
+      res.statusCode = answers[q.url?.split('?')[0] ?? ''] ?? 200;
       res.setHeader('content-type', 'text/html');
       res.end(html('elsewhere'));
     }),
@@ -278,6 +290,36 @@ beforeAll(async () => {
       if (req.url === '/untyped-file')
         return void res.writeHead(200, { 'content-disposition': 'attachment' }).end(html(HIDDEN));
       if (req.url === '/away') return void res.writeHead(302, { location: away }).end();
+      const off = /^\/off-(gone|broken|login)$/.exec(req.url ?? '')?.[1];
+      if (off) return void res.writeHead(302, { location: `${away}/${off}?state=secret` }).end();
+      if (req.url === '/redirect-members')
+        return void res.writeHead(302, { location: '/members?next=secret' }).end();
+      if (req.url?.startsWith('/members?')) return void res.writeHead(401).end(html('Sign in'));
+      if (req.url === '/broken-then-ok')
+        return void res
+          .writeHead(500, { 'content-type': 'text/html' })
+          .end(html(`<script>location.replace('/plain')</script>`));
+      if (req.url === '/no-content') return void res.writeHead(204).end();
+      if (req.url === '/binary')
+        return void res.writeHead(200, { 'content-type': 'application/octet-stream' }).end('x');
+      const leaves: Record<string, [number, string]> = {
+        '/broken-then-204': [500, "location.replace('/no-content')"],
+        '/gone-then-file': [404, "location.replace('/file')"],
+        '/broken-then-unnamed-file': [500, "location.replace('/binary')"],
+        '/stopped': [200, "location.href = '/never'; window.stop()"],
+        '/broken-then-stopped': [500, "location.href = '/never'; window.stop()"],
+      };
+      const leave = leaves[req.url ?? ''];
+      if (leave)
+        return void res
+          .writeHead(leave[0], { 'content-type': 'text/html' })
+          .end(
+            html(`<p>Page</p><script>onload = () => setTimeout(() => { ${leave[1]} })</script>`),
+          );
+      if (req.url === '/detour')
+        return void res
+          .writeHead(503, { 'content-type': 'text/html' })
+          .end(html('Down. <a href="/plain">Products</a>'));
       const body = PAGES[req.url ?? ''];
       res.statusCode = body === undefined ? 404 : 200;
       res.setHeader('content-type', 'text/html');
@@ -363,7 +405,9 @@ describe('a renderer that crashes', () => {
       const cdp = await session.context.newCDPSession(page);
       page.once('load', () => setTimeout(() => void cdp.send('Page.crash').catch(() => {}), 800));
       const loaded = await loadPage(page, `${site}/plain`, { timeoutMs: 5000, settleMs: 3000 });
-      expect(loaded.error).toBe('the page crashed');
+      // A sandboxed renderer can still be dumping core when the page's scripts time out, and the
+      // crash is reported only after that. Either way the page did not load.
+      expect(loaded.error).toMatch(/the page crashed|stopped responding/);
     } finally {
       await session.close();
     }
@@ -381,12 +425,15 @@ describe('linked pages', () => {
     ['/to-gone', 'warn'],
     ['/to-broken', 'fail'],
     ['/to-members', 'pass'],
+    ['/to-redirect-members', 'pass'],
+    ['/to-off-gone', 'warn'],
+    ['/to-off-broken', 'fail'],
   ])(
     '%s is reported on the link (%s) and changes no other check',
     async (path, status) => {
       const result = await run(path, 2);
       expect(result.checks.find((c) => c.id === 'linked-pages-load')?.status).toBe(status);
-      expect(unverified(result)).toEqual([]);
+      expect(result.checks.filter((c) => c.summary.startsWith('Not verified'))).toEqual([]);
       expect(result.checks.find((c) => c.id === 'page-load')?.status).toBe('pass');
     },
     60_000,
@@ -491,18 +538,58 @@ describe('a page that moves on to an HTTP error', () => {
   );
 
   it.each([
-    ['/to-broken-then-members', 'fail'],
-    ['/to-bad-then-members', 'warn'],
-    ['/to-chain', 'fail'],
-    ['/to-broken-then-hanging', 'fail'],
+    '/to-broken-then-members',
+    '/to-bad-then-members',
+    '/to-chain',
+    '/to-broken-then-hanging',
   ])(
-    '%s: moving on to a 401 does not hide a broken link',
+    '%s: ends at the authentication boundary, with the failed step kept in the chain',
+    async (path) => {
+      const result = await run(path, 2);
+      const link = result.checks.find((c) => c.id === 'linked-pages-load');
+      expect(link?.status).toBe('pass');
+      expect(link?.evidence[0]?.observed).toMatch(/chain: .*(400|500) .* -> 401 /);
+    },
+    60_000,
+  );
+
+  it('the final destination decides: an error that moves on to a page passes', async () => {
+    const result = await run('/to-broken-then-ok', 2);
+    const link = result.checks.find((c) => c.id === 'linked-pages-load');
+    expect(link?.status).toBe('pass');
+    expect(link?.evidence[0]?.observed).toMatch(/chain: 500 .* -> 200 /);
+  }, 60_000);
+
+  it.each([
+    ['/to-broken-then-204', 'fail'],
+    ['/to-gone-then-file', 'warn'],
+    ['/to-broken-then-unnamed-file', 'fail'],
+    ['/to-broken-then-stopped', 'fail'],
+    ['/to-stopped', 'pass'],
+  ])(
+    '%s: a navigation that leaves the document in place is not the destination (%s)',
     async (path, link) => {
       const result = await run(path, 2);
       expect(status(result, 'linked-pages-load')).toBe(link);
     },
     60_000,
   );
+
+  it('the redirect chain carries no query strings', async () => {
+    for (const path of ['/to-off-gone', '/to-redirect-members']) {
+      const result = await run(path, 2);
+      const link = result.checks.find((c) => c.id === 'linked-pages-load');
+      expect(link?.evidence[0]?.observed).toContain('chain: 302 ');
+      expect(link?.evidence[0]?.observed).not.toContain('secret');
+    }
+  }, 60_000);
+
+  it('a redirect to the login of another site carries no link penalty', async () => {
+    const result = await run('/to-off-login', 2);
+    const link = result.checks.find((c) => c.id === 'linked-pages-load');
+    expect(link?.status).toBe('pass');
+    expect(link?.evidence[0]?.observed).toMatch(/chain: 302 .* -> 401 /);
+  }, 60_000);
 
   // The status of the check alone would also be `warn` for an unverified sample.
   it.each(['/to-members-then-hanging', '/to-members-then-spin', '/to-members-then-dead'])(
@@ -571,10 +658,7 @@ describe('a task that depends on an inaccessible link', () => {
     return result.tasks[0];
   };
 
-  it.each([
-    ['/to-limited', '/limited'],
-    ['/to-broken', '/broken'],
-  ])(
+  it.each([['/to-broken', '/broken']])(
     '%s is BLOCKED',
     async (path, target) => {
       const task = await attempt(path, target);
@@ -595,6 +679,37 @@ describe('a task that depends on an inaccessible link', () => {
     },
     90_000,
   );
+
+  it('a rate-limited destination is INCONCLUSIVE', async () => {
+    expect((await attempt('/to-limited', '/limited'))?.verdict).toBe('INCONCLUSIVE');
+  }, 90_000);
+
+  it('a 401 reached through a redirect is BLOCKED as login required', async () => {
+    const task = await attempt('/to-redirect-members', '/members');
+    expect(task?.verdict).toBe('BLOCKED');
+    expect(task?.blocker).toBe('login-required');
+  }, 90_000);
+
+  it('passes by another route and keeps the failed one as a warning', async () => {
+    const task = await attempt('/to-detour', '/plain');
+    expect(task?.verdict).toBe('PASS');
+    expect(task?.warnings?.join()).toContain('HTTP 503');
+  }, 90_000);
+
+  it.each([
+    ['/to-broken-then-204', '/broken-then-204'],
+    ['/to-broken-then-unnamed-file', '/broken-then-unnamed-file'],
+  ])(
+    '%s: the task stays on the error page and does not pass',
+    async (path, target) => {
+      expect((await attempt(path, target))?.verdict).toBe('BLOCKED');
+    },
+    90_000,
+  );
+
+  it('a task that fails on a 403 is BLOCKED, not FAIL', async () => {
+    expect((await attempt('/to-forbidden', '/elsewhere'))?.verdict).toBe('BLOCKED');
+  }, 90_000);
 
   it('a working link still passes', async () => {
     expect((await attempt('/to-plain', '/plain'))?.verdict).toBe('PASS');

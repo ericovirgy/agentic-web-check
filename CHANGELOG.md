@@ -27,17 +27,20 @@ its changes are included here.
 - A check that only saw part of its evidence reports `warn`, not `pass` or `na`
   (`challenge-or-bot-wall`, `hidden-instructions`, `exposed-secrets`, link, form, heading and
   control checks).
-- New check `linked-pages-load` (44 checks): 5xx fails; 403, 429, 404, 410 and unreachable links
-  warn; a 401 that loads is the authentication boundary and passes, also when the link reaches it
-  through a redirect or a script of the same site to a path robots.txt allows. An inaccessible
-  link changes no other check.
+- New check `linked-pages-load` (44 checks), which classifies each link by its final destination:
+  2xx passes; 401 is the authentication boundary, without penalty; 403, 404, 410, 429, other 4xx
+  and unreachable links warn; 5xx fails. The redirect chain is kept in the evidence, without query
+  strings. An inaccessible link changes no other check.
 - A linked page that was served but not inspected (hang, crash, HTML download, script or meta
   refresh elsewhere), or a start page whose snapshot failed, is missing evidence: `pass` becomes
   `warn` in the checks that read the page list (except `linked-pages-load`, which only judges how
   the links answered). A page that moves on to an HTTP error is inspected
-  as it ends up, counts as a failed load and cannot pass the content checks. The SAFETY checks also
+  as it ends up and cannot pass the content checks; it counts as a failed load of the start page,
+  and of a linked page unless it ends at a 401. The SAFETY checks also
   inspect linked error pages.
-- A task that ends on an HTTP error or a failed navigation is never `PASS`.
+- A task that ends on an HTTP error or a failed navigation is never `PASS`: 401 is `BLOCKED`
+  (`login-required`) and 429 is `INCONCLUSIVE`. Navigations that failed on the way are listed in
+  the task's new `warnings` field, also when the task passed by another route.
 - **Node >= 22.12** (was 20): Node 20 is end of life and `commander` requires 22.12.
 - The CLI runs each scan in an isolated worker process with time, memory, CPU and output limits
   and removes the whole process tree afterwards; a crash or a limit is a structured failure
@@ -66,6 +69,12 @@ its changes are included here.
 
 ### Security
 
+- **The Chromium sandbox is on.** Earlier versions started Chromium with `--no-sandbox`
+  (Playwright's default). The sandbox is now enabled, its effect on the renderer is verified on
+  Linux at every start, and a scan that cannot have it does not start: no fallback. Environments
+  that ran before may now fail (root in a container; Ubuntu 23.10+ without an AppArmor profile,
+  which the GitHub Action now adds for Playwright's browsers). New flag `--unsafe-no-sandbox`
+  (library: `unsafeNoSandbox`) for trusted targets only.
 - **SSRF.** Redirects, subresources, WebSockets and the plain HTTP probes could reach loopback and
   private addresses, and content from there appeared in reports. Every connection is now checked,
   DNS answers are pinned, and the browser goes through a guard proxy. New options:

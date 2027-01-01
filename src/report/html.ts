@@ -194,7 +194,7 @@ function renderTask(t: TaskResult): string {
 </header>
 <p class="summary">${escapeHtml(t.goal)}</p>
 <dl class="kv">
-${dt('Verdict', `${t.verdict}: ${t.reason}`)}${dt('Route', `${t.startUrl} → ${t.finalUrl}${t.finalTitle ? ` (${t.finalTitle})` : ''}`)}${t.answer ? dt('Answer', t.answer) : ''}${t.blocker ? dt('Blocker', t.blocker) : ''}${t.error ? dt('Error', t.error) : ''}${usage ? dt('LLM usage', usage) : ''}${t.consoleErrors.length ? dt('Console errors', t.consoleErrors.join(' | ')) : ''}
+${dt('Verdict', `${t.verdict}: ${t.reason}`)}${dt('Route', `${t.startUrl} → ${t.finalUrl}${t.finalTitle ? ` (${t.finalTitle})` : ''}`)}${t.answer ? dt('Answer', t.answer) : ''}${t.blocker ? dt('Blocker', t.blocker) : ''}${t.warnings?.length ? dt('Failed paths', t.warnings.join(' | ')) : ''}${t.error ? dt('Error', t.error) : ''}${usage ? dt('LLM usage', usage) : ''}${t.consoleErrors.length ? dt('Console errors', t.consoleErrors.join(' | ')) : ''}
 </dl>
 <h4>Steps (${t.steps.length})</h4>
 ${steps}

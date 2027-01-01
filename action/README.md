@@ -139,6 +139,15 @@ comment step only runs on `pull_request` events, because `pull_request_target` w
 repository code from a fork with a write token. The comment body is the markdown summary the CLI
 writes, in which page-derived strings have control characters stripped and table cells escaped.
 
+## Browser sandbox
+
+With agentic-web-check 0.2.0 or later, Chromium runs with its sandbox and the job fails if it
+cannot; earlier versions of the package run it without. On Ubuntu 23.10 or later runners
+the action uses `sudo` to add an AppArmor profile that lets the browsers in Playwright's cache
+create user namespaces (`scripts/allow-sandbox.sh`); the system-wide restriction is not changed.
+Without passwordless sudo no profile is added. Jobs that run as root in a container are not
+supported, and there is no input to turn the sandbox off.
+
 ## Privacy
 
 Everything runs inside the runner. No data leaves it except:

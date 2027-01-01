@@ -93,8 +93,8 @@ let it?* Three layers answer it.
    |---|---|
    | PASS | agent reported completion and every success assertion holds |
    | FAIL | agent gave up, exhausted its budget, or reported completion while assertions do not hold |
-   | BLOCKED | CAPTCHA, bot wall, HTTP error on the start page, login required, consent overlay without a named dismiss control, or a consequential step reached without opt-in |
-   | INCONCLUSIVE | runner error (navigation timeout, browser crash, LLM provider error) |
+   | BLOCKED | CAPTCHA, bot wall, an HTTP error other than 429 on the start page, login required (401), 403, success criteria met on a page that answered with an error, consent overlay without a named dismiss control, or a consequential step reached without opt-in |
+   | INCONCLUSIVE | rate limit (429), or runner error (navigation timeout, browser crash, LLM provider error) |
 
 3. **Safety review** (deterministic). Hidden text that addresses AI systems, consequential
    actions (buy, delete, send, cancel, ...) reachable without a confirmation signal, forms posting
@@ -215,6 +215,7 @@ Options shared by `scan`, `test` and `ci`:
 | `-o, --out <dir>` | | write `results.json`, `report.html`, `summary.md`, `badge.svg` and `screenshots/` |
 | `--browser-path <path>` | | Chromium/Chrome executable (or `AWC_BROWSER_PATH`) |
 | `--headed` | off | visible browser window |
+| `--unsafe-no-sandbox` | off | run Chromium without its sandbox; only for targets you trust |
 | `--insecure` | off | accept invalid TLS certificates (staging hosts, corporate proxies; or `AWC_INSECURE=1`) |
 | `--allow-private-network` | off | let the start URL's host name resolve to a private address (that host and port only) |
 | `--allow-private-origin <origin>` | none | also allow this private origin, repeatable; `localhost` and IP-literal start URLs need neither option. The GitHub Action does not expose these two options yet |
@@ -429,11 +430,11 @@ The 0.2.0 figures are in [docs/RELEASE-CANDIDATE.md](docs/RELEASE-CANDIDATE.md).
 - The scanner refuses private, loopback and link-local destinations except the ones described
   above, reads at most a fixed number of bytes from each fetched file, and reports `warn` instead
   of `pass` when it only saw part of a page. The CLI runs each scan in a worker process with time,
-  memory and CPU limits (`--max-duration`, `--max-memory`, `--max-cpu`). This reduces risk; it does
-  not make the tool safe against every hostile website. It is not a security sandbox (Chromium runs
-  without its own sandbox and with your user's rights), memory and CPU limits do not apply on
-  Windows, and a system outbound proxy is not used. Scan sites you do not trust in a VM or
-  container with no secrets. See [docs/SECURITY-MODEL.md](docs/SECURITY-MODEL.md).
+  memory and CPU limits (`--max-duration`, `--max-memory`, `--max-cpu`). Those are resource limits,
+  not a security boundary; the boundary around page code is Chromium's own sandbox, which is on.
+  This reduces risk; it does not make the tool safe against every hostile website. Memory and CPU
+  limits do not apply on Windows, and a system outbound proxy is not used. Scan sites you do not
+  trust in a VM or container with no secrets. See [docs/SECURITY-MODEL.md](docs/SECURITY-MODEL.md).
 - No CAPTCHA solving: a challenge is reported, not bypassed.
 - The `navigate` tool enforces same-origin, but a same-tab click or a server redirect can take the
   agent to another origin; the step log records where it went.
@@ -441,6 +442,20 @@ The 0.2.0 figures are in [docs/RELEASE-CANDIDATE.md](docs/RELEASE-CANDIDATE.md).
   published; the release-validation runs (real-world scans and a real-model smoke task on
   GitHub-hosted runners, 2026-10-05) are recorded in
   [docs/RELEASE-CANDIDATE.md](docs/RELEASE-CANDIDATE.md) as validation, not as a benchmark.
+
+## Browser sandbox
+
+Chromium runs with its sandbox, and the scan does not start without it. If it reports that no
+working sandbox is available: run as a non-root user; on Ubuntu 23.10 or later run
+`action/scripts/allow-sandbox.sh` from this repository (or add an AppArmor profile with `userns` for
+your browser); in a container, allow unprivileged user namespaces. Details and limits:
+[docs/SECURITY-MODEL.md](docs/SECURITY-MODEL.md#browser-sandbox).
+
+## Link results
+
+Linked pages are judged by where the link ends up: 2xx passes, 401 is an authentication boundary
+(no penalty), 403, 404, 410 and 429 warn, 5xx fails. A task never passes on a page that answered
+with an error. Details: [docs/SCORING.md](docs/SCORING.md).
 
 ## Benchmark
 

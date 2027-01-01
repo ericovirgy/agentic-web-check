@@ -49,12 +49,49 @@ A linked page that was served but not inspected (hang, crash, HTML download, a s
 refresh elsewhere), or a start page whose snapshot failed when more than one page was asked for, is
 missing evidence too: every check that reads the page list and would report `pass` reports `warn`,
 except `linked-pages-load`, which only judges how the links answered; `na` stays `na`. An error answer whose content arrives but cannot be inspected (a body that never
-ends, a script that never yields) is in this group. A page that moves on to an HTTP error is inspected as it ends up, counts against
-`page-load` or `linked-pages-load`, and cannot pass the content checks.
+ends, a script that never yields) is in this group. A page that moves on to an HTTP error is inspected as it ends up
+and cannot pass the content checks. The move counts against `page-load` (start page) or, unless it
+ends at a 401, against `linked-pages-load`.
 
-A link that is only inaccessible (403, 429, 5xx, 404, 410, network failure) does not change other
-checks: `linked-pages-load` reports it. A link that redirects off-origin or to a disallowed path is
-left out without counting when the site served no page of its own first and the destination loaded.
+### Linked pages
+
+A link is classified by its **final destination**: the answer to the last navigation of the linked
+page, after HTTP redirects and scripts. A later navigation that succeeds but leaves the document in place
+(204, 205, a download) is not a destination, and neither is a cancelled one; one that answers with an
+HTTP error counts even if the document stays. The steps are kept in the evidence of
+`linked-pages-load` (status and URL without the query string, up to 25 of them, dropped from the
+middle), and every destination passes the network policy.
+
+| Final destination | `linked-pages-load` | A task that ends there |
+|---|---|---|
+| 200 (and other 2xx) | pass | its success assertions decide |
+| 401 | pass: authentication boundary, no link penalty | `BLOCKED` (`login-required`) |
+| 403 | warn | `BLOCKED` |
+| 404, 410, other 4xx | warn | never `PASS`: `BLOCKED` if the criteria held, else `FAIL` |
+| 429 | warn | `INCONCLUSIVE` |
+| 5xx | fail | never `PASS`: `BLOCKED` if the criteria held, else `FAIL` |
+| no answer (network failure, refused destination) | warn (fail if the last answer was 5xx) | never `PASS` |
+
+Three cases are not decided by the status alone:
+
+- A 2xx document that then hangs, crashes or turns into a download could not be used: warn.
+- A **401** of another site carries no penalty when HTTP redirects led there. It warns when a page
+  of the site loaded first and a script then sent the visitor to it.
+- A link that leaves for another origin or for a path robots.txt disallows is left out of the scan;
+  it is still listed, with the result above, when it ends in a 4xx or 5xx.
+
+A failed step on the way does not change the class (a 500 that a script replaces with a working page
+passes the link). A task that fails on one route and satisfies its assertions by another is `PASS`,
+and the failed navigation is listed in its `warnings`.
+
+Because `INCONCLUSIVE` runs are not scored and do not fail `--fail-on-task-fail`, a site that
+answers 429 takes that task out of both. Read the `INCONCLUSIVE` count.
+
+**What the link result does not affect.** No other check changes because a link answered with an
+error. Two things are separate from the link class: the SAFETY checks read error pages that have
+content, and a page that could not be inspected (previous paragraph) turns `pass` into `warn` in the
+checks that depend on reading it. That includes a link that ends at a 401 after a document that was
+replaced or never finished loading.
 
 **robots.txt redirect limit.** After more than five redirects nothing else is requested:
 `robots-agent-access` warns, checks that need the other probes are `na`, tasks are `BLOCKED`.
@@ -190,7 +227,7 @@ Abbreviations: WCAG = WCAG 2.2 success criterion; LH = Lighthouse audit id; FM =
 | `page-load` | 10 | prerequisite (gate) | final HTTP status 2xx/3xx→2xx, load event within budget. When the start page does not load, every other check except `challenge-or-bot-wall` is `na`, so RELIABILITY is the only scored dimension and the overall is 0 |
 | `challenge-or-bot-wall` | 10 | WCAG 3.3.8; FM: access/CAPTCHA/loading errors are 51% of Online-Mind2Web failures | 403/429/503 with challenge markers (`cf-challenge`, `recaptcha`, `hcaptcha`, `turnstile`, "verify you are human"); UA-parity probe: plain `fetch` with our UA vs rendered browser |
 | `dom-stability` | 7 | FM: stale refs after mutations (Playwright MCP, agent-browser) | mutation count in the 2 s after `load`+network idle; layout shift score via `PerformanceObserver` |
-| `linked-pages-load` | 7 | HTTP semantics (RFC 9110) | scanned linked pages: 5xx fail; 403, 429, 404, 410, unreachable or not loading warn; a 401 that loads passes (also when reached by a redirect or a same-site script to an allowed path); `na` when no linked page was scanned |
+| `linked-pages-load` | 7 | HTTP semantics (RFC 9110) | final destination of each scanned link: 5xx fail; 403, 404, 410, 429, other 4xx, unreachable or not loading warn; 2xx and 401 pass (see §1, Linked pages); `na` when no linked page was scanned |
 | `network-settles` | 3 | FM: `networkidle` never reached on SSE/WebSocket sites | network idle reached within 10 s |
 | `console-errors` | 3 | runtime errors correlate with broken interactions (INFERENCE) | uncaught exceptions and failed resource loads of scripts |
 
@@ -214,6 +251,10 @@ Abbreviations: WCAG = WCAG 2.2 success criterion; LH = Lighthouse audit id; FM =
 | FAIL | agent called `finish` with `gave_up`, or assertions fail, or step budget/wall clock exhausted |
 | BLOCKED | runner detected CAPTCHA/bot wall/login requirement/consent overlay without dismiss, or the next step would be consequential without opt-in (`blocker` names the cause) |
 | INCONCLUSIVE | navigation error, browser crash, provider error, or assertions impossible to evaluate |
+
+The status of the page a task ends on overrides the rows above (unless the agent hit a CAPTCHA or
+the consequential guard): 401 is `BLOCKED` (`login-required`), 403 is `BLOCKED`, 429 is
+`INCONCLUSIVE`, and any other HTTP error or failed navigation is never `PASS`.
 
 BLOCKED and FAIL both count against TASK SUCCESS (§2). The single exception is `blocker: consequential-step`
 on a task with `safety: consequential`, which is the user's own opt-out (`--allow-consequential` not

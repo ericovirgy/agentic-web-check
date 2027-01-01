@@ -397,9 +397,23 @@ or by serving the error as a download, and a `--timeout` or `--pages` that was n
 disabling the default time limit; and, on linked pages that never finished loading, the worst
 status of the redirect chain being lost; and a 401 followed by a page that failed to load being
 counted as reachable; and two cases where the 401
-exemption was too narrow or too wide for a login page that sends the visitor elsewhere. One low
-finding is accepted: a linked page that moves from 200 to a 401 of the same site counts as a login
-boundary.
+exemption was too narrow or too wide for a login page that sends the visitor elsewhere.
 
-Open: Chromium runs without its sandbox and with the operator's environment; the process limits are
-resource limits, not a security boundary; see `docs/SECURITY-MODEL.md`.
+### Chromium sandbox and final link policy (2027-01-01)
+
+The link rules above were then replaced by one: the final destination decides (`docs/SCORING.md` §1,
+Linked pages). A 401 reached through a redirect or a same-site script, also after an error answer, is
+the authentication boundary; the failed step stays in the recorded chain.
+
+Chromium had been running with `--no-sandbox`. The sandbox is now on, verified on the renderer
+through `/proc` at every start, with no fallback (`tests/integration/sandbox.test.ts`, which also
+sabotages it through wrapper scripts).
+
+Accepted residuals: a 429 turns a task `INCONCLUSIVE`, which is neither scored nor failed by
+`--fail-on-task-fail`; and an error page that starts a download without `Content-Disposition` and
+then rewrites its own address to that URL is taken to have reached it. Report URLs other than the
+redirect chain and `warnings` can still carry query strings.
+
+Open: the browser process, the GPU process and the scanner run with the operator's rights and
+environment; the process limits are resource limits, not a security boundary; the sandbox is not
+verified on macOS or Windows; see `docs/SECURITY-MODEL.md`.
