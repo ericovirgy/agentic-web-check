@@ -232,7 +232,11 @@ describe('renderMarkdownSummary', () => {
         `| ${d.label} | ${d.score ?? 'n/a'} | ${d.passed} | ${d.warned} | ${d.failed} |`,
       );
     }
-    expect(md).toContain(`**${excellent.meta.url}**`);
+    expect(md).toContain(`**<${excellent.meta.url}>**`);
+    const url = 'https://h.example/a?q=1&lang=[en]#top';
+    expect(renderMarkdownSummary({ ...excellent, meta: { ...excellent.meta, url } })).toContain(
+      `**<${url}>**`,
+    );
     expect(md).toContain(
       `behavioural verification, ${excellent.tasks.length} tasks (baseline agent)`,
     );

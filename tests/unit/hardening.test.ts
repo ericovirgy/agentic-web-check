@@ -65,7 +65,6 @@ describe('output sanitisation', () => {
       'https:\u200b//h/x WWW\u200b.h.example #\u200b12 &amp;#\u200b64;octocat',
     );
     expect(markdownCell('see _GH-1_')).toBe('see _GH-\u200b1_');
-    expect(markdownCell('https://h/#/route', { keepAddresses: true })).toBe('https://h/#/route');
     expect(markdownCell('a|b <img> @octocat\n::error::x')).toBe(
       'a\\|b &lt;img&gt; @\u200boctocat ::error::x',
     );
