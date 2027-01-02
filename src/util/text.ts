@@ -8,16 +8,25 @@ export function stripControl(s: string, keepNewlines = false): string {
   return out;
 }
 
-/** Make a string safe inside a markdown table cell or a single line of a GitHub comment. */
-export function markdownCell(s: string): string {
-  return (
-    stripControl(s)
-      // Brackets would turn page text (a URL path keeps them) into a link or an image.
-      .replace(/[\\[\]]/g, '\\$&')
-      .replace(/\|/g, '\\|')
-      .replace(/@/g, '@\u200b')
-      .replace(/[<>]/g, (c) => (c === '<' ? '&lt;' : '&gt;'))
-  );
+/**
+ * Make a string safe inside a markdown table cell or a single line of a GitHub comment.
+ * `keepAddresses` is for the operator's own URL, which stays clickable.
+ */
+export function markdownCell(s: string, { keepAddresses = false } = {}): string {
+  const text = stripControl(s)
+    // An entity such as &#64; would come back as the character escaped below.
+    .replace(/&/g, '&amp;')
+    // Brackets would turn page text (a URL path keeps them) into a link or an image.
+    .replace(/[\\[\]]/g, '\\$&')
+    .replace(/\|/g, '\\|')
+    .replace(/@/g, '@\u200b')
+    // Issue references.
+    .replace(/#/g, '#\u200b')
+    .replace(/[<>]/g, (c) => (c === '<' ? '&lt;' : '&gt;'));
+  // GitHub turns bare addresses into links by itself.
+  return keepAddresses
+    ? text
+    : text.replace(/:\/\//g, ':\u200b//').replace(/www\./gi, (m) => `${m.slice(0, 3)}\u200b.`);
 }
 
 /** Redact secret-looking tokens from free text (provider error bodies, notes). */

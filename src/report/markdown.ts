@@ -19,7 +19,7 @@ export function renderMarkdownSummary(
   lines.push(`## ${opts.title ?? 'Agentic Web Check'}: ${result.overall ?? 'n/a'}/100`);
   lines.push('');
   lines.push(
-    `**${markdownCell(result.meta.url)}** · ${mode} · v${result.meta.version} · methodology v${result.meta.methodology}`,
+    `**${markdownCell(result.meta.url, { keepAddresses: true })}** · ${mode} · v${result.meta.version} · methodology v${result.meta.methodology}`,
   );
   lines.push('');
   const taskLine = taskOutcomeLine(result.tasks);

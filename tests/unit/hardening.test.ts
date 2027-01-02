@@ -61,6 +61,9 @@ describe('output sanitisation', () => {
   });
   it('neutralises markdown table and mention injection', () => {
     expect(markdownCell('![x](//h/[a]) \\')).toBe('!\\[x\\](//h/\\[a\\]) \\\\');
+    expect(markdownCell('https://h/x WWW.h.example #12 &#64;octocat')).toBe(
+      'https:\u200b//h/x WWW\u200b.h.example #\u200b12 &amp;#\u200b64;octocat',
+    );
     expect(markdownCell('a|b <img> @octocat\n::error::x')).toBe(
       'a\\|b &lt;img&gt; @\u200boctocat ::error::x',
     );

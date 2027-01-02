@@ -12,8 +12,8 @@ out under **Changed**.
 
 ## [0.2.0] - 2027-01-02
 
-**Security:** text from a scanned site can no longer form links or images in the markdown summary
-and pull request comment.
+**Security:** text from a scanned site can no longer form links, images, mentions or issue references
+in the markdown summary and pull request comment (addresses in its findings are no longer clickable).
 
 **Methodology v2** (result schema v1 unchanged). Scores and verdicts are not comparable with
 methodology v1; earlier benchmark runs are only regression references. 0.1.1 was never published:
