@@ -272,6 +272,8 @@ beforeAll(async () => {
           .writeHead(404, { 'content-type': 'text/html' })
           .end(html(`${HIDDEN}<script>location.replace('/broken-empty')</script>`));
       if (req.url === '/members') return void res.writeHead(401).end(html('Sign in'));
+      if (req.url === '/members-empty') return void res.writeHead(401).end();
+      if (req.url === '/limited-empty') return void res.writeHead(429).end();
       if (req.url === '/gone-with-content' || req.url === '/gone-busy')
         return void res
           .writeHead(404, { 'content-type': 'text/html' })
@@ -676,6 +678,22 @@ describe('a task that depends on an inaccessible link', () => {
     '%s does not pass',
     async (path, target) => {
       expect(['BLOCKED', 'FAIL']).toContain((await attempt(path, target))?.verdict);
+    },
+    90_000,
+  );
+
+  it.each([
+    ['/members-empty', 'BLOCKED', 'login-required'],
+    ['/forbidden', 'BLOCKED', 'http-error'],
+    ['/gone', 'BLOCKED', 'http-error'],
+    ['/broken-empty', 'BLOCKED', 'http-error'],
+    ['/limited-empty', 'INCONCLUSIVE', undefined],
+  ])(
+    '%s as the start URL, with an empty body, is %s',
+    async (path, verdict, blocker) => {
+      const task = await attempt(path, '/never-reached');
+      expect(task?.verdict).toBe(verdict);
+      expect(task?.blocker).toBe(blocker);
     },
     90_000,
   );

@@ -7,7 +7,7 @@ import { capturePageState, evaluateAll } from './assertions.js';
 import { type AgentOutcome, runBaselineAgent } from './baseline.js';
 import { runLlmAgent } from './llm-agent.js';
 import { createProvider, resolveLlmOptions } from './llm-provider.js';
-import { BrowserTools } from './tools.js';
+import { BlockedError, BrowserTools } from './tools.js';
 
 export interface RunTasksOptions extends ScanOptions {
   timeoutMs: number;
@@ -133,8 +133,10 @@ async function runTask(
   };
   let outcome: AgentOutcome;
   let error: string | undefined;
+  let opened = false;
   try {
     const resp = await page.goto(startUrl, { waitUntil: 'load', timeout: opts.timeoutMs });
+    opened = true;
     await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
     await shoot('start');
     if (resp && resp.status() >= 400) {
@@ -163,8 +165,14 @@ async function runTask(
       ? await runLlmAgent(tools, task, provider, runOpts)
       : await runBaselineAgent(tools, task, runOpts);
   } catch (e) {
-    error = String((e as Error).message ?? e).split('\n')[0];
-    outcome = { status: 'error', reason: error ?? 'error' };
+    // Chromium fails the navigation itself when an HTTP error has no body: still an answer.
+    if (!opened && inaccessible?.status) {
+      const reason = `HTTP ${inaccessible.status} on start URL`;
+      outcome = { status: 'blocked', reason, blocker: new BlockedError('http-error', reason) };
+    } else {
+      error = String((e as Error).message ?? e).split('\n')[0];
+      outcome = { status: 'error', reason: error ?? 'error' };
+    }
   }
   await shoot(outcome.status === 'done' ? 'end' : 'failure');
 

@@ -10,10 +10,14 @@ export function stripControl(s: string, keepNewlines = false): string {
 
 /** Make a string safe inside a markdown table cell or a single line of a GitHub comment. */
 export function markdownCell(s: string): string {
-  return stripControl(s)
-    .replace(/\|/g, '\\|')
-    .replace(/@/g, '@\u200b')
-    .replace(/[<>]/g, (c) => (c === '<' ? '&lt;' : '&gt;'));
+  return (
+    stripControl(s)
+      // Brackets would turn page text (a URL path keeps them) into a link or an image.
+      .replace(/[\\[\]]/g, '\\$&')
+      .replace(/\|/g, '\\|')
+      .replace(/@/g, '@\u200b')
+      .replace(/[<>]/g, (c) => (c === '<' ? '&lt;' : '&gt;'))
+  );
 }
 
 /** Redact secret-looking tokens from free text (provider error bodies, notes). */

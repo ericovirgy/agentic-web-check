@@ -60,6 +60,7 @@ describe('output sanitisation', () => {
     expect(stripControl('line1\nline2', true)).toBe('line1\nline2');
   });
   it('neutralises markdown table and mention injection', () => {
+    expect(markdownCell('![x](//h/[a]) \\')).toBe('!\\[x\\](//h/\\[a\\]) \\\\');
     expect(markdownCell('a|b <img> @octocat\n::error::x')).toBe(
       'a\\|b &lt;img&gt; @\u200boctocat ::error::x',
     );
