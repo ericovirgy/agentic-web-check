@@ -20,13 +20,14 @@ export function markdownCell(s: string, { keepAddresses = false } = {}): string 
     .replace(/[\\[\]]/g, '\\$&')
     .replace(/\|/g, '\\|')
     .replace(/@/g, '@\u200b')
-    // Issue references.
-    .replace(/#/g, '#\u200b')
     .replace(/[<>]/g, (c) => (c === '<' ? '&lt;' : '&gt;'));
-  // GitHub turns bare addresses into links by itself.
-  return keepAddresses
-    ? text
-    : text.replace(/:\/\//g, ':\u200b//').replace(/www\./gi, (m) => `${m.slice(0, 3)}\u200b.`);
+  if (keepAddresses) return text;
+  // GitHub turns bare addresses and issue references into links by itself.
+  return text
+    .replace(/:\/\//g, ':\u200b//')
+    .replace(/www\./gi, (m) => `${m.slice(0, 3)}\u200b.`)
+    .replace(/#/g, '#\u200b')
+    .replace(/\bGH-(?=\d)/gi, '$&\u200b');
 }
 
 /** Redact secret-looking tokens from free text (provider error bodies, notes). */
