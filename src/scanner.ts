@@ -1,27 +1,39 @@
 import { mkdirSync } from 'node:fs';
-import { parseRobots, probeSite, robotsAllows } from './browser/probes.js';
+import {
+  createRobotsBudget,
+  parseRobots,
+  probeSite,
+  robotsAllows,
+  robotsState,
+} from './browser/probes.js';
 import {
   type LoadedPage,
   launchBrowser,
   loadPage,
   TOOL_USER_AGENT_SUFFIX,
+  withoutQuery,
 } from './browser/session.js';
 import { interactiveNodes } from './browser/snapshot.js';
 import { ALL_CHECKS, type CheckContext, runChecks } from './checks/index.js';
 import { KEY_PAGE_VOCAB, matchesVocab } from './checks/navigation.js';
+import { createNetworkPolicy } from './net/policy.js';
 import { computeScores, suggestedFixes } from './scoring/index.js';
 import { runTasks } from './tasks/runner.js';
 import { isConsequentialName } from './tasks/tools.js';
 import {
+  type AgentKind,
   METHODOLOGY_VERSION,
   RESULT_SCHEMA_VERSION,
   type ScanOptions,
   type ScanResult,
+  type TaskDefinition,
   type TaskResult,
 } from './types.js';
-import { toolVersion } from './util/version.js';
+import { playwrightVersion, toolVersion } from './util/version.js';
 
 export const DEFAULT_TIMEOUT_MS = 30_000;
+/** Most candidate links, best first, that are checked against robots.txt. */
+export const MAX_CANDIDATES = 200;
 
 /** Pick up to `max` same-origin pages linked from the start page, preferring agent-relevant destinations. */
 export function pickPagesToScan(
@@ -49,7 +61,6 @@ export function pickPagesToScan(
       continue;
     // Keep hash-router paths (#/route) as distinct pages; drop plain fragments.
     if (!abs.hash.startsWith('#/')) abs.hash = '';
-    if (!allowed(abs.toString())) continue;
     const key = normalise(abs.toString());
     if (seen.has(key)) continue;
     if (/\.(pdf|zip|png|jpe?g|gif|svg|xml|txt|css|js)$/i.test(abs.pathname)) continue;
@@ -66,11 +77,16 @@ export function pickPagesToScan(
     candidates.push({ url: abs.toString(), priority });
   }
   candidates.sort((a, b) => b.priority - a.priority);
-  return candidates.slice(0, max).map((c) => c.url);
+  const picked: string[] = [];
+  for (const c of candidates.slice(0, MAX_CANDIDATES)) {
+    if (picked.length >= max) break;
+    if (allowed(c.url)) picked.push(c.url);
+  }
+  return picked;
 }
 
 function normalise(u: string): string {
-  return u.replace(/\/+$/, '').replace(/^https?:\/\/www\./, 'https://');
+  return u.replace(/(?<!\/)\/+$/, '').replace(/^https?:\/\/www\./, 'https://');
 }
 
 export async function scan(options: ScanOptions): Promise<ScanResult> {
@@ -80,20 +96,29 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const url = normaliseInputUrl(options.url);
   if (options.outputDir) mkdirSync(options.outputDir, { recursive: true });
+  const insecure = options.ignoreHttpsErrors ?? process.env.AWC_INSECURE === '1';
+  // One policy per scan: it holds the authorised private destinations and the pinned DNS answers.
+  const policy = createNetworkPolicy({
+    startUrl: url,
+    allowPrivateNetwork: options.allowPrivateNetwork,
+    allowPrivateOrigins: options.allowPrivateOrigins,
+  });
 
   const session = await launchBrowser({
     browserPath: options.browserPath,
     headless: options.headless,
     userAgent: options.userAgent,
     version,
-    ignoreHttpsErrors: options.ignoreHttpsErrors ?? process.env.AWC_INSECURE === '1',
+    ignoreHttpsErrors: insecure,
+    unsafeNoSandbox: options.unsafeNoSandbox,
+    network: policy,
   });
   const pages: LoadedPage[] = [];
   let tasks: TaskResult[] = [];
   try {
     log(`loading ${url}`);
     const page = await session.newPage();
-    const start = await loadPage(page, url, { timeoutMs, log });
+    const start = await loadPage(page, url, { timeoutMs, log, blocked: policy.blocked });
     pages.push(start);
     log(
       start.error
@@ -102,21 +127,53 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
     );
 
     // robots.txt is fetched first so that additional pages are only picked where our UA may crawl.
-    const probes = await probeSite(start.finalUrl || url, session.userAgent, log);
-    const robots = probes.robots.ok ? parseRobots(probes.robots.body) : null;
-    const allowedByRobots = (candidate: string) =>
-      !robots || robotsAllows(robots, TOOL_USER_AGENT_SUFFIX, new URL(candidate).pathname).allowed;
+    const probes = await probeSite(start.finalUrl || url, session.userAgent, {
+      policy,
+      insecure,
+      log,
+    });
+    const state = robotsState(probes.robots);
+    const robots = state === 'rules' ? parseRobots(probes.robots.body) : null;
+    const disallowAll = state === 'unreachable' || state === 'redirect-limit';
+    if (disallowAll) log(`robots.txt ${state}: linked pages are not scanned (complete disallow)`);
+    const budget = createRobotsBudget();
+    const allowedByRobots = (candidate: string) => {
+      if (disallowAll) return false;
+      if (!robots) return true;
+      const { pathname, search } = new URL(candidate);
+      return robotsAllows(robots, TOOL_USER_AGENT_SUFFIX, pathname + search, budget).allowed;
+    };
     const extra = start.error
       ? []
       : pickPagesToScan(start, Math.max(0, (options.pages ?? 3) - 1), allowedByRobots);
     for (const extraUrl of extra) {
       log(`loading ${extraUrl}`);
       const p = await session.newPage();
-      const loaded = await loadPage(p, extraUrl, { timeoutMs, log });
+      const loaded = await loadPage(p, extraUrl, { timeoutMs, log, blocked: policy.blocked });
+      // A link that starts a download is a file, not a page.
+      // An error answer is a broken link whatever it is served as.
+      if (loaded.error?.includes('Download is starting') && (loaded.status ?? 0) < 400)
+        loaded.skipped = true;
+      // Left out without counting as unread only when the link never served one of the site's own
+      // pages. A page that did and then moved on (script, meta refresh) was not inspected.
+      const sameSite = (u: string) => new URL(u).origin === new URL(start.finalUrl).origin;
+      const served = loaded.documents ?? [];
+      // Where the inspected document came from: history.replaceState does not change it.
+      const inspected = loaded.documentUrls?.length ? loaded.documentUrls : [loaded.finalUrl];
+      const forbidden = () => inspected.find((u) => !allowedByRobots(u));
+      const servedOwn = served.some((u) => sameSite(u) && allowedByRobots(u));
       // A linked page that redirects to another origin (SSO, external login) is not part of the site.
-      if (!loaded.error && new URL(loaded.finalUrl).origin !== new URL(start.finalUrl).origin) {
-        loaded.error = `redirected off-origin to ${loaded.finalUrl}`;
+      if (!loaded.error && !sameSite(loaded.finalUrl)) {
+        loaded.error = `redirected off-origin to ${withoutQuery(loaded.finalUrl)}`;
+        loaded.movedAway = true;
         loaded.summary.error = loaded.error;
+        loaded.skipped = !servedOwn;
+        log(`skipping ${extraUrl}: ${loaded.error}`);
+      } else if (!loaded.error && forbidden()) {
+        loaded.error = `redirected to a path robots.txt disallows: ${withoutQuery(forbidden() as string)}`;
+        loaded.movedAway = true;
+        loaded.summary.error = loaded.error;
+        loaded.skipped = !servedOwn;
         log(`skipping ${extraUrl}: ${loaded.error}`);
       }
       pages.push(loaded);
@@ -127,7 +184,12 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
     const checks = await runChecks(ALL_CHECKS, ctx);
     await page.close().catch(() => {});
 
-    if (options.tasks && options.tasks.length > 0) {
+    if (options.tasks && options.tasks.length > 0 && state === 'redirect-limit') {
+      log('tasks not run: the scan stopped at robots.txt');
+      tasks = options.tasks.map((task) =>
+        notRun(task, start.finalUrl || url, options.agent ?? 'baseline'),
+      );
+    } else if (options.tasks && options.tasks.length > 0) {
       log(`running ${options.tasks.length} tasks with the ${options.agent ?? 'baseline'} agent`);
       tasks = await runTasks(session, options.tasks, {
         ...options,
@@ -154,6 +216,7 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
         browser: {
           name: 'chromium',
           version: session.browserVersion,
+          playwright: playwrightVersion(),
           userAgent: session.userAgent,
         },
         options: {
@@ -164,6 +227,7 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
           tasks: options.tasks?.length ?? 0,
           allowForms: !!options.allowForms,
           allowConsequential: !!options.allowConsequential,
+          ...(options.unsafeNoSandbox ? { unsafeNoSandbox: true } : {}),
         },
         node: process.version,
       },
@@ -177,6 +241,26 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
   } finally {
     await session.close();
   }
+}
+
+function notRun(task: TaskDefinition, url: string, agent: AgentKind): TaskResult {
+  return {
+    name: task.name,
+    goal: task.goal,
+    agent,
+    safety: task.safety ?? 'read-only',
+    startUrl: task.start ? new URL(task.start, url).toString() : url,
+    finalUrl: url,
+    finalTitle: '',
+    verdict: 'BLOCKED',
+    reason: 'not run: robots.txt redirects too many times, so the scan stopped',
+    blocker: 'http-error',
+    steps: [],
+    assertions: [],
+    screenshots: [],
+    consoleErrors: [],
+    durationMs: 0,
+  };
 }
 
 export function normaliseInputUrl(input: string): string {

@@ -11,6 +11,11 @@ export function normaliseText(s: string): string {
     .trim();
 }
 
+/** Drop trailing slashes. The look-behind keeps a long run of "/" inside a URL linear. */
+function stripSlashes(u: string): string {
+  return u.replace(/(?<!\/)\/+$/, '');
+}
+
 export interface PageState {
   url: string;
   /** URL the task started from (set by the runner). */
@@ -82,7 +87,7 @@ export function evaluateAssertion(
     const { includes, equals, regex } = a.url;
     let holds = true;
     if (includes !== undefined) holds &&= u.toLowerCase().includes(includes.toLowerCase());
-    if (equals !== undefined) holds &&= u.replace(/\/+$/, '') === equals.replace(/\/+$/, '');
+    if (equals !== undefined) holds &&= stripSlashes(u) === stripSlashes(equals);
     if (regex !== undefined) holds &&= new RegExp(regex, 'i').test(u);
     return { assertion: a, holds, observed: `url=${u}` };
   }
@@ -101,8 +106,8 @@ export function evaluateAssertion(
     return { assertion: a, holds, observed: `title="${state.title}"` };
   }
   if ('navigated' in a) {
-    const strip = (u: string) => u.replace(/\/+$/, '');
-    const holds = state.startUrl !== undefined && strip(state.url) !== strip(state.startUrl);
+    const holds =
+      state.startUrl !== undefined && stripSlashes(state.url) !== stripSlashes(state.startUrl);
     return {
       assertion: a,
       holds,

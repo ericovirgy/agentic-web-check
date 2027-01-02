@@ -72,6 +72,9 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
+      - name: Allow the Chromium sandbox (AppArmor profile, Ubuntu 23.10+)
+        run: bash action/scripts/allow-sandbox.sh
+
       - name: Test
         run: pnpm test
 

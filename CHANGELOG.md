@@ -10,6 +10,127 @@ out under **Changed**.
 
 ## [Unreleased]
 
+## [0.2.0] - unreleased
+
+**Methodology v2** (result schema v1 unchanged). Scores and verdicts are not comparable with
+methodology v1; earlier benchmark runs are only regression references. 0.1.1 was never published:
+its changes are included here.
+
+### Changed (methodology)
+
+- robots.txt follows RFC 9309. A 5xx answer, a timeout or a network error means "everything is
+  disallowed": no linked pages are scanned, and `robots-agent-access` fails (5xx) or warns. All
+  groups that match an agent are combined; empty user-agent values are ignored; paths are compared
+  percent-encoding-normalised and with the query; up to 500 KiB are read and five redirects
+  followed. Past that limit the check warns and nothing else is requested: no other probes, no
+  linked pages, tasks `BLOCKED`.
+- A check that only saw part of its evidence reports `warn`, not `pass` or `na`
+  (`challenge-or-bot-wall`, `hidden-instructions`, `exposed-secrets`, link, form, heading and
+  control checks).
+- New check `linked-pages-load` (44 checks), which classifies each link by its final destination:
+  2xx passes; 401 is the authentication boundary, without penalty; 403, 404, 410, 429, other 4xx
+  and unreachable links warn; 5xx fails. The redirect chain is kept in the evidence, without query
+  strings. An inaccessible link changes no other check.
+- A linked page that was served but not inspected (hang, crash, HTML download, script or meta
+  refresh elsewhere), or a start page whose snapshot failed, is missing evidence: `pass` becomes
+  `warn` in the checks that read the page list (except `linked-pages-load`, which only judges how
+  the links answered). A page that moves on to an HTTP error is inspected
+  as it ends up and cannot pass the content checks; it counts as a failed load of the start page,
+  and of a linked page unless it ends at a 401. The SAFETY checks also
+  inspect linked error pages.
+- A task that ends on an HTTP error or a failed navigation is never `PASS`: 401 is `BLOCKED`
+  (`login-required`) and 429 is `INCONCLUSIVE`. Navigations that failed on the way are listed in
+  the task's new `warnings` field, also when the task passed by another route.
+- **Node >= 22.12** (was 20): Node 20 is end of life and `commander` requires 22.12.
+- The CLI runs each scan in an isolated worker process with time, memory, CPU and output limits
+  and removes the whole process tree afterwards; a crash or a limit is a structured failure
+  (exit code 2, `failure.json` with `--out`). New flags `--max-duration`, `--max-memory`,
+  `--max-cpu`; the library exports `scanIsolated`. `--pages` and `--timeout` must be numbers.
+- A linked error answer served as a download counts as a broken link (it used to be left out).
+- A page whose scripts never yield, or whose renderer crashes, counts as not loaded; a task that
+  exceeds its time limit is `INCONCLUSIVE`.
+- The in-page samples are larger (for example 2,000 links, 500 headings, 100 iframes, the whole
+  visible text up to 2,000,000 characters).
+- Link URLs in the snapshot are root-relative when same-origin (`/rel/x`) and absolute otherwise.
+  The baseline agent's keyword matching sees these forms. No check status, score or task verdict
+  changed on the 8 `dev-fixtures` sites.
+- Size limits are explicit. A probe records `truncatedAt` when the response was longer than its cap
+  (robots.txt 512,000 bytes, llms.txt 200,000, sitemap.xml 50,000, JSON manifests 50,000, page HTML
+  2,000,000), and the checks no longer judge a cut document as complete:
+  `server-rendered-content` reports `warn` for any cut document (an unclosed `<script>` or comment
+  at the cut makes the rest count as text, so even a high ratio cannot be trusted, and a low one
+  covers only the part read), `robots-agent-access` never passes on a cut robots.txt (`warn`),
+  `sitemap` reports `warn` instead of `fail` when the unread part of robots.txt could hold the
+  `Sitemap:` line, `llms-txt` marks its counts as lower bounds, and `agent-manifests` says a JSON
+  file over its cap was not validated. Pages and files under the caps are unaffected.
+- A link with `href=""` is a link to the current page and is no longer flagged by
+  `navigation-links-usable`; a bare `#` and `javascript:` still are. This is the one
+  behaviour change of the check.
+
+### Security
+
+- **The Chromium sandbox is on.** Earlier versions started Chromium with `--no-sandbox`
+  (Playwright's default). The sandbox is now enabled, its effect on the renderer is verified on
+  Linux at every start, and a scan that cannot have it does not start: no fallback. Environments
+  that ran before may now fail (root in a container; Ubuntu 23.10+ without an AppArmor profile,
+  which the GitHub Action now adds for Playwright's browsers). New flag `--unsafe-no-sandbox`
+  (library: `unsafeNoSandbox`) for trusted targets only.
+- **SSRF.** Redirects, subresources, WebSockets and the plain HTTP probes could reach loopback and
+  private addresses, and content from there appeared in reports. Every connection is now checked,
+  DNS answers are pinned, and the browser goes through a guard proxy. New options:
+  `--allow-private-network` (the start URL's host name only) and `--allow-private-origin`.
+  Scanning a private host by name now needs one of them; `localhost` and IP literals do not.
+- **Memory exhaustion.** Probe responses were downloaded and decompressed in full before the size
+  cap (391 KB of gzip became 384 MiB). Bodies are now streamed and cut at the cap.
+- **False passes by padding.** Hidden instructions and secrets placed after enough filler were not
+  inspected and the checks passed.
+- **Stalls.** robots.txt matching is linear with a work budget; the token patterns that run inside
+  the page were quadratic (200,000 characters of `-eyJ` took 10 s) and are now linear.
+- **Crash and hangs from a hostile server.** An HTTP status below 100 ended the process through the
+  guard proxy, `101 Switching Protocols` left a probe waiting past its timeout, and a page running
+  an endless loop blocked the scan. All three are now bounded.
+- LLM provider requests no longer follow redirects, so the API key and page content cannot be sent
+  elsewhere (`x-api-key` was repeated to the redirect target).
+- Service workers, QUIC and non-proxied WebRTC are disabled in the scanning browser.
+
+### Fixed
+
+- The guard proxy ended the process with an uncaught `ERR_STREAM_UNABLE_TO_PIPE` when the browser
+  side of a tunnel was gone by the time the connection opened (a reset, or the proxy closing), and
+  still connected to the destination after the proxy was closed.
+- `navigation-links-usable` gave different results depending on the Playwright version npm
+  resolved. Playwright 1.66 changed the `url` of links in its AI snapshot (a link to the current
+  page became `""`, `rel/x` became `/rel/x`), so a "Home" link on `/index.html` was flagged as having
+  no real URL and the score dropped by 2 on 5 of the 8 fixture sites. Link URLs are now resolved
+  against the page URL, which gives the same value on Playwright 1.63.0, 1.64.1, 1.65.2 and 1.66.1.
+- A same-origin link whose normalised path would start with `//` is kept absolute, so it is never
+  read as a protocol-relative URL (found in the security review of this change).
+- Quadratic running time on hostile fetched content (found in the security review of this change).
+  `textFromHtml` (page HTML, up to 2 MB), the llms.txt link count, the robots.txt `Sitemap:` test
+  and the comment stripping in `parseRobots` used regular expressions that rescanned the rest of
+  the input from every unclosed `<`, `<script`, `<style`, `<noscript`, `<!--`, `[`, blank line or
+  `#`: 200,000 `<` took 12 s, 400,000 took 49 s (2 MB would have taken about 20 minutes,
+  extrapolated), and 200 KB of `#` ending in a bare carriage return took 15 s. The scanner is
+  blocked while this runs, because the fetch timeout does not interrupt synchronous code. They are
+  now linear scanners with identical output on the inputs the old expressions handled (checked
+  on 22,000 random inputs; the deliberate difference: a `#` comment followed by U+2028 or U+2029
+  is now stripped, the old expression left it alive). Hostile 2 MB inputs now
+  take between 5 and a few hundred ms (largest measured: 363 ms on alternating-case input).
+- The removal of trailing slashes from page URLs (link discovery and the `url`/`navigated` task
+  assertions) was quadratic on a long run of `/` inside a URL: one 200,000-character link blocked
+  `pickPagesToScan` for 13 s. It is now linear, with the same output.
+- `parseRobots` split lines on `\r?\n` only, so a robots.txt that ends its lines with a bare `\r`
+  was read as one line with no rules. Lines now end at CR, LF or CRLF.
+- A robots.txt cut at its size cap can end in the middle of a rule (`Disallow: /private` read as
+  `Disallow: /`); the partial last line is now dropped.
+
+### Added
+
+- `meta.browser.playwright`: the Playwright version that produced a result, also shown in the HTML
+  report and recorded in the benchmark `manifest.json`. Optional in the schema, so results written
+  by 0.1.0 remain valid.
+- Unit tests for the link URL normalisation (`tests/unit/link-url.test.ts`).
+
 ## [0.1.0] - 2026-10-04
 
 First release. Methodology v1, result schema v1.
@@ -93,5 +214,6 @@ First release. Methodology v1, result schema v1.
 - The GitHub Action posts comments only on `pull_request` events; `pull_request_target` is not
   supported.
 
-[Unreleased]: https://github.com/ericovirgy/agentic-web-check/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/ericovirgy/agentic-web-check/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/ericovirgy/agentic-web-check/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/ericovirgy/agentic-web-check/releases/tag/v0.1.0

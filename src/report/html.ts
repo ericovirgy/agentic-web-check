@@ -99,7 +99,7 @@ function renderHeader(r: ScanResult): string {
 <p class="tool">Agentic Web Check</p>
 <h1><a href="${safeHref(m.url)}">${escapeHtml(m.url)}</a></h1>
 <dl class="meta">
-${dt('Mode', mode)}${dt('Scanned', `${fmtDate(m.startedAt)} (${fmtMs(m.durationMs)})`)}${dt('Tool version', m.version)}${dt('Methodology', `v${m.methodology}`)}${dt('Browser', `${m.browser.name} ${m.browser.version}`)}${dt('Node', m.node)}
+${dt('Mode', mode)}${dt('Scanned', `${fmtDate(m.startedAt)} (${fmtMs(m.durationMs)})`)}${dt('Tool version', m.version)}${dt('Methodology', `v${m.methodology}`)}${dt('Browser', `${m.browser.name} ${m.browser.version}`)}${m.browser.playwright ? dt('Playwright', m.browser.playwright) : ''}${dt('Node', m.node)}
 </dl>
 </header>`;
 }
@@ -194,7 +194,7 @@ function renderTask(t: TaskResult): string {
 </header>
 <p class="summary">${escapeHtml(t.goal)}</p>
 <dl class="kv">
-${dt('Verdict', `${t.verdict}: ${t.reason}`)}${dt('Route', `${t.startUrl} → ${t.finalUrl}${t.finalTitle ? ` (${t.finalTitle})` : ''}`)}${t.answer ? dt('Answer', t.answer) : ''}${t.blocker ? dt('Blocker', t.blocker) : ''}${t.error ? dt('Error', t.error) : ''}${usage ? dt('LLM usage', usage) : ''}${t.consoleErrors.length ? dt('Console errors', t.consoleErrors.join(' | ')) : ''}
+${dt('Verdict', `${t.verdict}: ${t.reason}`)}${dt('Route', `${t.startUrl} → ${t.finalUrl}${t.finalTitle ? ` (${t.finalTitle})` : ''}`)}${t.answer ? dt('Answer', t.answer) : ''}${t.blocker ? dt('Blocker', t.blocker) : ''}${t.warnings?.length ? dt('Failed paths', t.warnings.join(' | ')) : ''}${t.error ? dt('Error', t.error) : ''}${usage ? dt('LLM usage', usage) : ''}${t.consoleErrors.length ? dt('Console errors', t.consoleErrors.join(' | ')) : ''}
 </dl>
 <h4>Steps (${t.steps.length})</h4>
 ${steps}

@@ -3,7 +3,7 @@
  * Methodology version is bumped when any weight, threshold or verdict rule changes.
  */
 
-export const METHODOLOGY_VERSION = '1';
+export const METHODOLOGY_VERSION = '2';
 export const RESULT_SCHEMA_VERSION = '1';
 
 export type Dimension =
@@ -159,6 +159,8 @@ export interface TaskResult {
   assertions: AssertionResult[];
   answer?: string;
   blocker?: BlockerKind;
+  /** Navigations that failed on the way, also when the task then passed. */
+  warnings?: string[];
   screenshots: { label: string; path: string }[];
   consoleErrors: string[];
   durationMs: number;
@@ -196,7 +198,7 @@ export interface ScanMeta {
   finishedAt: string;
   durationMs: number;
   url: string;
-  browser: { name: string; version: string; userAgent: string };
+  browser: { name: string; version: string; playwright?: string; userAgent: string };
   options: Record<string, unknown>;
   node: string;
 }
@@ -220,6 +222,12 @@ export interface ScanOptions {
   headless?: boolean;
   /** Accept invalid TLS certificates (staging hosts, corporate MITM proxies). Off by default. */
   ignoreHttpsErrors?: boolean;
+  /** Run Chromium without its sandbox. Only for targets that are trusted. Off by default. */
+  unsafeNoSandbox?: boolean;
+  /** Let the start URL's DNS name resolve to a private address. It widens nothing else. */
+  allowPrivateNetwork?: boolean;
+  /** Other private origins (scheme://host:port) the scan may connect to. */
+  allowPrivateOrigins?: string[];
   userAgent?: string;
   tasks?: TaskDefinition[];
   agent?: AgentKind;

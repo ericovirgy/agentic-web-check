@@ -14,8 +14,13 @@ concurrency:
 
 jobs:
   check:
-    name: Lint, typecheck, test, build
-    runs-on: ubuntu-latest
+    name: Lint, typecheck, test, build (${{ matrix.os }})
+    # 24.04 is named because ubuntu-latest has moved on and users of the action still run it.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 
@@ -39,6 +44,9 @@ jobs:
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
+
+      - name: Allow the Chromium sandbox (AppArmor profile, Ubuntu 23.10+)
+        run: bash action/scripts/allow-sandbox.sh
 
       - name: Test
         run: pnpm test

@@ -99,6 +99,10 @@ containing the iframe's text (`paragraph [ref=f1e2]: INTERNAL-SECRET-42`) and cl
 
 ### F2 (MEDIUM): robots.txt ReDoS hangs the scan
 
+> Update 2026-12-30: the regex was replaced by a non-regex matcher that removes the exponential
+> case, but `globMatch` is still polynomial (rule x path, times rule count); see
+> `docs/SECURITY-MODEL.md`, "Remote content limits". Not "fixed" in the sense of linear time.
+
 `robotsAllows` turns each `Allow`/`Disallow` value into a regex, translating `*` to `.*`
 (`src/browser/probes.ts:147-153`). Several `*`s followed by a literal that does not match cause
 polynomial backtracking. Measured: `Disallow: /*a*a*a*a*a*a*a*a*b` against `/aaaa…` (30 chars)
@@ -361,3 +365,55 @@ In priority order:
 8. **Fix SECURITY-MODEL.md:** downloads *are* accepted until F8 is fixed (line 30). Discovery
    *does* honour robots.txt now (line 46). The navigate origin is the *post-redirect* origin (line 63).
    Cross-origin frames are *read* by the snapshot, not merely "reported" (line 100-101).
+
+## Addendum: 0.2.0 remediation
+
+A later assessment reproduced, on local servers, redirect SSRF through both the probes and the
+browser, unbounded download and decompression, checks that passed when a finding was pushed past a
+sampling limit, robots.txt 5xx read as "no rules", and incorrect user-agent group handling. The
+fixes and their tests are listed in `CHANGELOG.md` under 0.2.0; the statements above that predate
+it (for example that the scanner visits any address, or that redirects are followed freely) no
+longer describe the tool. Residual limits are in `docs/SECURITY-MODEL.md`.
+
+Reviews of the remediation itself then found, and 0.2.0 fixes: a process crash on an HTTP status
+below 100, hangs on `101 Switching Protocols` and on endless page scripts, a renderer crash that
+ended the whole scan, linked pages that were never inspected while the checks passed (HTTP errors,
+error pages with content, HTML served as a download), a long injection match cut by its stored
+window, and long JWT headers no longer detected. One finding is open: a page error message of about
+256 MB ends the process inside Playwright's transport.
+
+## Release readiness (0.2.0)
+
+Added: per-link reporting of broken links, the robots.txt redirect stop, and the supervised worker
+process, which turns the open finding above into a structured failure for the CLI and
+`scanIsolated()` (the in-process `scan()` still ends).
+
+A review of these changes found, and fixes: a page that moved by script to an empty 4xx/5xx passed
+the content checks with a blank document; a first correction discarded the final document and hid
+findings (the document is now inspected and the sample marked incomplete); process group and pid
+reuse could have led the supervisor to kill unrelated processes; the robots.txt stop replaced a bot
+wall failure with `na`. A last round found, and fixes: a broken linked page hidden by a later 401
+or by serving the error as a download, and a `--timeout` or `--pages` that was not a number
+disabling the default time limit; and, on linked pages that never finished loading, the worst
+status of the redirect chain being lost; and a 401 followed by a page that failed to load being
+counted as reachable; and two cases where the 401
+exemption was too narrow or too wide for a login page that sends the visitor elsewhere.
+
+### Chromium sandbox and final link policy (2027-01-01)
+
+The link rules above were then replaced by one: the final destination decides (`docs/SCORING.md` §1,
+Linked pages). A 401 reached through a redirect or a same-site script, also after an error answer, is
+the authentication boundary; the failed step stays in the recorded chain.
+
+Chromium had been running with `--no-sandbox`. The sandbox is now on, verified on the renderer
+through `/proc` at every start, with no fallback (`tests/integration/sandbox.test.ts`, which also
+sabotages it through wrapper scripts).
+
+Accepted residuals: a 429 turns a task `INCONCLUSIVE`, which is neither scored nor failed by
+`--fail-on-task-fail`; and an error page that starts a download without `Content-Disposition` and
+then rewrites its own address to that URL is taken to have reached it. Report URLs other than the
+redirect chain and `warnings` can still carry query strings.
+
+Open: the browser process, the GPU process and the scanner run with the operator's rights and
+environment; the process limits are resource limits, not a security boundary; the sandbox is not
+verified on macOS or Windows; see `docs/SECURITY-MODEL.md`.

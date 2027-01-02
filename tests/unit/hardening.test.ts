@@ -20,9 +20,14 @@ describe('robots.txt glob matching (linear, no regex)', () => {
   it('terminates quickly on pathological patterns', () => {
     const rules = parseRobots(`User-agent: *\nDisallow: /${'*'.repeat(40)}z\n`);
     const started = Date.now();
-    const r = robotsAllows(rules, 'AgenticWebCheck', `/${'a'.repeat(5000)}`);
+    const r = robotsAllows(rules, 'AgenticWebCheck', `/${'a'.repeat(2000)}`);
     expect(Date.now() - started).toBeLessThan(500);
     expect(r.allowed).toBe(true);
+    // Over the 2048-character limit nothing is evaluated, and that is not "allowed".
+    expect(robotsAllows(rules, 'AgenticWebCheck', `/${'a'.repeat(5000)}`)).toMatchObject({
+      allowed: false,
+      undecided: true,
+    });
   });
 });
 

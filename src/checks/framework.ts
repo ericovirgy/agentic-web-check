@@ -111,7 +111,16 @@ export async function runChecks(
       continue;
     }
     try {
-      const out = await def.run(ctx);
+      const watched = watchSamples(ctx);
+      // `linked-pages-load` judges how links answered, not what the pages hold.
+      let out =
+        def.id === 'linked-pages-load'
+          ? await def.run(ctx)
+          : verified(await def.run(watched.ctx), watched.cut);
+      // Judging something that was never requested would report it as missing.
+      // A challenge the browser itself saw stays a failure without the plain HTTP copy.
+      if (watched.skippedProbe() && !(def.id === 'challenge-or-bot-wall' && out.status === 'fail'))
+        out = { status: 'na', summary: 'Not evaluated: the scan stopped at robots.txt.' };
       results.push(finalize(def, out, Date.now() - t));
     } catch (e) {
       ctx.log(`check ${def.id} crashed: ${String(e)}`);
@@ -119,6 +128,98 @@ export async function runChecks(
     }
   }
   return results;
+}
+
+/**
+ * The same context, recording which incomplete samples (`PageData.truncated`, a failed snapshot or
+ * axe run, a linked page that could not be read) a check reads.
+ */
+function watchSamples(ctx: CheckContext): {
+  ctx: CheckContext;
+  cut: Set<string>;
+  skippedProbe: () => boolean;
+} {
+  const cut = new Set<string>();
+  let skipped = false;
+  const probes =
+    ctx.probes &&
+    new Proxy(ctx.probes, {
+      get(target, field) {
+        const probe = Reflect.get(target, field);
+        if (probe?.skipped) skipped = true;
+        return probe;
+      },
+    });
+  const watch = (page: LoadedPage): LoadedPage => {
+    const missing = page.data?.truncated;
+    if (!missing?.length) return page;
+    const note = (field: string | symbol) => {
+      if (typeof field !== 'string' || field === 'truncated') return;
+      if (missing.includes(field) || (missing.includes('*') && field in page.data)) cut.add(field);
+    };
+    const data = new Proxy(page.data, {
+      get(target, field) {
+        note(field);
+        return Reflect.get(target, field);
+      },
+    });
+    return new Proxy(page, {
+      get(target, field) {
+        if (field === 'data') return data;
+        if ((field === 'snapshot' || field === 'axe') && missing.includes(field)) cut.add(field);
+        return Reflect.get(target, field);
+      },
+    });
+  };
+  const pages = ctx.pages.map(watch);
+  const start = pages[ctx.pages.indexOf(ctx.start)] ?? watch(ctx.start);
+  // A linked page was served but not inspected, or the start page gave no snapshot to find links in.
+  const unread =
+    ctx.pages.some((p) => p !== ctx.start && !p.skipped && isUninspected(p)) ||
+    ((ctx.options.pages ?? 3) > 1 && !!ctx.start.snapshot?.failed);
+  return {
+    ctx: {
+      ...ctx,
+      probes,
+      start,
+      // Only site-wide checks read the page list.
+      get pages() {
+        if (unread) cut.add('pages');
+        return pages;
+      },
+    },
+    cut,
+    skippedProbe: () => skipped,
+  };
+}
+
+/**
+ * A linked page that served a document nobody could inspect (hang, crash, download, moved on). A
+ * link that is merely inaccessible (refused, unreachable, an error status with nothing to read) is
+ * not that: `linked-pages-load` reports it, and it does not change the result of other checks.
+ */
+function isUninspected(page: Pick<LoadedPage, 'error' | 'documents'>): boolean {
+  if (!page.error || !page.documents?.length) return false;
+  // A download that is not HTML is a file, not a page with content to inspect.
+  if (page.error.includes('Download is starting')) return false;
+  // Chromium's error for an error status with an empty body: there was nothing to read.
+  return !page.error.startsWith('page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE');
+}
+
+/**
+ * "Nothing found" in a partial sample is not a result: `pass` and `na` become `warn`. When only a
+ * linked page is missing, `na` stays: what was read does not have the thing the check is about.
+ */
+function verified(out: CheckOutcome, cut: Set<string>): CheckOutcome {
+  const sampled = cut.size > (cut.has('pages') ? 1 : 0);
+  if (cut.size === 0 || (out.status !== 'pass' && !(out.status === 'na' && sampled))) return out;
+  const fields = [...cut].sort().join(', ');
+  return {
+    ...out,
+    status: 'warn',
+    summary: `Not verified: only part of the content was inspected (${fields}). In the part read: ${out.summary}`,
+    metrics: { ...out.metrics, truncated: true },
+  };
 }
 
 /** Why the start page counts as not loaded (navigation error or HTTP >= 400), or null. */
@@ -169,6 +270,14 @@ export function pagesOf(ctx: CheckContext): string[] {
 
 export function okPages(ctx: CheckContext): LoadedPage[] {
   return ctx.pages.filter((p) => !p.error && (p.status === null || p.status < 400));
+}
+
+/**
+ * Every page whose document was read, error pages included: an agent reads those too, so the
+ * safety checks inspect them.
+ */
+export function readPages(ctx: CheckContext): LoadedPage[] {
+  return ctx.pages.filter((p) => !p.error);
 }
 
 export function dataOf(p: LoadedPage): PageData {

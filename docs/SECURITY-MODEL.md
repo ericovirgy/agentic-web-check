@@ -17,12 +17,15 @@ Report vulnerabilities in the tool as described in `SECURITY.md`.
 
 ## What page content can reach
 
-**Browser sandbox.** Pages run only inside Playwright's Chromium. The tool never evaluates page
+**Browser.** Pages run inside Playwright's Chromium **with the Chromium sandbox on** (see "Browser
+sandbox"). The tool never evaluates page
 content outside the browser: no `eval` of page strings in Node, no execution of downloaded files.
 Data leaves the page through `page.evaluate` as plain JSON (`PAGE_DATA_SCRIPT`, `INIT_SCRIPT` state)
 and through Playwright's accessibility snapshot, and is handled as data. Snapshots and evidence are
 bounded (snapshot text handed to the agent is cut at 24,000 characters, evidence at 25 items per
-check, per-item strings at a few hundred characters) so a page cannot blow up memory or report size.
+check, per-item strings at a few hundred characters), which keeps the report small. These cuts do
+not bound the memory a page can make the scanner use before the data is cut (see "Process
+isolation").
 
 **Filesystem.** The scanner writes only where asked: `--json/--html/--md/--badge` paths and the
 `--out` directory (`results.json`, `report.html`, `summary.md`, `badge.svg`, `screenshots/`).
@@ -40,27 +43,60 @@ Action's PR comment is built from that sanitised summary. Credentials in the URL
 command line are stripped (`username` and `password` cleared) before the browser or the probes
 see it, so they never appear in reports.
 
-**Network.** Outbound requests go to the target origin (browser navigation, resources the page
-loads, the plain HTTP probes for `/robots.txt`, `/sitemap.xml`, `/llms.txt`, the three well-known
-manifests and the raw HTML) and, with `--agent llm`, to the configured provider base URL. Chromium
-is launched with background networking, component updates, sync and default apps disabled. There is
-no telemetry. Page-initiated requests (images, scripts, beacons, third-party embeds) are the same as
-in any browser visit; the scanner does not block them. TLS errors fail the navigation unless the
-operator passes `--insecure` (or `AWC_INSECURE=1`), which is for staging hosts and should not be used
-against the public internet.
+**Network.** Outbound requests go to the target site and what its pages load (within the network
+policy below), to the plain HTTP probes (`/robots.txt`, `/sitemap.xml`, `/llms.txt`, the three
+well-known manifests, the raw HTML) and, with `--agent llm`, to the configured provider base URL.
+There is no telemetry of the tool's own. Chromium is launched with background networking and
+component updates disabled, but it was still observed trying to reach Google hosts at start-up;
+those attempts are subject to the same policy. TLS errors fail the navigation unless the operator
+passes `--insecure` (or `AWC_INSECURE=1`), which should not be used against the public internet.
 
 **Page discovery.** Additional pages come from links in the start page's snapshot, same origin only,
 `http(s)` only, skipping links with consequential names and URLs carrying `confirm`, `delete`,
 `remove`, `action`, `do`, `logout` or `unsubscribe` query parameters, and skipping binary file
-extensions. `/robots.txt` is fetched first and a candidate is only picked when the rules that apply
-to the tool's user agent token (RFC 9309 group selection, longest match wins, allow wins ties)
-permit its path. Path patterns are matched with a linear-time matcher (`globMatch` in
-`src/browser/probes.ts`), so a hostile robots.txt cannot cause catastrophic backtracking. The start
-URL itself is always loaded; robots.txt governs discovery, not the page you asked for.
+extensions. At most 200 candidates, best first, are checked against robots.txt (see below), and a
+page that redirects to a disallowed path is discarded. A linked page that answers with an error or
+cannot be reached is reported by `linked-pages-load` and changes no other check; a task that ends
+on one is never `PASS` (`docs/SCORING.md` §1, Linked pages). The start URL itself is always loaded:
+robots.txt governs discovery, not the page you asked for. The fixed well-known files above are
+requested regardless of robots rules, and behavioural tasks follow their own instructions.
 
 **HTML report.** `report.html` embeds page-derived strings (accessible names, selectors, snippets).
 They are HTML-escaped before insertion; the report has no external requests and a few lines of inline
 script of its own. Open it like any report you generated yourself.
+
+## Browser sandbox
+
+The renderer, which parses everything the site serves, runs confined: on Linux in namespaces of its
+own (user, PID and network with the user-namespace sandbox) with a seccomp-bpf filter. At every start the scanner reads `/proc` to
+confirm that each renderer has a seccomp filter and a PID namespace below the browser's; the launch
+option alone is not trusted, because a browser executable that is a wrapper script can add
+`--no-sandbox`. If the sandbox cannot start or cannot be confirmed, the scan does not run. There is
+no fallback.
+
+`--unsafe-no-sandbox` (library: `unsafeNoSandbox`) turns the sandbox and the check off. Use it only
+for targets you trust, such as your own development server: a renderer exploit then runs with your
+user's rights and environment variables. The CLI prints a warning, and the result records the option.
+
+Requirements and limits:
+
+- **Root** cannot use the sandbox. Run as an unprivileged user.
+- **Ubuntu 23.10 and later** allow unprivileged user namespaces only to programs with an AppArmor
+  profile. `action/scripts/allow-sandbox.sh` adds one for the browsers in Playwright's cache (needs
+  sudo); the GitHub Action runs it. Do not turn the restriction off system-wide. The profile applies
+  to the browser executable names under that cache path, which the same user can write to, and it
+  stays installed: narrower than the system-wide setting, but still an exception. On a self-hosted
+  machine, remove `/etc/apparmor.d/agentic-web-check-chromium` to undo it.
+- **Containers** need a seccomp profile and a kernel that allow unprivileged user namespaces.
+- **macOS and Windows** use the platform's Chromium sandbox through the same option. The scanner
+  does not verify it there; untested.
+- A sandbox limits what a compromised renderer can do. It does not make a browser exploit
+  impossible, and it does not confine the scanner process, the browser process or the GPU process.
+  For hostile targets a VM or container with no secrets is still the stronger boundary.
+
+**Resource isolation is not security isolation.** The worker process described under "Process
+isolation" bounds time, memory and CPU. It has your user's rights. Only the browser sandbox (and a
+VM or container you provide) restricts what compromised page code can reach.
 
 ## The LLM agent and prompt injection
 
@@ -120,26 +156,146 @@ Be aware of these before running behavioural tasks against sites you do not cont
   endpoint you configured. Do not run the LLM agent against confidential pages with a provider you
   would not share them with.
 
+## Network policy
+
+Every connection a scan makes is checked before it is opened (`src/net/`).
+
+- **Destinations.** Public addresses are allowed. Loopback, private, link-local, unique-local,
+  CGNAT, multicast, reserved, NAT64, 6to4, Teredo, IPv4-mapped IPv6 and the Azure platform address
+  168.63.129.16 are refused.
+- **Exceptions**, each for one exact host and port: the start URL when its host is `localhost` or
+  an IP literal; the start URL with a DNS name only with `--allow-private-network`; and origins
+  listed with `--allow-private-origin`. Redirects and subresources never add one. The exception is
+  per host and port, not per scheme.
+- **Probes** follow redirects one hop at a time (at most five), checking each hop.
+- **Browser.** All traffic goes through a proxy on 127.0.0.1 that applies the same policy, so
+  redirect hops, subresources, workers and WebSockets are covered; Chromium's implicit loopback
+  bypass is removed; service workers are blocked; QUIC is disabled and WebRTC is restricted to
+  proxied transports. If the proxy stops, requests fail rather than going direct.
+- **DNS rebinding.** Each host name is resolved once per scan and connections use only the checked
+  addresses.
+
+Limits of this design:
+
+- Anything with a public address is reachable, including internal services published on one.
+- The WebRTC and QUIC restrictions are Chromium settings, tested with Chromium 159 and the
+  Playwright 1.63 build by watching for UDP and TCP at a listener. They are not an operating-system
+  sandbox: a browser bug or a future feature could open a connection that skips the proxy. Where
+  that matters, run the scan in a network namespace or VM with no route to internal services.
+- The proxy listens on loopback without authentication while the scan runs. It grants only what the
+  policy grants, to processes that are already on the machine.
+- The browser no longer uses the system's proxy settings, so a scan from a network that requires an
+  outbound proxy fails. Resolvers that answer with reserved addresses (some VPNs and DNS filters)
+  make those sites unreachable.
+- The LLM provider endpoint is chosen by the operator and is not subject to this policy; requests
+  to it never follow a redirect.
+
+## Remote content limits
+
+Fetched content is attacker-controlled input to code that runs in the scanner process.
+
+- **Probe bodies** are read as a stream and reading stops at the cap, counted in decompressed
+  bytes: robots.txt 512,000, llms.txt 200,000, sitemap.xml 50,000, JSON manifests 50,000, page HTML
+  2,000,000. A longer response sets `truncatedAt`. Each probe has a 10 s timeout.
+- **Parsers** for that content are linear (`tests/unit/redos.test.ts`).
+- **robots.txt** follows RFC 9309: 4xx means no rules; 5xx, a timeout, a network error or a
+  refused destination means everything is disallowed (no linked pages are scanned;
+  `robots-agent-access` fails on 5xx and warns otherwise). After more than five redirects the tool
+  warns and requests nothing else: no other probes, no linked pages, tasks are `BLOCKED`, and the
+  checks that need those requests are `na`. The start page has already been loaded at that point.
+  Groups match by
+  case-insensitive substring of the token, and all matching groups are combined, so a very short
+  token such as `a` applies to many agents. Paths are compared percent-encoding-normalised, with
+  the query. Matching is linear per rule; a path over 2,048 characters or an exhausted work budget
+  counts as not allowed and never as a pass. There is no caching between scans.
+- **Sampled page data.** The in-page script inspects up to fixed limits (50,000 elements with an
+  id or class, 20,000 text blocks and comments, 2,000,000 characters of visible text, 5,000,000 of
+  source, 2,000 links and so on). A check that reads a sample that was cut, or a snapshot or axe
+  run that failed, reports `warn` instead of `pass` or `na`; so does the same check on a page that
+  moved on to an HTTP error. A linked page that was served but could not be inspected (hang, crash,
+  HTML download) turns a `pass` into `warn` in the checks that read the page list (`na` stays;
+  `linked-pages-load`, which only judges how the links answered, is not changed).
+  An error answer whose content arrives but cannot be inspected (a body that never ends, a script
+  that never yields) is in this group too.
+  A link that was merely inaccessible does not do this, so a safety `pass` refers only to the pages
+  listed in the check, and a site can keep a linked page out of it by answering with an error.
+- **Bounded only as a whole** (see "Process isolation"): the memory and CPU the page uses inside
+  Chromium, the size of the accessibility snapshot and of the data returned from the page, and the
+  total number of requests a page makes. Scripts inside the page have no time limit of their own.
+- **Heuristics can be evaded.** Hidden-instruction patterns are English-centric, consequential
+  controls with names over 60 characters are skipped, shadow-DOM text is not searched for hidden
+  instructions, and external scripts are not searched for secrets.
+
+### Hostile servers and pages
+
+- A response the guard proxy cannot relay (status below 100) is dropped; `101 Switching Protocols`
+  fails the request at once.
+- Each script the scanner runs in a page has a deadline of the navigation timeout. A page that does
+  not answer counts as not loaded. A task page is closed after its time budget (`INCONCLUSIVE`), so
+  a looping page costs up to `max(60 s, 4 × timeout) + 2 × timeout` per task. A slow LLM counts
+  towards the same limit.
+- A crashed renderer counts as a page that did not load.
+- **The scanner inspects what the browser shows once the page settles**, not the bytes the server
+  sent. Content that a script removes or rewrites first, or a document that replaces itself with
+  another of the same site, is not inspected, although a plain HTTP client reads it. A site that
+  wants to hide text from the scan can do so this way; a `pass` of `hidden-instructions` or
+  `exposed-secrets` is not proof about a hostile site.
+- Text labels kept for matching are clipped without a mark (links and headings at 80 characters,
+  a form's text at 200, 20 JSON-LD types per block). A term beyond the clip is not seen.
+- A page that raises an error or logs a message of about 256 MB (2^28 characters) exceeds Node's
+  string limit inside Playwright's transport and ends the process that runs the scan. The CLI runs
+  the scan in a worker and reports this; the library function `scan()` does not, so a service
+  should call `scanIsolated()`.
+- **Not handled:** a page can redefine the functions the in-page scripts use and return values of
+  the wrong shape. A forged title, a BigInt, a cycle or an oversized result is rejected; other
+  wrong types can still end the scan without a report (exit code 2).
+- The robots.txt exclusion of a linked page looks at the document in place before and after it is
+  read. A page that navigates more than once in between, or forges the answer to that question, can
+  evade it.
+
+## Process isolation
+
+The CLI and the GitHub Action run each scan in a separate worker process (`src/supervisor.ts`);
+library users get the same from `scanIsolated()`.
+
+| Limit | Default | Flag |
+|---|---|---|
+| Wall-clock time | 5 min, plus 4 timeouts per page and the task budgets | `--max-duration <s>` |
+| Resident memory, all processes added up | 4096 MiB (fixture scans peak below 1000 MiB) | `--max-memory <MiB>` |
+| CPU time, all processes added up | 900 s | `--max-cpu <s>` |
+| Result size, worker stderr | 32 MiB, 4 MiB | none |
+
+After success, failure, a limit or an interrupt, the worker, its guard proxy and Chromium are
+killed and the private temporary directory is removed. A crash or a limit gives a structured
+failure (reason `timeout`, `memory`, `cpu`, `output` or `crash`), exit code 2 and, with `--out`,
+`failure.json`; no `results.json` is written by that run.
+
+What it does not do:
+
+- It is not a security boundary. The worker and the browser process have the rights of the user;
+  the worker adds no namespace, seccomp filter, cgroup or separate account. The renderer's
+  confinement comes from the Chromium sandbox, not from this.
+- Limits are sampled every 200 ms, so use can pass a limit briefly. Memory shared between
+  processes is counted once per process.
+- A descendant that leaves its parent and its process group between two samples is not found.
+- **Linux** is the tested platform. **macOS and BSD** use `ps`; untested. **Windows** enforces the
+  time and output limits only; memory and CPU are not limited, the tree is ended with
+  `taskkill /T` while the worker is alive; untested.
+- If the supervisor itself is killed, the worker exits when it notices, which it cannot while a
+  script keeps its event loop busy.
+- Report rendering happens in the supervisor, from the size-limited result.
+
 ## Known boundary assumptions
 
-These are properties of the design, not bugs to be fixed in a point release:
+These are properties of the design:
 
-- **The scanner visits whatever URL it is given**, including private hosts, link-local and
-  loopback addresses. There is no allow-list; if you run it in CI against an internal preview, the
-  runner's network reach is the boundary. Do not expose it as a service that scans attacker-chosen
-  URLs without adding your own URL policy.
-- **Redirects are followed.** A target that redirects to another origin is scanned at the
-  destination the browser lands on; the report records the final URL of each page.
-- **The page can tamper with in-page measurement.** The init script and `page.evaluate` calls run
-  in the page's main world, not an isolated world. A hostile page can overwrite `window.__awc`,
-  redefine DOM APIs or lie about its own state, and so hide findings (overlays, click listeners,
-  shadow roots, mutations, layout shift) from the deterministic checks. The accessibility snapshot
-  is produced by the browser, but the DOM it describes is under the page's control. Treat a clean
-  report on a site you do not trust as "nothing was observed", not "nothing is there".
+- **The page can tamper with in-page measurement, or show the scanner different content.** The init
+  script and `page.evaluate` calls run in the page's main world. A hostile page can redefine DOM
+  APIs and so hide findings. Treat a clean report on a site you do not trust as "nothing was
+  observed", not "nothing is there".
 - **This is not a security scanner for the target application.** The SAFETY dimension reports what
-  an agent needs in order to act safely (confirmation steps, labelled boundaries, no hidden
-  instructions). It does not test authentication, authorisation, injection flaws or any other
-  vulnerability class of the scanned site.
+  an agent needs in order to act safely. It does not test authentication, authorisation, injection
+  flaws or any other vulnerability class of the scanned site.
 
 ## Recommendations for operators
 
@@ -151,3 +307,7 @@ These are properties of the design, not bugs to be fixed in a point release:
   code from a fork with a write token.
 - Treat `results.json` and `report.html` as containing text copied from the scanned site.
 - Keep `--insecure` off outside private networks.
+- Do not expose the scanner as a public service that scans attacker-chosen URLs without
+  operating-system isolation (VM or container, no secrets, restricted network). The process limits
+  above are not that isolation, and the browser sandbox does not replace it.
+- Never pass `--unsafe-no-sandbox` for a site you do not control.

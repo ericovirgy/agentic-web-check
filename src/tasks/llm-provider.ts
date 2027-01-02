@@ -78,10 +78,16 @@ async function postJson(
   headers: Record<string, string>,
   body: unknown,
 ): Promise<unknown> {
+  // The headers carry the API key and the body carries page content: never follow a redirect
+  // (fetch would repeat both, and only strips some credential headers).
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json', ...headers },
     body: JSON.stringify(body),
+    redirect: 'error',
+  }).catch((e: Error) => {
+    const cause = (e.cause as Error | undefined)?.message;
+    throw new Error(`LLM provider request failed: ${cause ?? e.message}`);
   });
   const text = await res.text();
   if (!res.ok)
@@ -89,7 +95,7 @@ async function postJson(
   try {
     return JSON.parse(text);
   } catch {
-    throw new Error(`LLM provider returned non-JSON: ${text.slice(0, 200)}`);
+    throw new Error(`LLM provider returned non-JSON: ${redactSecrets(text.slice(0, 200))}`);
   }
 }
 

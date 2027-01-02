@@ -1,3 +1,4 @@
+import { hasSitemapDirective, robotsState } from '../browser/probes.js';
 import { describe, hasAncestorRole, interactiveNodes } from '../browser/snapshot.js';
 import type { EvidenceItem } from '../types.js';
 import { axeEvidence, axeViolations, type CheckDefinition, okPages, pagesOf } from './framework.js';
@@ -292,13 +293,23 @@ export const navigationChecks: CheckDefinition[] = [
     remediation: 'Publish /sitemap.xml and reference it with a Sitemap: line in robots.txt.',
     run(ctx) {
       const s = ctx.probes.sitemap;
-      const robotsHas = /^\s*sitemap:/im.test(ctx.probes.robots.body);
+      const state = robotsState(ctx.probes.robots);
+      const robotsHas = state === 'rules' && hasSitemapDirective(ctx.probes.robots.body);
       const ok = (s.ok && /<(urlset|sitemapindex)/i.test(s.body)) || robotsHas;
+      // An error answer has no rules, however much of its body was read.
+      const robotsCut = state === 'rules' ? ctx.probes.robots.truncatedAt : undefined;
+      // A Sitemap line may sit in a robots.txt, or the part of one, that was not read.
+      const unreachable = state === 'unreachable';
+      const unknown = !ok && (Boolean(robotsCut) || unreachable);
       return {
-        status: ok ? 'pass' : 'fail',
+        status: ok ? 'pass' : unknown ? 'warn' : 'fail',
         summary: ok
           ? `Sitemap found${robotsHas ? ' (declared in robots.txt)' : ''}.`
-          : 'No sitemap.xml and no Sitemap directive in robots.txt.',
+          : unknown
+            ? unreachable
+              ? 'No sitemap.xml, and robots.txt could not be fetched to look for a Sitemap line.'
+              : `No sitemap.xml and no Sitemap directive in the first ${robotsCut} bytes of robots.txt; the rest was not read.`
+            : 'No sitemap.xml and no Sitemap directive in robots.txt.',
         evidence: [
           {
             url: s.url,

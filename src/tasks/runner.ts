@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import type { BrowserSession } from '../browser/session.js';
+import { type BrowserSession, withoutQuery } from '../browser/session.js';
 import type { ScanOptions, TaskDefinition, TaskResult, TaskVerdict } from '../types.js';
 import { stripControl } from '../util/text.js';
 import { capturePageState, evaluateAll } from './assertions.js';
@@ -45,6 +45,49 @@ async function runTask(
     'pageerror',
     (e) => consoleErrors.length < 20 && consoleErrors.push(String(e.message).slice(0, 200)),
   );
+  let crashed = false;
+  page.on('crash', () => {
+    crashed = true;
+  });
+  // Set while the main frame shows the answer to a navigation that failed or was an HTTP error.
+  let inaccessible: { status?: number; where: string } | undefined;
+  const warnings = new Set<string>();
+  const failedAt = (what: string, url: string, status?: number) => {
+    const where = `${what} at ${withoutQuery(url).slice(0, 300)}`;
+    if (warnings.size < 10) warnings.add(where);
+    return { status, where };
+  };
+  // A success answer ends an earlier failure only once it replaces the document: a download
+  // without "Content-Disposition" leaves the error page in place.
+  let arriving: string | undefined;
+  page.on('framenavigated', (frame) => {
+    if (frame !== page.mainFrame() || frame.url().split('#')[0] !== arriving) return;
+    inaccessible = undefined;
+    arriving = undefined;
+  });
+  page.on('response', (res) => {
+    if (!res.request().isNavigationRequest() || res.frame() !== page.mainFrame()) return;
+    const status = res.status();
+    const headers = res.headers();
+    // These leave the document in place as it was.
+    if (
+      status === 204 ||
+      status === 205 ||
+      /^attachment/i.test(headers['content-disposition'] ?? '')
+    )
+      return;
+    if (status >= 300 && status < 400 && headers.location) return;
+    arriving = status >= 400 ? undefined : res.url().split('#')[0];
+    if (status >= 400) inaccessible = failedAt(`HTTP ${status}`, res.url(), status);
+  });
+  page.on('requestfailed', (req) => {
+    if (!req.isNavigationRequest() || req.frame() !== page.mainFrame()) return;
+    const why = req.failure()?.errorText ?? 'request failed';
+    // Aborted: a download, or one navigation replaced by the next. An empty error answer was
+    // already recorded with its status.
+    if (why !== 'net::ERR_ABORTED' && why !== 'net::ERR_HTTP_RESPONSE_CODE_FAILURE')
+      inaccessible = failedAt(why, req.url());
+  });
   const screenshots: { label: string; path: string }[] = [];
   const shotDir = opts.outputDir ? join(opts.outputDir, 'screenshots') : null;
   if (shotDir && opts.screenshots !== false) mkdirSync(shotDir, { recursive: true });
@@ -56,6 +99,17 @@ async function runTask(
       screenshots.push({ label, path: file });
     } catch {}
   };
+
+  const agentMs = Math.max(60_000, opts.timeoutMs * 4);
+  // Scripts run in the page have no time limit; closing the page fails whatever still waits on it.
+  let stuck = false;
+  const watchdog = setTimeout(
+    () => {
+      stuck = true;
+      void page.close().catch(() => {});
+    },
+    agentMs + opts.timeoutMs * 2,
+  );
 
   const tools = new BrowserTools(page, {
     safety,
@@ -85,14 +139,24 @@ async function runTask(
     await shoot('start');
     if (resp && resp.status() >= 400) {
       outcome = { status: 'blocked', reason: `HTTP ${resp.status()} on start URL` };
-      const r = finish(base, 'BLOCKED', outcome.reason, page, [], started, outcome, 'http-error');
+      const r = finish(
+        { ...base, warnings: [...warnings] },
+        resp.status() === 429 ? 'INCONCLUSIVE' : 'BLOCKED',
+        outcome.reason,
+        page,
+        [],
+        started,
+        outcome,
+        resp.status() === 401 ? 'login-required' : 'http-error',
+      );
       await shoot('end');
       await page.close().catch(() => {});
+      clearTimeout(watchdog);
       return await r;
     }
     const runOpts = {
       maxSteps: task.max_steps ?? opts.llm?.maxSteps ?? 15,
-      deadlineMs: Math.max(60_000, opts.timeoutMs * 4),
+      deadlineMs: agentMs,
       log: opts.log,
     };
     outcome = provider
@@ -108,6 +172,13 @@ async function runTask(
   let reason: string;
   let assertions: TaskResult['assertions'] = [];
   const state = await capturePageState(page, startUrl).catch(() => null);
+  // Whatever was concluded from a page that had to be closed under the agent is not a result.
+  if (stuck)
+    outcome = {
+      status: 'error',
+      reason: 'task time limit exceeded (unresponsive page or slow agent)',
+    };
+  if (crashed) outcome = { status: 'error', reason: 'the page crashed' };
   if (state && outcome.status !== 'error')
     assertions = evaluateAll(task.success, state, outcome.answer);
   const allHold = assertions.length > 0 && assertions.every((a) => a.holds);
@@ -128,17 +199,37 @@ async function runTask(
       ? `success criteria hold on the final page but the agent gave up: ${outcome.reason}`
       : outcome.reason;
   }
+  // A task that ends on a link that could not be used did not succeed, whatever its criteria say.
+  let blocker = outcome.blocker?.kind;
+  // A bot wall the agent saw stays what it is; otherwise the status of the final page decides.
+  const wall = blocker === 'captcha' || blocker === 'consequential-step';
+  if (inaccessible && !wall && verdict !== 'INCONCLUSIVE') {
+    if (inaccessible.status === 429) {
+      verdict = 'INCONCLUSIVE';
+      reason = `rate limited: the task ended on ${inaccessible.where}`;
+    } else if (inaccessible.status === 401) {
+      verdict = 'BLOCKED';
+      reason = `authentication required: the task ended on ${inaccessible.where}`;
+      blocker = 'login-required';
+    } else if (verdict === 'PASS' || inaccessible.status === 403) {
+      // 403, like 401, is content the agent was not given: the site blocked it.
+      verdict = 'BLOCKED';
+      reason = `the task ended on an inaccessible page (${inaccessible.where})`;
+      blocker = 'http-error';
+    }
+  }
   const usage = provider ? { ...provider.usage } : undefined;
   const result = await finish(
-    { ...base, usage, error },
+    { ...base, usage, error, warnings: [...warnings] },
     verdict,
     reason,
     page,
     assertions,
     started,
     outcome,
-    outcome.blocker?.kind,
+    blocker,
   );
+  clearTimeout(watchdog);
   await page.close().catch(() => {});
   opts.log(`task ${task.name}: ${verdict} (${tools.steps.length} steps) ${reason}`);
   return result;

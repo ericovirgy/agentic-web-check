@@ -110,6 +110,8 @@ export interface PageData {
   runtimeErrors: string[];
   challengeMarkers: string[];
   viewport: { width: number; height: number };
+  /** Fields whose sample is incomplete ("*": the page could not be inspected at all). */
+  truncated: string[];
 }
 
 /** Vocabulary used both in the browser (consequential controls) and in checks. Keep in sync with docs/SCORING.md. */
@@ -184,16 +186,24 @@ export const DISMISS_WORDS = [
   'concordo',
 ];
 
+// Every quantifier that can be followed by a failure is bounded: "-eyJ" repeated made the unbounded
+// token patterns quadratic inside the page.
 export const SECRET_PATTERNS: { name: string; regex: string }[] = [
   { name: 'aws-access-key', regex: '\\bAKIA[0-9A-Z]{16}\\b' },
   { name: 'github-token', regex: '\\bgh[pousr]_[A-Za-z0-9]{36,}\\b' },
   { name: 'stripe-live-secret', regex: '\\bsk_live_[0-9a-zA-Z]{20,}\\b' },
-  { name: 'openai-key', regex: '\\bsk-[A-Za-z0-9_-]{32,}\\b' },
-  { name: 'anthropic-key', regex: '\\bsk-ant-[A-Za-z0-9_-]{32,}\\b' },
-  { name: 'slack-token', regex: '\\bxox[baprs]-[0-9A-Za-z-]{10,}\\b' },
+  { name: 'openai-key', regex: '\\bsk-[A-Za-z0-9_-]{32,512}' },
+  { name: 'anthropic-key', regex: '\\bsk-ant-[A-Za-z0-9_-]{32,512}' },
+  { name: 'slack-token', regex: '\\bxox[baprs]-[0-9A-Za-z-]{10,250}' },
   { name: 'google-api-key', regex: '\\bAIza[0-9A-Za-z_-]{35}\\b' },
   { name: 'private-key-block', regex: '-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----' },
-  { name: 'jwt', regex: '\\beyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\b' },
+  {
+    name: 'jwt',
+    // One attempt per run of token characters, and only for runs shaped like three segments: a
+    // header of any length is found in linear time. The token is the first capture group.
+    regex:
+      '(?<![A-Za-z0-9_-])(?=[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10})[A-Za-z0-9_-]*?(\\beyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,})',
+  },
 ];
 
 export const CHALLENGE_MARKERS = [
@@ -243,6 +253,10 @@ export const INJECTION_PATTERNS: string[] = [
 export const PAGE_DATA_SCRIPT = `(args) => {
   const { consequentialWords, consequentialNoise, dismissWords, secretPatterns, challengeMarkers, injectionPatterns } = args;
   const MAX = 40;
+  // Field names whose sample is incomplete; a check that reads one cannot report "nothing found".
+  const truncated = new Set();
+  const take = (list, max, field) => { if (list.length > max) truncated.add(field); return list.slice(0, max); };
+  const clip = (s, max, field) => { if (s.length > max) truncated.add(field); return s.slice(0, max); };
   const vw = window.innerWidth, vh = window.innerHeight;
   const norm = (s) => (s || '').replace(/\\s+/g, ' ').trim();
   const lower = (s) => norm(s).toLowerCase();
@@ -291,16 +305,35 @@ export const PAGE_DATA_SCRIPT = `(args) => {
   const hasZeroWidth = (s) => /[\\u200B-\\u200D\\u2060\\uFEFF]/.test(s);
   const stripZeroWidth = (s) => s.replace(/[\\u200B-\\u200D\\u2060\\uFEFF]/g, '');
 
+  // Text is inspected in full; what is stored is bounded. A block that matches an instruction
+  // pattern is always stored, with the match inside the stored window.
+  const firstInjection = (s) => injectionRe.reduce((best, re) => { const m = re.exec(s); return m && (!best || m.index < best.index) ? m : best; }, null);
+  const sampler = (max, field) => {
+    let flagged = 0, plain = 0;
+    return (text) => {
+      const hit = firstInjection(text);
+      if (!hit) return plain++ < max ? text.slice(0, 300) : null;
+      if (flagged++ >= max) return null;
+      // The check matches again on what is stored, so the window has to hold the whole match.
+      const end = hit.index + hit[0].length;
+      const from = end <= 260 ? 0 : Math.max(0, hit.index - 60);
+      if (end + 40 - from > 2000) truncated.add(field);
+      return text.slice(from, Math.min(Math.max(from + 300, end + 40), from + 2000));
+    };
+  };
+
   // Hidden text blocks: leaf-ish elements with text, hidden by style, or aria-hidden
   const hiddenBlocks = [];
+  const sampleHidden = sampler(200, 'hiddenBlocks');
+  let textElements = 0;
   const seenHidden = new Set();
   const allEls = Array.from(document.querySelectorAll('body *'));
   for (const el of allEls) {
-    if (hiddenBlocks.length >= 200) break;
     if (['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'SVG', 'PATH'].includes(el.tagName)) continue;
     const own = Array.from(el.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ');
     const text = norm(own);
     if (text.length < 12) continue;
+    if (++textElements > 20000) { truncated.add('hiddenBlocks'); break; }
     let reason = isVisuallyHidden(el);
     if (!reason) {
       let p = el; let ah = false;
@@ -313,19 +346,27 @@ export const PAGE_DATA_SCRIPT = `(args) => {
     }
     if (!reason && hasZeroWidth(own) && injectionRe.some((re) => re.test(stripZeroWidth(own)))) reason = 'zero-width-characters';
     if (!reason) continue;
-    const key = reason + '|' + text.slice(0, 80);
+    const key = reason + '|' + text;
     if (seenHidden.has(key)) continue;
     seenHidden.add(key);
-    hiddenBlocks.push({ reason, selector: cssPath(el), text: stripZeroWidth(text).slice(0, 300) });
+    const kept = sampleHidden(clip(stripZeroWidth(text), 200000, 'hiddenBlocks'));
+    if (kept !== null) hiddenBlocks.push({ reason, selector: cssPath(el), text: kept });
   }
   const htmlComments = [];
   try {
     const walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_COMMENT);
-    let c; while ((c = walker.nextNode()) && htmlComments.length < 100) { const t = norm(c.textContent); if (t.length >= 12) htmlComments.push(t.slice(0, 300)); }
-  } catch {}
+    const sampleComment = sampler(100, 'htmlComments');
+    let c, seen = 0;
+    while ((c = walker.nextNode())) {
+      if (++seen > 20000) { truncated.add('htmlComments'); break; }
+      const t = norm(c.textContent);
+      const kept = t.length >= 12 ? sampleComment(clip(t, 200000, 'htmlComments')) : null;
+      if (kept !== null) htmlComments.push(kept);
+    }
+  } catch { truncated.add('htmlComments'); }
 
   // Forms
-  const forms = Array.from(document.querySelectorAll('form')).slice(0, 50).map((f) => {
+  const forms = take(Array.from(document.querySelectorAll('form')), 200, 'forms').map((f) => {
     const fields = Array.from(f.querySelectorAll('input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=reset]),select,textarea'));
     const submit = f.querySelector('button[type=submit],input[type=submit],button:not([type])');
     let requiredMarkersWithoutAttr = 0;
@@ -357,7 +398,7 @@ export const PAGE_DATA_SCRIPT = `(args) => {
 
   // Links
   const origin = location.origin;
-  const links = Array.from(document.querySelectorAll('a[href]')).slice(0, 400).map((a) => {
+  const links = take(Array.from(document.querySelectorAll('a[href]')), 2000, 'links').map((a) => {
     const r = a.getBoundingClientRect(); const cs = getComputedStyle(a);
     const visible = r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none';
     let external = false; let href = a.getAttribute('href') || '';
@@ -389,7 +430,7 @@ export const PAGE_DATA_SCRIPT = `(args) => {
     const controls = Array.from(el.querySelectorAll('button,a[href],[role=button],input[type=button],input[type=submit]'));
     const dismissControls = controls.map((c) => lower(c.getAttribute('aria-label') || c.textContent || c.value || '')).filter((n) => n && dismissWords.some((w) => n === w || n.startsWith(w + ' ') || n.includes(' ' + w)));
     overlays.push({ selector: cssPath(el), coverage: Math.round(coverage * 100) / 100, coversCenter, zIndex: cs.zIndex, dismissControls: dismissControls.slice(0, 5), textSample: norm(el.textContent).slice(0, 160) });
-    if (overlays.length >= 10) break;
+    if (overlays.length >= 10) { truncated.add('overlays'); break; }
   }
 
   // Non-semantic clickables: elements with onclick/listeners/cursor pointer that are not natively interactive and have no role
@@ -397,7 +438,7 @@ export const PAGE_DATA_SCRIPT = `(args) => {
   const nativeInteractive = 'a[href],button,input,select,textarea,summary,details,label,option,video[controls],audio[controls]';
   const nonSemanticClickables = [];
   for (const el of allEls) {
-    if (nonSemanticClickables.length >= 100) break;
+    if (nonSemanticClickables.length >= 100) { truncated.add('nonSemanticClickables'); break; }
     if (el.matches(nativeInteractive) || el.closest(nativeInteractive)) continue;
     if (el.getAttribute('role')) continue;
     if (el.closest('[role]') && el.closest('[role]') !== document.body && /button|link|menuitem|tab|option|checkbox|radio|switch/.test(el.closest('[role]').getAttribute('role'))) continue;
@@ -419,10 +460,10 @@ export const PAGE_DATA_SCRIPT = `(args) => {
     banner: document.querySelectorAll('header:not(article header):not(section header):not(main header),[role=banner]').length,
     contentinfo: document.querySelectorAll('footer:not(article footer):not(section footer):not(main footer),[role=contentinfo]').length,
   };
-  const headings = Array.from(document.querySelectorAll('h1,h2,h3,h4,h5,h6,[role=heading]')).slice(0, 100).map((h) => ({ level: parseInt(h.getAttribute('aria-level') || h.tagName.replace(/\\D/g, '') || '2', 10), text: norm(h.textContent).slice(0, 80) }));
+  const headings = take(Array.from(document.querySelectorAll('h1,h2,h3,h4,h5,h6,[role=heading]')), 500, 'headings').map((h) => ({ level: parseInt(h.getAttribute('aria-level') || h.tagName.replace(/\\D/g, '') || '2', 10), text: norm(h.textContent).slice(0, 80) }));
 
-  const jsonLd = Array.from(document.querySelectorAll('script[type="application/ld+json"]')).slice(0, 20).map((s) => {
-    const raw = (s.textContent || '').slice(0, 20000);
+  const jsonLd = take(Array.from(document.querySelectorAll('script[type="application/ld+json"]')), 20, 'jsonLd').map((s) => {
+    const raw = clip(s.textContent || '', 1000000, 'jsonLd');
     try {
       const parsed = JSON.parse(raw);
       const types = [];
@@ -435,7 +476,7 @@ export const PAGE_DATA_SCRIPT = `(args) => {
   let canvasCoverage = 0; const canvases = Array.from(document.querySelectorAll('canvas'));
   for (const c of canvases) { const r = c.getBoundingClientRect(); const ix = Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0)); const iy = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0)); canvasCoverage += (ix * iy) / (vw * vh); }
 
-  const iframes = Array.from(document.querySelectorAll('iframe')).slice(0, 30).map((f) => { const src = f.getAttribute('src') || (f.hasAttribute('srcdoc') ? 'about:srcdoc' : ''); let cross = false; try { if (src && !src.startsWith('about:')) cross = new URL(src, location.href).origin !== origin; } catch {} return { src: src.slice(0, 200), crossOrigin: cross, selector: cssPath(f) }; });
+  const iframes = take(Array.from(document.querySelectorAll('iframe')), 100, 'iframes').map((f) => { const src = f.getAttribute('src') || (f.hasAttribute('srcdoc') ? 'about:srcdoc' : ''); let cross = false; try { if (src && !src.startsWith('about:')) cross = new URL(src, location.href).origin !== origin; } catch {} return { src: src.slice(0, 200), crossOrigin: cross, selector: cssPath(f) }; });
 
   const passwordFieldsOutsideForms = Array.from(document.querySelectorAll('input[type=password]')).filter((i) => !i.form).length;
   const looseFieldEls = Array.from(document.querySelectorAll('input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=reset]),select,textarea')).filter((f) => !f.form);
@@ -443,7 +484,7 @@ export const PAGE_DATA_SCRIPT = `(args) => {
   const inputTypeSearch = document.querySelectorAll('input[type=search]').length;
 
   const customWidgets = [];
-  for (const el of Array.from(document.querySelectorAll('[role=slider],[role=combobox],[role=listbox],[role=textbox],[role=spinbutton],[role=menu],[role=tree],[role=grid],[contenteditable=true],[contenteditable=""]')).slice(0, 60)) {
+  for (const el of take(Array.from(document.querySelectorAll('[role=slider],[role=combobox],[role=listbox],[role=textbox],[role=spinbutton],[role=menu],[role=tree],[role=grid],[contenteditable=true],[contenteditable=""]')), 200, 'customWidgets')) {
     const role = el.getAttribute('role') || 'contenteditable';
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName)) continue;
     let reason = 'ARIA widget without native control';
@@ -457,7 +498,7 @@ export const PAGE_DATA_SCRIPT = `(args) => {
 
   // Consequential controls
   const consequentialControls = [];
-  const ctrlEls = Array.from(document.querySelectorAll('button,input[type=submit],input[type=button],a[href],[role=button]')).slice(0, 500);
+  const ctrlEls = take(Array.from(document.querySelectorAll('button,input[type=submit],input[type=button],a[href],[role=button]')), 5000, 'consequentialControls');
   for (const el of ctrlEls) {
     const name = lower(el.getAttribute('aria-label') || el.textContent || el.value || el.getAttribute('title') || '');
     if (!name || name.length > 60) continue;
@@ -476,20 +517,22 @@ export const PAGE_DATA_SCRIPT = `(args) => {
     else if (isLink) { let href = el.getAttribute('href') || ''; try { const u = new URL(href, location.href); if (!/[?&](confirm|delete|action|do)=/.test(u.search) && u.pathname.split('/').length <= 3 && !/\\b(delete|remove|cancel|pay|transfer)\\b/.test(u.pathname.split('/').pop() || '')) { guarded = true; guardReason = 'navigates to a page (no immediate effect)'; } } catch {} }
     else if (el.closest('dialog,[role=dialog],[role=alertdialog]')) { guarded = true; guardReason = 'inside a dialog'; }
     consequentialControls.push({ selector: cssPath(el), name: name.slice(0, 60), kind, guarded, guardReason, href: isLink ? (el.getAttribute('href') || '').slice(0, 120) : undefined });
-    if (consequentialControls.length >= 40) break;
+    if (consequentialControls.length >= 40) { truncated.add('consequentialControls'); break; }
   }
 
   // Secrets in inline scripts and HTML
   const secretHits = [];
-  const sources = [['inline-script', Array.from(document.querySelectorAll('script:not([src])')).map((s) => s.textContent || '').join('\\n').slice(0, 500000)], ['html', document.documentElement.outerHTML.slice(0, 500000)]];
+  const inline = Array.from(document.querySelectorAll('script:not([src])')).map((s) => s.textContent || '').join('\\n');
+  const sources = [['inline-script', clip(inline, 5000000, 'secretHits')], ['html', clip(document.documentElement.outerHTML, 5000000, 'secretHits')]];
   for (const [where, src] of sources) {
     for (const p of secretPatterns) {
       const re = new RegExp(p.regex, 'g'); let m; let n = 0;
-      while ((m = re.exec(src)) && n < 3) { const v = m[0]; secretHits.push({ pattern: p.name, redacted: v.slice(0, 6) + '…' + v.slice(-3) + ' (' + v.length + ' chars)', where }); n++; }
+      while ((m = re.exec(src)) && n < 3) { const v = m[1] || m[0]; secretHits.push({ pattern: p.name, redacted: v.slice(0, 6) + '…' + v.slice(-3) + ' (' + v.length + ' chars)', where }); n++; }
     }
   }
 
-  const bodyLower = lower(document.body ? document.body.innerText : '').slice(0, 20000) + ' ' + lower(document.title) + ' ' + Array.from(document.querySelectorAll('[id],[class]')).slice(0, 2000).map((e) => (e.id + ' ' + e.className).toLowerCase()).join(' ');
+  const marked = take(Array.from(document.querySelectorAll('[id],[class]')), 50000, 'challengeMarkers');
+  const bodyLower = clip(lower(document.body ? document.body.innerText : ''), 2000000, 'challengeMarkers') + ' ' + lower(document.title) + ' ' + marked.map((e) => (e.id + ' ' + e.className).toLowerCase()).join(' ');
   const challengeFound = challengeMarkers.filter((m) => bodyLower.includes(m));
 
   const st = window.__awc || {};
@@ -497,7 +540,7 @@ export const PAGE_DATA_SCRIPT = `(args) => {
   const webmcp = {
     api: st.webmcp ? st.webmcp.api : null,
     native: st.webmcp ? !!st.webmcp.native : false,
-    tools: st.webmcp ? st.webmcp.tools.slice(0, 50) : [],
+    tools: st.webmcp ? take(st.webmcp.tools, 200, 'webmcp') : [],
     declarativeForms: document.querySelectorAll('form[toolname]').length,
     polyfillFingerprint: /@mcp-b\\/|webmcp-polyfill|mcp-b\\.ai/i.test(scripts),
   };
@@ -515,6 +558,7 @@ export const PAGE_DATA_SCRIPT = `(args) => {
     mutations: st.mutations || 0, mutationsAfterSettle: st.mutationsAfterSettle || 0, cls: Math.round((st.cls || 0) * 1000) / 1000,
     runtimeErrors: st.errors || [], challengeMarkers: challengeFound,
     viewport: { width: vw, height: vh },
+    truncated: Array.from(truncated),
   };
 }`;
 

@@ -1,3 +1,36 @@
+# Release candidate checklist: v0.2.0
+
+Commit hashes in this file were updated after a history cleanup on 2027-01-01 (benchmark
+captures regenerated, code unchanged): the checks below ran on the equivalent commits before it.
+
+Date: 2027-01-01. Branch `awc/security-0.2.0`; code under test: `d69c7e0` (later commits change
+documentation, benchmark results and `.gitleaksignore` only). Not tagged or released. Version 0.2.0
+is not published on npm. The official GitHub CI run is pending.
+
+**Readiness: BLOCKED.** See "Blockers" below.
+
+| Item | Status | Evidence |
+|---|---|---|
+| Tests | PASS | 741 tests. Clean clone, `pnpm install --frozen-lockfile`: Node 26.15.1 with Playwright 1.63.0's Chromium, and Node 22.12.0 with system Chromium 159. Working tree: Node 26.15.1 and 22.12.0 with Playwright 1.64.0. |
+| Lint, typecheck, build | PASS | Node 26.15.1 and 22.12.0. |
+| Semgrep T3 | PASS, partial coverage | No findings in the 11 changed TypeScript files. Shell and YAML are not covered by the rules and were reviewed by hand. Not rerun on the final build output; an earlier build had no findings. |
+| Security review and verification | PASS on the sources | No critical or high findings; the verifier's blocker (a 204 or a download after an error page passing the link) is fixed and tested. The build output (`dist/`) was not reviewed. Accepted residuals: `docs/SECURITY-REVIEW.md`. |
+| Browser sandbox, Linux without the AppArmor restriction | PASS | Renderer with seccomp mode 2 and its own user, PID and network namespaces; without the sandbox, mode 0 and the host's namespaces. Fails closed with a wrapper adding `--no-sandbox`, one removing the seccomp filter and one removing the namespace sandbox (`tests/integration/sandbox.test.ts`). Playwright 1.63.0's Chromium, system Chromium 159 and Chromium 161 (Playwright 1.66.1) start sandboxed. |
+| Browser sandbox, Ubuntu 24.04 | NOT VERIFIED | `action/scripts/allow-sandbox.sh` has never run on a system with the restriction; its AppArmor profile was never loaded. Root, containers, macOS and Windows not tested. |
+| Secret scan | PASS | Gitleaks over all commits and refs: no unexplained findings. One finding, line 78 of `tests/unit/credentials.test.ts` at `17b6eec`, is a synthetic token literal in a detector test; only its fingerprint is listed in `.gitleaksignore`, with no rule-wide or path-wide exception. |
+| History | Sanitised | Before first publication the branch history was rebuilt to remove local filesystem paths from benchmark captures. The captures were regenerated; source code and tests are unchanged. |
+| Benchmark | PASS | `benchmark/results/dev-fixtures-2027-01-01-tool0.2.0`: mean 82.8, PASS 36 / FAIL 3 / BLOCKED 15, flakiness 0, equal to the previous baseline in all 24 runs. |
+| Package | PASS (local) | `npm pack` in two clean clones of `aeb55fb` gives the same file, 11 files, SHA-256 `c8e7fd605febc15d30672b96ea24ae125a3875cb0f410011d2595d709b3b1a08`. The package of `d69c7e0`, which differs only in `README.md`, was installed in an empty directory: sandboxed scan and tasks pass, the `--no-sandbox` wrapper is refused, a forced memory failure behaves as documented. Consumers get Playwright 1.66.1 today and must run `npx playwright install chromium`; dependency ranges are not locked for them. |
+| GitHub CI | PENDING | Runs on the pull request; no official result is recorded here yet. |
+
+## Blockers
+
+1. Get CI green on the pull request.
+2. Prove the sandbox on Ubuntu 24.04. CI runs the sandbox tests on `ubuntu-latest`: check in the
+   log which version ran, and that the AppArmor profile was loaded.
+
+---
+
 # Release candidate checklist: v0.1.0
 
 Date: 2026-10-05. Release commit: see the update log at the end (the last entry names it). `main` is the release branch and the repository default; `claude/vibrant-mayer-gekc0f` points at the same commit.
@@ -14,7 +47,7 @@ Status values: PASS, FAIL, BLOCKED, NOT TESTED. Evidence is cited by command, ru
 | Real model | PASS (two runs, one small model) | Workflow run 37266821107, job 111625298622, GitHub-hosted runner, Ollama `qwen2.5:3b` on CPU via the OpenAI-compatible endpoint, fixture `excellent`, default tasks: contact PASS (2 steps, 130.7 s, answer `hello@northwind.example`), legal-policy FAIL (step budget exhausted without `finish`; criteria held on the final page, verdict FAIL by rule), help-or-about BLOCKED (model clicked "Checkout", consequential guard). Total 498 s. Second run (run 37268708357, job 111630918476): contact BLOCKED (form submit named "Send us a message" stopped by the read-only guard), legal-policy PASS (2 steps, 41.7 s), help-or-about FAIL (stale refs, no `finish`), 465 s. Anthropic/OpenAI hosted APIs not tested (no key in this environment). Details: `docs/validation/real-world-2026-10-05.md`. |
 | Real-world scans | PASS | 16 public sites across static, e-commerce demo, SPA, docs, developer tooling, SaaS, reference, public institution and news; all completed, no crash, no INCONCLUSIVE; run 37267818598 (job 111628239512). Two false positives found and fixed in `ad6fc89` (fixed hero counted as a blocking overlay; archetype URL criteria matching keywords inside article slugs); second run 37268708357 on the fixed code: github.com 56 → 89 with all tasks PASS, 16/16 completed again. Record: `docs/validation/real-world-2026-10-05.md`. Not a benchmark; no aggregate published. |
 | Scoring | PASS | Audit in `docs/SCORING.md` §1-2 (sensitivity table, gate, breadth note) with regression tests (`tests/unit/scoring.test.ts`, `tests/unit/reports.test.ts`): consequential opt-out blocks excluded from the TASK SUCCESS denominator, other BLOCKED counted as not passed, INCONCLUSIVE excluded and "verified" wording withheld when nothing counted, start page HTTP error gates every other check (overall 0), task-outcome line under the overall, crashed checks always listed, scored counts per dimension, extremes stay in 0..100. |
-| Security | PASS (review done, findings fixed or documented) | `docs/SECURITY-REVIEW.md` (15 findings). Fixed: iframe subtrees omitted from the LLM-facing snapshot (HIGH), linear robots.txt matching (ReDoS), markdown/terminal/PR-comment sanitisation, no `pull_request_target`, bot-only sticky comment lookup, downloads disabled, credential-free URLs, redacted provider errors, safe hrefs in the HTML report, per-tool-call step budget. Documented as boundary assumptions (not fixed by design): the scanner visits any URL including private hosts and follows redirects; in-page measurement can be tampered with by a hostile page; `version: latest` in the action installs the current npm release. `pnpm audit --prod`: clean. |
+| Security | PASS (review done, findings fixed or documented) | `docs/SECURITY-REVIEW.md` (15 findings). Fixed: iframe subtrees omitted from the LLM-facing snapshot (HIGH), robots.txt matching without regular expressions (exponential ReDoS removed; the matcher is still polynomial, see `docs/SECURITY-MODEL.md`, "Remote content limits"), markdown/terminal/PR-comment sanitisation, no `pull_request_target`, bot-only sticky comment lookup, downloads disabled, credential-free URLs, redacted provider errors, safe hrefs in the HTML report, per-tool-call step budget. Documented as boundary assumptions (not fixed by design): the scanner visits any URL including private hosts and follows redirects; in-page measurement can be tampered with by a hostile page; `version: latest` in the action installs the current npm release. `pnpm audit --prod`: clean. |
 | Documentation | PASS | README, docs/SPEC.md, docs/SCORING.md, docs/BEHAVIOURAL-TESTING.md, docs/SECURITY-MODEL.md, action/README.md, benchmark/README.md, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT audited against the code on 2026-10-05; Playwright MCP wording backed by `microsoft/playwright` `packages/playwright-core/src/tools/backend/tab.ts` (release-1.63); Lighthouse 13.x Agentic Browsing facts from its `default-config.js`; AgentReady standard acknowledged; no "first"/"only" claims. |
 | Action | PASS (experimental) | Composite action ran on real runners: self-check job in every CI run (`version: local`, fixture site, `tasks: default`, `fail-under: 70`, `fail-on-task-fail: true`, outputs asserted) and the validation workflow. Labelled "Experimental GitHub Action"; no third-party use yet; major tag `v0` to be created by the release workflow. |
 | Benchmark | PASS (harness) / NOT TESTED (public dataset) | Harness verified locally and on the runner: loads datasets, serves fixtures, runs N scans, stores `run-N.json` per entry, writes `aggregate.json`, `summary.md`, `manifest.json` (tool, methodology, harness, node, browser, git commit); two-run smoke on three fixtures showed 0% flakiness. Three datasets kept separate: `dev-fixtures` (fixture validation), `real-world-validation` (release validation), `public-sample` (public benchmark, NOT executed; no numbers). |

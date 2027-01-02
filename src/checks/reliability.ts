@@ -1,4 +1,5 @@
 import { CHALLENGE_MARKERS } from '../browser/page-data.js';
+import type { LoadedPage } from '../browser/session.js';
 import type { EvidenceItem } from '../types.js';
 import { type CheckDefinition, okPages, pagesOf } from './framework.js';
 
@@ -21,6 +22,25 @@ export function detectChallenge(
   return [...hits];
 }
 
+/**
+ * How a linked page counts, by where the link ended up. 401 is the authentication boundary, except
+ * when a script of a page that loaded sends the visitor to another site's.
+ */
+function classifyLink(p: LoadedPage): 'fail' | 'warn' | undefined {
+  const status = p.finalStatus ?? p.status ?? 0;
+  // A navigation that got no answer afterwards does not improve on a server error.
+  if (status >= 500) return 'fail';
+  if (p.unanswered) return 'warn';
+  if (status === 401) {
+    const last = p.documents?.at(-1);
+    const foreign = !!last && new URL(last).origin !== new URL(p.url).origin;
+    return foreign && p.chain?.some((c) => c.startsWith('2')) ? 'warn' : undefined;
+  }
+  if (status >= 400) return 'warn';
+  // It answered, and then could not be used (hang, crash, download). Leaving the site is not that.
+  return p.error && !p.movedAway ? 'warn' : undefined;
+}
+
 export const reliabilityChecks: CheckDefinition[] = [
   {
     id: 'page-load',
@@ -40,20 +60,73 @@ export const reliabilityChecks: CheckDefinition[] = [
           evidence: [{ url: p.url, observed: p.error, expected: 'successful navigation' }],
           metrics: { loadMs: p.loadMs },
         };
-      const ok = p.status !== null && p.status < 400;
+      const ok = p.status !== null && p.status < 400 && !p.movedTo;
+      const answered = `HTTP ${p.status}${p.movedTo ? `, then HTTP ${p.movedTo}` : ''}`;
       const slow = p.loadMs > 10_000;
       return {
         status: !ok ? 'fail' : slow ? 'warn' : 'pass',
-        summary: `HTTP ${p.status} in ${p.loadMs} ms.`,
+        summary: `${answered} in ${p.loadMs} ms.`,
         evidence: [
           {
             url: p.finalUrl,
-            observed: `HTTP ${p.status}, load ${p.loadMs} ms`,
+            observed: `${answered}, load ${p.loadMs} ms`,
             expected: '2xx within 10 s',
           },
         ],
         metrics: { status: p.status ?? -1, loadMs: p.loadMs },
         pages: [p.finalUrl],
+      };
+    },
+  },
+  {
+    id: 'linked-pages-load',
+    title: 'Linked pages are reachable',
+    dimension: 'reliability',
+    weight: 7,
+    rationale: 'An agent cannot finish a task that depends on a link which answers with an error.',
+    references: ['HTTP semantics (RFC 9110)'],
+    remediation: 'Fix or remove the links that answer with an error.',
+    run(ctx) {
+      // A link left out of the scan (off-origin, disallowed path) is still listed when it ends
+      // with an HTTP error, a 401 included.
+      const linked = ctx.pages.filter(
+        (p) => p !== ctx.start && (!p.skipped || (p.finalStatus ?? 0) >= 400),
+      );
+      if (linked.length === 0) return { status: 'na', summary: 'No linked page was scanned.' };
+      let failed = 0;
+      let warned = 0;
+      const evidence: EvidenceItem[] = linked.map((p) => {
+        const level = classifyLink(p);
+        if (level === 'fail') failed++;
+        if (level === 'warn') warned++;
+        const last = p.finalStatus ?? p.status ?? 0;
+        const status = p.unanswered && last < 500 ? 0 : last;
+        const answered =
+          status >= 400 || !p.error
+            ? status === 0
+              ? 'no answer'
+              : `HTTP ${status}${status === 401 && !level ? ' (authentication required)' : ''}`
+            : p.error;
+        return {
+          url: p.url,
+          observed:
+            (p.chain?.length ?? 0) > 1 ? `${answered}; chain: ${p.chain?.join(' -> ')}` : answered,
+          expected: 'a reachable page',
+          ...(level ? { note: level } : {}),
+        };
+      });
+      // Broken links first: the report keeps only the first items.
+      const rank = (e: EvidenceItem) => (e.note === 'fail' ? 0 : e.note === 'warn' ? 1 : 2);
+      evidence.sort((a, b) => rank(a) - rank(b));
+      const bad = failed + warned;
+      return {
+        status: failed ? 'fail' : warned ? 'warn' : 'pass',
+        summary: bad
+          ? `${bad} of ${linked.length} linked pages could not be used.`
+          : `All ${linked.length} linked pages answered.`,
+        evidence,
+        metrics: { linkedPages: linked.length, failedLinks: failed, warnedLinks: warned },
+        pages: linked.map((p) => p.url),
       };
     },
   },
@@ -105,10 +178,12 @@ export const reliabilityChecks: CheckDefinition[] = [
             'Start page did not load; no challenge markers in the browser or the plain fetch.',
           evidence,
         };
+      // Without the whole plain-HTTP copy, "no marker" is not shown.
+      const unread = !p.error && (raw.status === null || Boolean(raw.truncatedAt));
       const status =
         browserHits.length || (p.error && fetchHits.length)
           ? 'fail'
-          : fetchHits.length
+          : fetchHits.length || unread
             ? 'warn'
             : 'pass';
       return {
@@ -119,7 +194,9 @@ export const reliabilityChecks: CheckDefinition[] = [
             ? 'The browser could not load the page and a plain HTTP fetch was challenged or denied.'
             : fetchHits.length
               ? 'The browser loaded the page but a plain HTTP fetch was challenged or denied.'
-              : 'No bot challenge detected.',
+              : unread
+                ? 'No bot challenge in the browser; the plain HTTP copy could not be read in full.'
+                : 'No bot challenge detected.',
         evidence,
         metrics: { browserChallenge: browserHits.length > 0, fetchChallenge: fetchHits.length > 0 },
         pages: [p.finalUrl],

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { Command } from 'commander';
 import pc from 'picocolors';
@@ -7,7 +7,7 @@ import { renderBadgeSvg } from './report/badge.js';
 import { renderHtml } from './report/html.js';
 import { renderMarkdownSummary } from './report/markdown.js';
 import { renderTerminal } from './report/terminal.js';
-import { scan } from './scanner.js';
+import { type IsolationLimits, ScanFailedError, scanIsolated } from './supervisor.js';
 import { resolveTasks } from './tasks/archetypes.js';
 import type { ScanOptions, ScanResult } from './types.js';
 import { toolVersion } from './util/version.js';
@@ -36,6 +36,9 @@ interface CommonFlags {
   browserPath?: string;
   headed?: boolean;
   insecure?: boolean;
+  unsafeNoSandbox?: boolean;
+  allowPrivateNetwork?: boolean;
+  allowPrivateOrigin?: string[];
   quiet?: boolean;
   verbose?: boolean;
   color?: boolean;
@@ -43,6 +46,9 @@ interface CommonFlags {
   failOnTaskFail?: boolean;
   failOn?: string;
   only?: string;
+  maxDuration?: string;
+  maxMemory?: string;
+  maxCpu?: string;
 }
 
 function addCommonFlags(cmd: Command): Command {
@@ -83,6 +89,22 @@ function addCommonFlags(cmd: Command): Command {
       '--insecure',
       'accept invalid TLS certificates (staging hosts, corporate proxies); or AWC_INSECURE=1',
     )
+    .option(
+      '--unsafe-no-sandbox',
+      'run Chromium without its sandbox: only for targets you trust, never for arbitrary sites',
+    )
+    .option(
+      '--allow-private-network',
+      'let the start URL host name resolve to a private address (that origin only)',
+    )
+    .option(
+      '--allow-private-origin <origin>',
+      'also allow this private origin, e.g. http://10.0.0.5:8080 (repeatable)',
+      (value: string, previous: string[] = []) => [...previous, value],
+    )
+    .option('--max-duration <seconds>', 'stop the scan after this wall-clock time')
+    .option('--max-memory <MiB>', 'stop the scan above this memory use, browser included')
+    .option('--max-cpu <seconds>', 'stop the scan above this CPU time, browser included')
     .option('--only <ids>', 'comma-separated check ids to run (debug)')
     .option('-q, --quiet', 'no progress output')
     .option('-v, --verbose', 'show passed checks, evidence and task steps')
@@ -93,10 +115,15 @@ async function execute(url: string, flags: CommonFlags, ciMode: boolean): Promis
   const log = flags.quiet ? () => {} : (m: string) => process.stderr.write(pc.dim(`› ${m}\n`));
   const tasks = resolveTasks(flags.tasks);
   const out = flags.out ? resolve(flags.out) : undefined;
+  const count = (value: string | undefined, name: string, fallback: number) => {
+    const n = Number(value ?? fallback);
+    if (!Number.isFinite(n) || n < 0) throw new Error(`${name} must be a number`);
+    return n;
+  };
   const options: ScanOptions = {
     url,
-    pages: Number(flags.pages ?? 3),
-    timeoutMs: Number(flags.timeout ?? 30000),
+    pages: count(flags.pages, '--pages', 3),
+    timeoutMs: count(flags.timeout, '--timeout', 30000),
     tasks,
     agent: flags.agent ?? 'baseline',
     llm: {
@@ -111,18 +138,50 @@ async function execute(url: string, flags: CommonFlags, ciMode: boolean): Promis
     browserPath: flags.browserPath,
     headless: !flags.headed,
     ignoreHttpsErrors: !!flags.insecure,
+    unsafeNoSandbox: !!flags.unsafeNoSandbox,
+    allowPrivateNetwork: !!flags.allowPrivateNetwork,
+    allowPrivateOrigins: flags.allowPrivateOrigin,
     onlyChecks: flags.only ? flags.only.split(',').map((s) => s.trim()) : undefined,
     log,
   };
   if (options.llm && !options.llm.model)
     options.llm = { ...options.llm, model: undefined as unknown as string };
-  const result = await scan(options);
+  if (options.unsafeNoSandbox)
+    process.stderr.write(
+      pc.yellow('warning: Chromium runs WITHOUT its sandbox; scan only targets you trust\n'),
+    );
+  // A failure report left by an earlier run would sit next to this run's results.
+  if (out) rmSync(join(out, 'failure.json'), { force: true });
+  const result = await scanIsolated(options, limitsFrom(flags)).catch((e: unknown) => {
+    if (e instanceof ScanFailedError && out) {
+      mkdirSync(out, { recursive: true });
+      writeFileSync(join(out, 'failure.json'), JSON.stringify(e.failure, null, 2));
+    }
+    throw e;
+  });
   writeArtifacts(result, flags, out);
   process.stdout.write(
     `${renderTerminal(result, { color: flags.color !== false, verbose: !!flags.verbose })}\n`,
   );
   if (ciMode || flags.failUnder || flags.failOnTaskFail || flags.failOn)
     process.exitCode = evaluateThresholds(result, flags);
+}
+
+function limitsFrom(flags: CommonFlags): Partial<IsolationLimits> {
+  const limits: Partial<IsolationLimits> = {};
+  const read = (value: string | undefined, name: string) => {
+    if (value === undefined) return undefined;
+    const n = Number(value);
+    if (!(n > 0)) throw new Error(`${name} must be a positive number`);
+    return n;
+  };
+  const duration = read(flags.maxDuration, '--max-duration');
+  const memory = read(flags.maxMemory, '--max-memory');
+  const cpu = read(flags.maxCpu, '--max-cpu');
+  if (duration !== undefined) limits.maxDurationMs = duration * 1000;
+  if (memory !== undefined) limits.maxMemoryMb = memory;
+  if (cpu !== undefined) limits.maxCpuSeconds = cpu;
+  return limits;
 }
 
 export function evaluateThresholds(result: ScanResult, flags: CommonFlags): number {

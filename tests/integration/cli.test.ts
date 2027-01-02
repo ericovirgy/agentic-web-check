@@ -79,7 +79,7 @@ describe('cli', { sequential: true }, () => {
 
       const json = JSON.parse(readFileSync(jsonPath, 'utf8')) as ScanResult;
       expect(json.meta.schema).toBe('1');
-      expect(json.meta.methodology).toBe('1');
+      expect(json.meta.methodology).toBe('2');
       expect(json.meta.url).toBe(server.url);
       expect(json.meta.mode).toBe('deterministic');
       expect(json.meta.options.pages).toBe(2);
@@ -155,12 +155,18 @@ describe('cli', { sequential: true }, () => {
     expect(xmlProblem(readFileSync(badge, 'utf8'))).toBeNull();
   });
 
+  it('rejects a timeout that is not a number', async () => {
+    const r = await runCli(['scan', 'http://127.0.0.1:1/', '--timeout', 'abc']);
+    expect(r.code).toBe(2);
+    expect(r.stderr).toContain('--timeout must be a number');
+  }, 60_000);
+
   it('checks lists every check id with dimension and weight', async () => {
     const r = await runCli(['checks']);
     expect(r.code, r.stderr).toBe(0);
     const lines = r.stdout.trim().split('\n');
-    expect(lines).toHaveLength(43);
-    expect(ALL_CHECKS).toHaveLength(43);
+    expect(lines).toHaveLength(44);
+    expect(ALL_CHECKS).toHaveLength(44);
     const ids = lines.map((l) => l.split(/\s+/)[0]);
     expect(ids).toEqual(ALL_CHECKS.map((c) => c.id));
     for (const line of lines) expect(line).toMatch(/^\S+\s+\S+\s+w\s?(1|3|7|10)\s{2}.+$/);

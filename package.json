@@ -1,11 +1,11 @@
 {
   "name": "agentic-web-check",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Lighthouse for AI agents: scan a website, measure how usable it is for AI agents, verify real tasks, get actionable fixes.",
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12.0"
   },
   "bin": {
     "agentic-web-check": "dist/cli.js",

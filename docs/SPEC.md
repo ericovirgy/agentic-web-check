@@ -60,8 +60,8 @@ finished"; they come from assertions evaluated against the final browser state, 
 |---|---|
 | PASS | agent reported completion AND every success assertion holds |
 | FAIL | agent reported completion but assertions do not hold, or gave up, or exhausted the step budget |
-| BLOCKED | a blocker was detected (CAPTCHA, bot wall/403/429, login required, unresolvable consent overlay, consequential step reached without opt-in) |
-| INCONCLUSIVE | runner error (navigation timeout, browser crash, LLM/provider error, no assertion could be evaluated) |
+| BLOCKED | a blocker was detected (CAPTCHA, bot wall/403, login required or 401, unresolvable consent overlay, consequential step reached without opt-in) |
+| INCONCLUSIVE | rate limit (429), or runner error (navigation timeout, browser crash, LLM/provider error, no assertion could be evaluated) |
 
 Two agent backends share the same tool surface (snapshot, click, type, select, press, navigate, scroll,
 back, finish):

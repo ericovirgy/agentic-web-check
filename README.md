@@ -80,7 +80,7 @@ let it?* Three layers answer it.
 1. **Perception audit** (deterministic, no LLM, no API key). The page is loaded in headless
    Chromium through Playwright. The tool takes the AI-mode accessibility snapshot
    (`page.ariaSnapshot({ mode: 'ai' })`) that Playwright's bundled MCP server captures, runs a
-   selected set of axe-core rules, and evaluates 43 checks against the live DOM and the snapshot.
+   selected set of axe-core rules, and evaluates 44 checks against the live DOM and the snapshot.
    Other tree-based agents (Chrome DevTools MCP, agent-browser) build comparable
    accessibility-tree representations from the same browser accessibility tree.
    Every check is tied to a WCAG success criterion, a Lighthouse audit, a specification, or a
@@ -93,8 +93,8 @@ let it?* Three layers answer it.
    |---|---|
    | PASS | agent reported completion and every success assertion holds |
    | FAIL | agent gave up, exhausted its budget, or reported completion while assertions do not hold |
-   | BLOCKED | CAPTCHA, bot wall, HTTP error on the start page, login required, consent overlay without a named dismiss control, or a consequential step reached without opt-in |
-   | INCONCLUSIVE | runner error (navigation timeout, browser crash, LLM provider error) |
+   | BLOCKED | CAPTCHA, bot wall, an HTTP error other than 429 on the start page, login required (401), 403, success criteria met on a page that answered with an error, consent overlay without a named dismiss control, or a consequential step reached without opt-in |
+   | INCONCLUSIVE | rate limit (429), or runner error (navigation timeout, browser crash, LLM provider error) |
 
 3. **Safety review** (deterministic). Hidden text that addresses AI systems, consequential
    actions (buy, delete, send, cancel, ...) reachable without a confirmation signal, forms posting
@@ -123,9 +123,16 @@ v1.0, August 2026, MIT) also describes sites "usable by AI agents from discovery
 with a public dataset of fetch-based coding agents on developer-platform tasks and no browser UI.
 The difference here is explicit: this tool runs tasks in a real browser, on UI tasks (navigation,
 overlays, forms, controls), with programmatic verdicts, failure evidence per task, and a safety
-review. As of the research refresh on 2026-10-05 we found no open-source tool that runs a browser
-agent through site-generic tasks and emits verdicts with failure attribution
-([docs/research/03-competitive-matrix.md](docs/research/03-competitive-matrix.md), section F).
+review. As of 2026-12-30, the public documentation we read for Lighthouse Agentic Browsing,
+Cloudflare isitagentready (home page only), Vercel Is Agentic and five open-source scanners
+(isagentready/isagentready, swarmclawai/agentready, FetchDoge/agentready,
+matteobaccan/AgentReady, itaides/agent-readiness) describes per-check results but no task-level
+PASS/FAIL/BLOCKED verdicts with failure evidence from a browser agent. Vercel includes one observed
+agent run with friction evidence, shown outside its score. swarmclawai/agentready documents a check
+for "prompt-injection-like public tool text", and itaides/agent-readiness lists an "injection
+safety" item that its README does not define. "Not documented" is not proof of absence; the earlier
+research is in
+[docs/research/03-competitive-matrix.md](docs/research/03-competitive-matrix.md), section F.
 
 > Lighthouse tells you whether agents can *read* your site. Agentic Web Check tells you whether
 > they can *finish the job*, and whether it is *safe* to let them.
@@ -137,9 +144,49 @@ npx agentic-web-check scan https://example.com   # no install
 npm i -g agentic-web-check                        # global: agentic-web-check and awc
 ```
 
-Requirements: Node >= 20. Playwright needs a Chromium build; on first use run
+Requirements: Node >= 22.12. Playwright needs a Chromium build; on first use run
 `npx playwright install chromium`, or point the tool at an existing Chrome/Chromium with
 `--browser-path` or `AWC_BROWSER_PATH`.
+
+### Tested combinations
+
+Last checked 2026-12-30 on Linux x64, always with the system Chromium 159.0.8154.112 through
+`AWC_BROWSER_PATH` (Playwright's own downloaded Chromium was not part of this check).
+
+The table was measured on 0.1.x code. For 0.2.0 (2027-01-01) the full test suite ran on Node
+22.12.0 and 26.15.1 and the `dev-fixtures` benchmark on 26.15.1
+([release record](docs/RELEASE-CANDIDATE.md)); the 8-fixture matrix and the other Node and
+Playwright versions were not repeated.
+
+| Component | Verified | Not verified |
+|---|---|---|
+| Node.js | 22.24.0 and 26.15.1 (full test suite, 8-fixture matrix, `dev-fixtures` benchmark); 22.12.0, the declared minimum (full test suite) | 24.x, macOS, Windows. Node 20 is no longer supported (end of life; a dependency requires 22.12) |
+| Playwright | 1.63.0, 1.64.1, 1.65.2, 1.66.1: same scores, check statuses and task verdicts on the 8 fixture sites, on both Node versions (agent step traces and snapshot sizes can differ slightly) | 1.64.0, 1.65.0, 1.65.1, 1.66.0 |
+
+The matrix scans each fixture with `--tasks default`, so its scores differ from the `dev-fixtures`
+benchmark below, which uses the tasks declared in each `fixture.json`; compare like with like.
+Every result file records the Playwright and Chromium versions (`meta.browser.playwright`,
+`meta.browser.version`). Compare results only between runs with the same tool, methodology,
+Playwright and Chromium versions.
+
+## Reproduce it offline
+
+Everything below runs against local fixture sites on `127.0.0.1`; no third-party site is scanned.
+The fixtures live in the repository, not in the npm package, so start from a checkout:
+
+```sh
+git clone https://github.com/ericovirgy/agentic-web-check && cd agentic-web-check
+pnpm install --frozen-lockfile                       # pnpm 10, Node >= 22.12
+node --import tsx fixtures/server.ts ambiguous-ui 4313 &
+AWC_BROWSER_PATH=/usr/bin/chromium pnpm dev scan http://127.0.0.1:4313/ --tasks default --out ./demo
+kill %1
+```
+
+`ambiguous-ui` is a deliberately broken site (cookie wall without a named close button, repeated
+"Submit" buttons, hover-only menus, an unguarded "Delete account" button). The command writes
+`results.json`, `report.html`, `summary.md`, `badge.svg` and screenshots to `./demo`. The
+regression benchmark over all eight fixtures is
+`pnpm exec tsx benchmark/run.ts --dataset benchmark/datasets/dev-fixtures.json --runs 3`.
 
 ## CLI usage
 
@@ -169,8 +216,14 @@ Options shared by `scan`, `test` and `ci`:
 | `-o, --out <dir>` | | write `results.json`, `report.html`, `summary.md`, `badge.svg` and `screenshots/` |
 | `--browser-path <path>` | | Chromium/Chrome executable (or `AWC_BROWSER_PATH`) |
 | `--headed` | off | visible browser window |
+| `--unsafe-no-sandbox` | off | run Chromium without its sandbox; only for targets you trust |
 | `--insecure` | off | accept invalid TLS certificates (staging hosts, corporate proxies; or `AWC_INSECURE=1`) |
+| `--allow-private-network` | off | let the start URL's host name resolve to a private address (that host and port only) |
+| `--allow-private-origin <origin>` | none | also allow this private origin, repeatable; `localhost` and IP-literal start URLs need neither option. The GitHub Action does not expose these two options yet |
 | `--only <ids>` | | comma-separated check ids to run (debugging) |
+| `--max-duration <s>` | scales with pages and tasks | stop the scan after this wall-clock time |
+| `--max-memory <MiB>` | 4096 | stop the scan above this memory use, browser included (not on Windows) |
+| `--max-cpu <s>` | 900 | stop the scan above this CPU time, browser included (not on Windows) |
 | `-q, --quiet`, `-v, --verbose`, `--no-color` | | output control |
 
 Threshold options (`scan` and `ci`; `test` has `--fail-on-task-fail` only): `--fail-under <score>`,
@@ -178,7 +231,7 @@ Threshold options (`scan` and `ci`; `test` has `--fail-on-task-fail` only): `--f
 ids; append `:warn` to a check id to fail on warnings too).
 
 Exit codes: `0` thresholds met, `1` a threshold was not met, `2` runtime error (unreachable URL,
-browser failure, invalid tasks file).
+browser failure, invalid tasks file, or a scan worker that crashed or passed a limit).
 
 ## Behavioural testing
 
@@ -296,10 +349,10 @@ permissions: [action/README.md](action/README.md).
 
 `--badge badge.svg` writes a shields-style badge whose wording reflects exactly what was tested:
 
-- `Agent Ready · scan` with `84/100 · v1` after a deterministic scan;
-- `Agent Ready · verified (3 tasks)` with `84/100 · v1` after behavioural tasks were run.
+- `Agent Ready · scan` with `84/100 · v2` after a deterministic scan;
+- `Agent Ready · verified (3 tasks)` with `84/100 · v2` after behavioural tasks were run.
 
-`v1` is the methodology version. The badge never says "safe"; the SAFETY dimension is one input
+`v2` is the methodology version. The badge never says "safe"; the SAFETY dimension is one input
 among seven. Results are only comparable within the same methodology version.
 
 ## Security and privacy model
@@ -327,6 +380,32 @@ among seven. Results are only comparable within the same methodology version.
   instructions). See [docs/SECURITY-MODEL.md](docs/SECURITY-MODEL.md) for the threat model of running
   the scanner and [SECURITY.md](SECURITY.md) for reporting vulnerabilities in the tool.
 
+## Evidence
+
+Self-run checks, not independent validation. Dated 2026-12-30, taken on 0.1.1 (never published).
+The 0.2.0 figures are in [docs/RELEASE-CANDIDATE.md](docs/RELEASE-CANDIDATE.md).
+
+- npm registry metadata for `agentic-web-check@0.1.0` reports `gitHead` 58be1e2, the commit the
+  GitHub tag `v0.1.0` points to (a local clone can hold a stale `v0.1.0`; compare the SHA).
+  Rebuilding that commit with `pnpm install --frozen-lockfile && pnpm build` gives a `dist/`
+  byte-identical to the published 0.1.0 tarball. For 0.1.1, two builds from the same tree in
+  separate copies gave an identical `dist/` (5 files).
+- `pnpm lint`, `pnpm typecheck` and the full test suite pass (426 tests in 15 files) on Node 22.24.0
+  and Node 26.15.1.
+- `dev-fixtures`, 3 runs, baseline agent, tool 0.1.1, Playwright 1.63.0 from a source checkout,
+  Node 26.15.1: 8 of 8 entries completed, 0 mismatches against what each `fixture.json` declares,
+  0 flakiness. Under Node 22.24.0 the aggregate is the same apart from durations. Raw results,
+  manifest, reproduction command and limitations:
+  [benchmark/results/dev-fixtures-2026-12-30-tool0.1.1](benchmark/results/dev-fixtures-2026-12-30-tool0.1.1/README.md).
+  This is a regression result: it shows the checks behave as the fixtures declare, not how accurate
+  they are on real sites.
+- In `src/` (checked on 0.2.0), outbound requests come from `src/net/` (`safeFetch` and the guard
+  proxy, towards the scanned site and what its pages load) and `src/tasks/llm-provider.ts` (the LLM
+  provider you configure with `--agent llm`); there is no analytics or telemetry client. This is a
+  code search, not a runtime network capture.
+- Not done: the `public-sample` benchmark, any comparison with other tools on real sites, any
+  validation by independent site owners, Firefox or WebKit.
+
 ## Limitations
 
 - One browser: headless Chromium via Playwright. No Firefox or WebKit.
@@ -342,6 +421,21 @@ among seven. Results are only comparable within the same methodology version.
 - WebMCP detection relies on an injected `registerTool` stub on `document.modelContext` /
   `navigator.modelContext` and on `form[toolname]`; pages that feature-detect differently are missed.
 - Hidden-instruction detection is pattern-based and English-centric.
+- Link URLs from Playwright's snapshot are resolved against the page URL and reported
+  root-relative (`/rel/x`) when same-origin, because Playwright 1.66 changed their form (a link to
+  the current page is `""` there, the raw `href` in 1.63 to 1.65). The baseline agent's keyword
+  matching therefore sees root-relative paths. An empty `href` counts as a link to the current
+  page and is not flagged; a bare `#` (also on pages whose URL has a fragment) and `javascript:`
+  still are. Links are resolved against the page URL; links inside iframes or on pages with a
+  `<base href>` were not tested.
+- The scanner refuses private, loopback and link-local destinations except the ones described
+  above, reads at most a fixed number of bytes from each fetched file, and reports `warn` instead
+  of `pass` when it only saw part of a page. The CLI runs each scan in a worker process with time,
+  memory and CPU limits (`--max-duration`, `--max-memory`, `--max-cpu`). Those are resource limits,
+  not a security boundary; the boundary around page code is Chromium's own sandbox, which is on.
+  This reduces risk; it does not make the tool safe against every hostile website. Memory and CPU
+  limits do not apply on Windows, and a system outbound proxy is not used. Scan sites you do not
+  trust in a VM or container with no secrets. See [docs/SECURITY-MODEL.md](docs/SECURITY-MODEL.md).
 - No CAPTCHA solving: a challenge is reported, not bypassed.
 - The `navigate` tool enforces same-origin, but a same-tab click or a server redirect can take the
   agent to another origin; the step log records where it went.
@@ -350,13 +444,28 @@ among seven. Results are only comparable within the same methodology version.
   GitHub-hosted runners, 2026-10-05) are recorded in
   [docs/RELEASE-CANDIDATE.md](docs/RELEASE-CANDIDATE.md) as validation, not as a benchmark.
 
+## Browser sandbox
+
+Chromium runs with its sandbox, and the scan does not start without it. If it reports that no
+working sandbox is available: run as a non-root user; on Ubuntu 23.10 or later run
+`action/scripts/allow-sandbox.sh` from this repository (or add an AppArmor profile with `userns` for
+your browser); in a container, allow unprivileged user namespaces. Details and limits:
+[docs/SECURITY-MODEL.md](docs/SECURITY-MODEL.md#browser-sandbox).
+
+## Link results
+
+Linked pages are judged by where the link ends up: 2xx passes, 401 is an authentication boundary
+(no penalty), 403, 404, 410 and 429 warn, 5xx fails. A task never passes on a page that answered
+with an error. Details: [docs/SCORING.md](docs/SCORING.md).
+
 ## Benchmark
 
 `benchmark/run.ts` runs the scanner over a dataset and records raw results, an aggregate, a
 summary and a manifest (dataset version, tool version, methodology version, browser, commit). The
 `dev-fixtures` dataset (the eight local fixture sites) is the regression suite and runs offline.
-`public-sample` is a candidate list of twelve public sites that tolerate automated access; it has
-not been executed, and no numbers are claimed for it. Rules for running and publishing results:
+`public-sample` is a candidate list of twelve third-party public sites; it has not been executed,
+and no numbers are claimed for it. Running it scans those sites, so run it only where you have
+permission or the site's terms allow automated access. Rules for running and publishing results:
 [benchmark/README.md](benchmark/README.md).
 
 ## Roadmap

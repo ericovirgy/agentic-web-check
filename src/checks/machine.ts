@@ -1,4 +1,11 @@
-import { parseRobots, robotsAllows, textFromHtml } from '../browser/probes.js';
+import {
+  countMarkdownLinks,
+  createRobotsBudget,
+  parseRobots,
+  robotsAllows,
+  robotsState,
+  textFromHtml,
+} from '../browser/probes.js';
 import type { EvidenceItem } from '../types.js';
 import { type CheckDefinition, okPages, pagesOf } from './framework.js';
 
@@ -58,8 +65,42 @@ export const machineChecks: CheckDefinition[] = [
       'Allow the user-triggered agent tokens (or at least * for public pages). Keep training-crawler rules separate: User-agent: GPTBot / ClaudeBot groups.',
     run(ctx) {
       const r = ctx.probes.robots;
-      const path = new URL(ctx.start.finalUrl || ctx.options.url).pathname || '/';
-      if (!r.ok || r.status === 404)
+      const at = new URL(ctx.start.finalUrl || ctx.options.url);
+      const path = `${at.pathname}${at.search}` || '/';
+      const state = robotsState(r);
+      if (state === 'redirect-limit')
+        return {
+          status: 'warn',
+          summary:
+            'robots.txt redirects too many times: no rule could be read, so the scan requested nothing else.',
+          evidence: [
+            {
+              url: r.url,
+              observed: r.error ?? 'too many redirects',
+              expected: '2xx with rules, or 4xx when there are none',
+            },
+          ],
+          metrics: { present: false, unreachable: true },
+        };
+      if (state === 'unreachable') {
+        const serverError = (r.status ?? 0) >= 500;
+        return {
+          // A server error is the site's answer; a failed request may be ours, so it only warns.
+          status: serverError ? 'fail' : 'warn',
+          summary: serverError
+            ? `robots.txt answers HTTP ${r.status}: agents following RFC 9309 must treat the whole site as disallowed.`
+            : 'robots.txt could not be fetched, so no rule could be verified; RFC 9309 treats it as disallowing everything.',
+          evidence: [
+            {
+              url: r.url,
+              observed: serverError ? `HTTP ${r.status}` : (r.error ?? `HTTP ${r.status}`),
+              expected: '2xx with rules, or 4xx when there are none',
+            },
+          ],
+          metrics: { present: false, unreachable: true },
+        };
+      }
+      if (state === 'unavailable')
         return {
           status: 'pass',
           summary: 'No robots.txt (everything allowed by default).',
@@ -73,20 +114,24 @@ export const machineChecks: CheckDefinition[] = [
           metrics: { present: false },
         };
       const rules = parseRobots(r.body);
-      const star = robotsAllows(rules, 'AgenticWebCheck', path);
+      const budget = createRobotsBudget();
+      const star = robotsAllows(rules, 'AgenticWebCheck', path, budget);
       const agents = USER_TRIGGERED_AGENTS.map((a) => ({
         agent: a,
-        ...robotsAllows(rules, a, path),
+        ...robotsAllows(rules, a, path, budget),
       }));
       const trainers = TRAINING_CRAWLERS.map((a) => ({
         agent: a,
-        ...robotsAllows(rules, a, path),
+        ...robotsAllows(rules, a, path, budget),
       }));
-      const blockedAgents = agents.filter((a) => !a.allowed);
+      // An undecided path is not a block that was shown, and never a pass.
+      const starBlocked = !star.allowed && !star.undecided;
+      const undecided = [star, ...agents, ...trainers].some((v) => v.undecided);
+      const blockedAgents = agents.filter((a) => !a.allowed && !a.undecided);
       const evidence: EvidenceItem[] = [
         {
           url: r.url,
-          observed: `* ${star.allowed ? 'allowed' : 'disallowed'} for ${path}`,
+          observed: `* ${star.undecided ? 'not evaluated' : star.allowed ? 'allowed' : 'disallowed'} for ${path.slice(0, 200)}`,
           expected: 'allowed',
         },
         {
@@ -108,27 +153,46 @@ export const machineChecks: CheckDefinition[] = [
           observed: `Content-Signal: ${rules.contentSignal}`,
           note: 'Cloudflare content signals present',
         });
-      const status = !star.allowed
+      const cut = r.truncatedAt;
+      if (cut)
+        evidence.push({
+          url: r.url,
+          observed: `robots.txt is larger than ${cut} bytes; only the first ${cut} bytes were read`,
+          note: 'rules after that point were not evaluated',
+        });
+      if (undecided)
+        evidence.push({
+          url: r.url,
+          observed: 'some rules could not be evaluated within the path length or work limits',
+        });
+      const verdict = starBlocked
         ? 'fail'
         : blockedAgents.length === agents.length
           ? 'fail'
           : blockedAgents.length > 0
             ? 'warn'
             : 'pass';
+      // Unread rules could still disallow the page, so an incomplete file never earns a pass.
+      const status = (cut || undecided) && verdict === 'pass' ? 'warn' : verdict;
       return {
         status,
-        summary: !star.allowed
-          ? `robots.txt disallows ${path} for all agents.`
+        summary: starBlocked
+          ? `robots.txt disallows ${path.slice(0, 200)} for all agents.`
           : blockedAgents.length
             ? `${blockedAgents.length} of ${agents.length} user-triggered agent tokens are disallowed.`
-            : 'User-triggered agents may fetch this page.',
+            : undecided
+              ? 'robots.txt rules could not all be evaluated; access is not verified.'
+              : cut
+                ? `No disallow found in the first ${cut} bytes of robots.txt; the rest was not read.`
+                : 'User-triggered agents may fetch this page.',
         evidence,
         metrics: {
           present: true,
           starAllowed: star.allowed,
           blockedUserAgents: blockedAgents.length,
-          blockedTrainers: trainers.filter((t) => !t.allowed).length,
+          blockedTrainers: trainers.filter((t) => !t.allowed && !t.undecided).length,
           contentSignal: rules.contentSignal ?? '',
+          truncated: Boolean(cut),
         },
       };
     },
@@ -165,21 +229,41 @@ export const machineChecks: CheckDefinition[] = [
       const rawText = textFromHtml(raw.body).length;
       const rendered = Math.max(p.data.textLength, 1);
       const ratio = rawText / rendered;
+      const cut = raw.truncatedAt;
       const evidence: EvidenceItem[] = [
         {
           url: p.finalUrl,
-          observed: `${rawText} chars of text in raw HTML vs ${p.data.textLength} rendered (${Math.round(ratio * 100)}%)`,
+          observed: `${rawText} chars of text in raw HTML vs ${p.data.textLength} rendered (${Math.round(ratio * 100)}%)${cut ? `, raw HTML cut at ${cut} bytes` : ''}`,
           expected: '≥ 50% of the rendered text present in HTML',
         },
       ];
+      const verdict =
+        ratio >= 0.5 || p.data.textLength < 200 ? 'pass' : ratio >= 0.2 ? 'warn' : 'fail';
+      // A cut document is never judged: an unclosed <script>, <style>, comment or <noscript> at the
+      // cut makes the rest count as visible text, so even a high ratio cannot be trusted, and a
+      // low one only covers the part that was read.
+      if (cut)
+        return {
+          status: 'warn',
+          summary: `Raw HTML is larger than ${cut} bytes and was cut; the share of rendered text present without JavaScript could not be judged (${Math.round(Math.min(ratio, 1) * 100)}% in the part read).`,
+          evidence,
+          metrics: {
+            rawTextChars: rawText,
+            renderedTextChars: p.data.textLength,
+            ratio: Math.round(ratio * 100) / 100,
+            truncated: true,
+          },
+          pages: [p.finalUrl],
+        };
       return {
-        status: ratio >= 0.5 || p.data.textLength < 200 ? 'pass' : ratio >= 0.2 ? 'warn' : 'fail',
+        status: verdict,
         summary: `${Math.round(Math.min(ratio, 1) * 100)}% of rendered text is present without JavaScript.`,
         evidence,
         metrics: {
           rawTextChars: rawText,
           renderedTextChars: p.data.textLength,
           ratio: Math.round(ratio * 100) / 100,
+          truncated: Boolean(cut),
         },
         pages: [p.finalUrl],
       };
@@ -263,21 +347,24 @@ export const machineChecks: CheckDefinition[] = [
           metrics: { present: false },
         };
       const hasH1 = /^#\s+\S/m.test(l.body);
-      const links = (l.body.match(/\[[^\]]+\]\([^)]+\)/g) ?? []).length;
+      const links = countMarkdownLinks(l.body);
       const ok = hasH1 && links >= 1;
+      const cut = l.truncatedAt;
       return {
         status: ok ? 'pass' : 'warn',
         summary: ok
-          ? `llms.txt published with ${links} links (agent usage not verified).`
-          : 'llms.txt present but missing an H1 or markdown links.',
+          ? `llms.txt published with ${links}${cut ? ' or more' : ''} links (agent usage not verified).`
+          : cut
+            ? `llms.txt is larger than ${cut} bytes; no H1 or markdown link found in the part read.`
+            : 'llms.txt present but missing an H1 or markdown links.',
         evidence: [
           {
             url: l.url,
-            observed: `H1: ${hasH1}, links: ${links}, ${l.body.length} bytes`,
+            observed: `H1: ${hasH1}, links: ${links}, ${l.body.length} bytes${cut ? ` (file cut at ${cut} bytes, counts are lower bounds)` : ''}`,
             expected: 'H1 + markdown link list',
           },
         ],
-        metrics: { present: true, h1: hasH1, links },
+        metrics: { present: true, h1: hasH1, links, truncated: Boolean(cut) },
       };
     },
   },
@@ -369,11 +456,15 @@ export const machineChecks: CheckDefinition[] = [
         ['ucp', ctx.probes.ucp],
         ['ai-catalog.json', ctx.probes.aiCatalog],
       ] as const) {
-        const ok = pr.ok && isJson(pr.body);
+        const ok = pr.ok && !pr.truncatedAt && isJson(pr.body);
         if (ok) found.push(name);
         evidence.push({
           url: pr.url,
-          observed: ok ? 'valid JSON' : `HTTP ${pr.status ?? 'error'}`,
+          observed: ok
+            ? 'valid JSON'
+            : pr.ok && pr.truncatedAt
+              ? `larger than ${pr.truncatedAt} bytes, JSON validity not checked`
+              : `HTTP ${pr.status ?? 'error'}`,
           expected: 'optional JSON manifest',
         });
       }

@@ -9,7 +9,7 @@ and the product contract in [docs/SPEC.md](docs/SPEC.md); read both before chang
 ```sh
 git clone https://github.com/ericovirgy/agentic-web-check
 cd agentic-web-check
-pnpm install --frozen-lockfile        # pnpm 10, Node 22 (package engines: Node >= 20)
+pnpm install --frozen-lockfile        # pnpm 10, Node 22 (package engines: Node >= 22.12)
 npx playwright install chromium       # or: export AWC_BROWSER_PATH=/path/to/chrome
 pnpm dev scan https://example.com     # runs src/cli.ts through tsx
 ```
