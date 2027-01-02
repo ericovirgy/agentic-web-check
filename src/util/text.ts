@@ -27,7 +27,7 @@ export function markdownCell(s: string, { keepAddresses = false } = {}): string 
     .replace(/:\/\//g, ':\u200b//')
     .replace(/www\./gi, (m) => `${m.slice(0, 3)}\u200b.`)
     .replace(/#/g, '#\u200b')
-    .replace(/\bGH-(?=\d)/gi, '$&\u200b');
+    .replace(/GH-(?=\d)/gi, '$&\u200b');
 }
 
 /** Redact secret-looking tokens from free text (provider error bodies, notes). */
